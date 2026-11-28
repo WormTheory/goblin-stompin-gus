@@ -70,6 +70,14 @@
 - Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.
 - Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.
 
+### Your worlds
+
+- The menu's new View worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.
+- You can keep as many worlds in the browser as you like now. New world (in View worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.
+- Delete a world kept in the browser, or forget a save file (the file itself stays where it is). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.
+- Importing a save file adds it to the list as a world of its own.
+- View worlds replaces the menu's New world button and the Browser save / Local save switch.
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.

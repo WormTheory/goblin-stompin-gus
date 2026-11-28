@@ -1,0 +1,65 @@
+// The title menu's View worlds card in the real page: the list, New world kept beside the one you had, switching back
+// (smashed blocks and all), deleting, and its look. Usage, from tools/ui: node worldsui.js [outDir]
+const {chromium}=require('playwright');
+const fs=require('fs'),path=require('path');
+const out=process.argv[2]||'shots';fs.mkdirSync(out,{recursive:true});
+const three='file:///'+path.resolve(__dirname,'../../../../node_modules/three/build/three.min.js').replace(/\\/g,'/');
+let html=fs.readFileSync(path.resolve(__dirname,'../../game/index.html'),'utf8');
+html=html.replace(/<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"[^>]*><\/script>/,'<script src="'+three+'"></script>');
+fs.writeFileSync(path.resolve(__dirname,'ip.html'),html);
+const SAVE_KEY=html.match(/SAVE_KEY='([^']+)'/)[1];
+let bad=0;const check=(what,ok,info)=>{if(!ok)bad++;console.log((what+' ').padEnd(56,'.'),ok?'ok':'FAIL',info!==undefined?JSON.stringify(info):'');};
+(async()=>{
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
+const ctx=await b.newContext({viewport:{width:1440,height:900}});const p=await ctx.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(([k])=>{window.GSG_TEST=true;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));},[SAVE_KEY]);
+const url='file:///'+path.resolve(__dirname,'ip.html').replace(/\\/g,'/');
+const open=async()=>{await p.goto(url);await p.waitForTimeout(3500);};
+const rows=()=>p.evaluate(()=>Array.from(document.querySelectorAll('#saveList .sv-row')).map(r=>({name:r.querySelector('b').textContent,info:r.querySelector('small').textContent,cur:r.classList.contains('cur'),x:(r.querySelector('.sv-x')||{}).textContent||''})));
+const panel=async()=>{await p.click('#worldsBtn');await p.waitForTimeout(800);return rows();};
+const seed=()=>p.evaluate(()=>window.__gsg('seed'));
+await open();
+check('no Browser save / Local save switch, no New world on the menu',await p.evaluate(()=>!document.getElementById('saveSw')&&!document.querySelector('#titleMenu > .tm2 #newWorld')));
+check('View worlds is on the menu',await p.evaluate(()=>{const e=document.getElementById('worldsBtn');return !!e&&e.offsetParent!==null&&e.textContent;}));
+let r=await panel();check('the card lists this world, playing, with its size',r.length===1&&r[0].cur&&/Playing · \d/.test(r[0].info),r);
+await p.screenshot({path:out+'/worlds-1.png'});
+// smash something, so switching back can be checked
+await p.evaluate(()=>{const G=window.__gsg,P=G('P1');G('crush')(P.pos.x+20,G('G')+1,P.pos.z+20,4,-4,6);G('save')();});await p.waitForTimeout(6000);
+const ed1=await p.evaluate(()=>window.__gsg('chunkEdits').size);
+// New world, with a seed typed as words
+await p.click('#newWorld');await p.waitForTimeout(300);
+check('New world opens its settings in place of the card',await p.evaluate(()=>!document.getElementById('confirm').hidden&&document.getElementById('savePanel').hidden));
+await p.click('#confirmNo');await p.waitForTimeout(300);
+check('Cancel goes back to the card',await p.evaluate(()=>document.getElementById('confirm').hidden&&!document.getElementById('savePanel').hidden));
+await p.click('#newWorld');await p.fill('#nwSeed','Banana');
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);await p.waitForTimeout(3500);
+const want=await p.evaluate(()=>window.__gsg('seedFromText')('Banana'));
+check('the new world has the seed typed',await seed()===want,await seed());
+r=await panel();check('both listed: Banana playing, World 1 kept with its size',r.length===2&&r[0].name==='Banana'&&r[0].cur&&r[1].name==='World 1'&&/In this browser · \d.* · last played/.test(r[1].info),r);
+check('nothing smashed in the new one',await p.evaluate(()=>window.__gsg('chunkEdits').size)===0);
+await p.screenshot({path:out+'/worlds-2.png'});
+// back to World 1
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveList .sv-row:not(.cur) .sv-file')]);await p.waitForTimeout(4500);
+check('World 1 back: its seed',await seed()===12345,await seed());
+const ed2=await p.evaluate(()=>window.__gsg('chunkEdits').size);
+check('World 1 back: its smashed blocks',ed1>0&&ed2===ed1,{before:ed1,after:ed2});
+r=await panel();check('World 1 playing, Banana kept',r.length===2&&r[0].name==='World 1'&&r[0].cur&&r[1].name==='Banana',r);
+// delete Banana
+await p.click('#saveList .sv-row:not(.cur) .sv-x');await p.waitForTimeout(300);
+const ask=await p.evaluate(()=>({shown:!document.getElementById('saveAsk').hidden,txt:document.getElementById('saveAskTxt').textContent,yes:document.getElementById('saveAskYes').textContent}));
+check('Delete asks first',ask.shown&&/Banana/.test(ask.txt)&&ask.yes==='Delete',ask);
+await p.screenshot({path:out+'/worlds-3-delete.png'});
+await p.click('#saveAskYes');await p.waitForTimeout(800);
+r=await rows();check('Banana gone',r.length===1&&r[0].name==='World 1',r);
+check('and gone from storage',await p.evaluate(()=>window.__gsg("svKv('worlds')").then(L=>L.length)) ===1);
+// reload: the list is the same
+await open();r=await panel();check('after a reload: still just World 1',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
+// Esc closes it
+await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc closes the card',await p.evaluate(()=>document.getElementById('savePanel').hidden));
+// paused, in the game
+await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(2500);await p.keyboard.press('Escape');await p.waitForTimeout(800);
+r=await panel();check('paused: the card opens too',r.length===1,r);
+await p.screenshot({path:out+'/worlds-4-paused.png'});
+console.log(errs.join('\n')||'no page errors');
+console.log(bad?'FAILED '+bad:'all ok');await b.close();process.exit(bad?1:0);})();
