@@ -1,5 +1,16 @@
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>
+// Installable as an app from the website (manifest.webmanifest and sw.js beside the page, from src/): each of main, test and
+// hotfix is its own app, over its own folder. Not when opened as a file, and no worker under the tests' automated browser,
+// whose pages would otherwise be served from a cache between runs.
+if(/^https?:$/.test(location.protocol)){
+  for(const [t,a] of [['link',{rel:'manifest',href:'manifest.webmanifest'}],['link',{rel:'apple-touch-icon',href:'icons/icon-192.png'}],
+    ['meta',{name:'theme-color',content:'#2b1b2e'}],['meta',{name:'mobile-web-app-capable',content:'yes'}]]){
+    const el=document.createElement(t);for(const k in a)el.setAttribute(k,a[k]);document.head.appendChild(el);}
+  if('serviceWorker' in navigator&&!navigator.webdriver)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Chakra+Petch:wght@600&display=swap">
 <style>

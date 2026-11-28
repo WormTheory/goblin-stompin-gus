@@ -2,6 +2,11 @@
 
 ## Version 0.5.1
 
+### Install it as an app
+
+- The game can be installed from the website as an app of its own: Install in Chrome's or Edge's address bar, or Add to Home Screen on a phone. It opens full screen, with Gus on its icon.
+- Once installed it plays offline too, and it still picks up each new version whenever you're online.
+
 ### Shape your own world
 
 - New world now lets you shape the world before it's made, with the World Generator's sliders: Land & sea, Land shape, Rivers and Climate. Left alone, they make the world just as before.

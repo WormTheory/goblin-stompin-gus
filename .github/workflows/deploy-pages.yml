@@ -61,6 +61,12 @@ jobs:
           cp -r live/game/. site/
           if [ -d testsrc/game ]; then mkdir -p site/test && cp -r testsrc/game/. site/test/; fi
           if [ -d hotfixsrc/game ]; then mkdir -p site/hotfix && cp -r hotfixsrc/game/. site/hotfix/; fi
+          # (each copy installs as an app of its own: the test and hotfix ones say which they are in their names)
+          for b in test hotfix; do
+            if [ -f site/$b/manifest.webmanifest ]; then
+              sed -i -E "s/(\"name\": \"[^\"]*)\"/\1 ($b)\"/; s/(\"short_name\": \"[^\"]*)\"/\1 $b\"/" site/$b/manifest.webmanifest
+            fi
+          done
           # (the archiver comes from main, or from test while main hasn't been pushed with it yet)
           if [ -f live/tools/archive_versions.py ]; then python3 live/tools/archive_versions.py site
           elif [ -f testsrc/tools/archive_versions.py ]; then python3 testsrc/tools/archive_versions.py site; fi

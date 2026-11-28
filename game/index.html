@@ -1,6 +1,17 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:5673d3c0e9049b10528b2473f72c45323952ab2500630f55ed3ae3a031d7121b -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:46eb32cb3e9901d53f2b173a4d7b1424648191ff076e966a5047d23cdfa160ae -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>
+// Installable as an app from the website (manifest.webmanifest and sw.js beside the page, from src/): each of main, test and
+// hotfix is its own app, over its own folder. Not when opened as a file, and no worker under the tests' automated browser,
+// whose pages would otherwise be served from a cache between runs.
+if(/^https?:$/.test(location.protocol)){
+  for(const [t,a] of [['link',{rel:'manifest',href:'manifest.webmanifest'}],['link',{rel:'apple-touch-icon',href:'icons/icon-192.png'}],
+    ['meta',{name:'theme-color',content:'#2b1b2e'}],['meta',{name:'mobile-web-app-capable',content:'yes'}]]){
+    const el=document.createElement(t);for(const k in a)el.setAttribute(k,a[k]);document.head.appendChild(el);}
+  if('serviceWorker' in navigator&&!navigator.webdriver)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Atkinson+Hyperlegible+Mono:wght@400;500;600;700&family=Chakra+Petch:wght@600&display=swap">
 <style>
@@ -1683,6 +1694,8 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
       <div class="pn">
         <p class="pn-web">Also on <a href="patch-notes/index.html" target="_blank" rel="noopener">their own page</a>.</p>
 <details class="pn-up pn-fold pn-new" id="version-0-5-1" open><summary tabindex="0"><h2>Version 0.5.1</h2><span class="pn-tog" aria-hidden="true"></span></summary>
+<h3>Install it as an app</h3>
+<ul><li>The game can be installed from the website as an app of its own: Install in Chrome's or Edge's address bar, or Add to Home Screen on a phone. It opens full screen, with Gus on its icon.</li><li>Once installed it plays offline too, and it still picks up each new version whenever you're online.</li></ul>
 <h3>Shape your own world</h3>
 <ul><li>New world now lets you shape the world before it's made, with the World Generator's sliders: Land &amp; sea, Land shape, Rivers and Climate. Left alone, they make the world just as before.</li><li>The settings are saved with the world, so it's made the same way every time you load it, and online friends get the host's world.</li><li>New world and the World Generator have a Settlements group too: Towns (how many places there are), City size (how big cities and large towns grow), Clustering (from evenly spaced to gathered in clumps with open country between) and Country sites (how many farms, bases, airfields, mines, campsites and the like). The seed line says "custom" when a world has settings of its own.</li><li>New world has a Seed box. Leave it empty for a random world, or type a number or any word or phrase: the same seed always makes the same world. The World Generator's seed box takes words too, so a seed tried there makes the same world in the game.</li><li>The World Generator has a Noise view: just the raw maps a world is made from (land and sea, temperature, moisture, biomes, ruggedness, height, where rivers tend to rise, and where towns are likely), drawn in about a second and sharpening as you watch. The sliders change it as you drag them. Switch back to Map for everything that's built.</li><li>The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.</li><li>The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.</li><li>The World Generator's Copy settings copies the seed and every setting as one code, and New world's Paste settings (or pasting into its box) makes that exact world. The World Generator can also set where you start: type X and Z under Spawn, or press Pick and click the map. Gus and Gertie both start there.</li></ul>
 <h3>Territories</h3>
@@ -2450,7 +2463,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='6379b896eae3';
+const GAME_VER='0.5.1',GAME_BUILD='4b4117e56082';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;

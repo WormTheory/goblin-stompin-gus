@@ -1,7 +1,8 @@
 # Builds game/index.html, the one playable file, from src/: page.html with style.css and the scripts in src/js dropped in.
 # It also builds game/version.json (the version and build id, for open copies of the game to check for an update) and
 # game/patch-notes/index.html, the patch notes page on the website, from src/patch-notes.md, the same notes
-# the menu's Patch notes tab shows, so the two can't drift apart.
+# the menu's Patch notes tab shows, so the two can't drift apart. And what makes it installable as an app: game/sw.js (the
+# service worker, src/sw.js with this build's id in it), game/manifest.webmanifest and game/icons/ (copied from src/).
 # The scripts are one program split into files, not separate modules: they're joined in the order src/js/ORDER.txt gives
 # and all share one scope, so any file can call anything in any other. (Order only matters for code that runs as the page loads.)
 # Usage: python tools/build.py           -> rebuild (the test tools do this for themselves)
@@ -20,6 +21,9 @@ MARK_TOC='<!-- build: patch-notes-toc -->'
 MARK_VER='{{GSG_VERSION}}'
 MARK_BUILD='{{GSG_BUILD}}'
 VERSION_OUT=os.path.join(ROOT,'game','version.json')
+SW_OUT=os.path.join(ROOT,'game','sw.js')
+MANIFEST_OUT=os.path.join(ROOT,'game','manifest.webmanifest')
+ICONS=('icon-192.png','icon-512.png')
 BANNER='<!-- Built by tools/build.py from src/: edit there, not here. sha256:%s -->\n'
 
 def rd(p):
@@ -129,11 +133,17 @@ def version_info(ups,html):
   ver=next((m.group(1) for m in (re.fullmatch(r'Version (\S+)',t) for _,t in ups) if m),'?')
   return ver,hashlib.sha256(html.encode('utf-8')).hexdigest()[:12]
 
-def version_json():
-  # game/version.json, served beside the game: what's been published there, for an open copy of the game to check against
-  html=page()
+def built_ids(html):
   ver=re.search(r"GAME_VER='([^']*)',GAME_BUILD='([^']*)'",html)
-  return '{"version":"%s","build":"%s"}\n'%(ver.group(1),ver.group(2))
+  return ver.group(1),ver.group(2)
+
+def version_json(html):
+  # game/version.json, served beside the game: what's been published there, for an open copy of the game to check against
+  return '{"version":"%s","build":"%s"}\n'%built_ids(html)
+
+def service_worker(html):
+  # (a new build id makes it a new worker, which caches the new game and drops the old)
+  return one(rd(os.path.join(SRC,'sw.js')),MARK_BUILD,built_ids(html)[1],'src/sw.js')
 
 def notes_page():
   # (the website's own page of them, at <site>/patch-notes/)
@@ -149,15 +159,32 @@ def hand_edited(old):
   head,_,body=old.partition('\n')
   return head+'\n'!=stamp(body)
 
-def built(): return ((OUT,page()),(NOTES_OUT,notes_page()),(VERSION_OUT,version_json()))
+def built():
+  # -> (path, contents): an HTML page (a str not in PLAIN) gets the banner; bytes, and the files in PLAIN, are written as they are
+  html=page()
+  return ((OUT,html),(NOTES_OUT,notes_page()),(VERSION_OUT,version_json(html)),(SW_OUT,service_worker(html)),
+    (MANIFEST_OUT,rd(os.path.join(SRC,'manifest.webmanifest'))))+tuple(
+    (os.path.join(ROOT,'game','icons',f),open(os.path.join(SRC,'icons',f),'rb').read()) for f in ICONS)
+PLAIN=('.json','.js','.webmanifest')
+def plain(out,new):return isinstance(new,bytes) or out.endswith(PLAIN)
+def final(out,new):return new if plain(out,new) else stamp(new)+new
+def same(out,new):
+  # (is the file there already, exactly as it would be written?)
+  if not os.path.exists(out):return False
+  if isinstance(new,bytes):return open(out,'rb').read()==new
+  return open(out,encoding='utf-8',newline='').read()==final(out,new)
 def rel(p):return os.path.relpath(p,ROOT).replace('\\','/')
 
 def build(force=False):
   changed=False
   for out,new in built():
-    if out.endswith('.json'):
-      # (no banner on a JSON file: it's only ever written by the build, so it's simply rewritten)
-      if not(os.path.exists(out) and open(out,encoding='utf-8',newline='').read()==new):open(out,'w',encoding='utf-8',newline='').write(new);changed=True
+    if plain(out,new):
+      # (no banner on these: they're only ever written by the build, so they're simply rewritten)
+      if not same(out,new):
+        os.makedirs(os.path.dirname(out),exist_ok=True)
+        if isinstance(new,bytes):open(out,'wb').write(new)
+        else:open(out,'w',encoding='utf-8',newline='').write(new)
+        changed=True
       continue
     new=stamp(new)+new
     old=None
@@ -172,7 +199,7 @@ def build(force=False):
 
 if __name__=='__main__':
   if '--check' in sys.argv:
-    stale=[rel(out) for out,new in built() if not(os.path.exists(out) and open(out,encoding='utf-8',newline='').read()==(new if out.endswith('.json') else stamp(new)+new))]
-    print('game/index.html, game/patch-notes/index.html and game/version.json are up to date' if not stale else ' and '.join(stale)+(' is' if len(stale)<2 else ' are')+' out of date: run python tools/build.py')
+    stale=[rel(out) for out,new in built() if not same(out,new)]
+    print('game/ is up to date' if not stale else ' and '.join(stale)+(' is' if len(stale)<2 else ' are')+' out of date: run python tools/build.py')
     sys.exit(0 if not stale else 1)
-  print('built game/index.html, game/patch-notes/index.html and game/version.json' if build('--force' in sys.argv) else 'game/index.html, game/patch-notes/index.html and game/version.json already up to date')
+  print('built game/' if build('--force' in sys.argv) else 'game/ already up to date')

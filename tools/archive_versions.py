@@ -44,6 +44,10 @@ def archive(site):
         out=os.path.join(dest,os.path.relpath(m.name,'game'))
         os.makedirs(os.path.dirname(out),exist_ok=True)
         open(out,'wb').write(tar.extractfile(m).read())
+    # (an old version isn't an app of its own: without its service worker and manifest it can't be installed, and nothing
+    # keeps a cached copy of it)
+    for f in ('sw.js','manifest.webmanifest'):
+      if os.path.exists(os.path.join(dest,f)):os.remove(os.path.join(dest,f))
     page=os.path.join(dest,'index.html')
     html=open(page,encoding='utf-8',newline='').read()
     shim=SHIM%{'v':v,'p':'gsg-v'+v+':','pj':json.dumps('gsg-v'+v+':'),'vj':json.dumps(v)}

@@ -9,7 +9,7 @@
 #          --base is taken (not allowed when --from is this folder itself, since others' unfinished edits are in it).
 #   --remove path (repeatable) takes a file out of the repo, if nobody has changed it since --base.
 #   -m may be given more than once (one paragraph each); -F file reads the message from a file.
-#   The built files (--generated, by default game/index.html, game/patch-notes/index.html, game/version.json) are never
+#   The built files (--generated, by default everything tools/build.py writes into game/) are never
 #   merged: when anything in src/ changes, the merged tree is built afresh in a temporary worktree (--rebuild-cmd, by
 #   default "python tools/build.py") and those come from there. --no-rebuild skips that.
 #   The branch is moved only if it's still where it was read (git update-ref <new> <old>); if another thread got in first,
@@ -18,7 +18,7 @@
 #   runs just that check).
 import argparse,collections,os,shutil,subprocess,sys,tempfile
 
-GENERATED=['game/index.html','game/patch-notes/index.html','game/version.json']
+GENERATED=['game/index.html','game/patch-notes/index.html','game/version.json','game/sw.js','game/manifest.webmanifest','game/icons/icon-192.png','game/icons/icon-512.png']
 # (A merge that drops a line from these that the thread itself didn't delete is refused outright.)
 GUARDED=['src/patch-notes.md','CLAUDE.md']
 TRIES=5
