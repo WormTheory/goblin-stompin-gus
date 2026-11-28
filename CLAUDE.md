@@ -33,6 +33,11 @@ Each part of the game has its notes in `docs/code/`. **Read the file for the par
 - **Parallel threads share this folder and its git index, so commit through `tools/safe_commit.py`.** Copy what you'll change out of a known commit (`git archive <base> <paths>`) into a scratch folder, edit and test there, then `python tools/safe_commit.py --base <base> --from <scratch> -m "..." [files]`. It merges your change into the branch as it is now (lines others committed meanwhile stay), rebuilds `game/` when `src/` changed, moves the branch only if nobody else just did, and stops on a conflict or a dropped patch-notes line. `--remove path` takes a file out of the repo. Never put a whole-file copy, `git checkout --`, `git restore`, `git stash`, `cp` or `cat >` over `src/patch-notes.md` or `CLAUDE.md` here (others' work is in them), and never `git update-ref` without the old value. A cloud session's patch goes in with `git apply --3way`.
 - **Never write `src/patch-notes.md` or `CLAUDE.md` whole in this folder** (an old copy takes out everything committed since): change them with targeted edits, and run `python tools/check_stale.py` before committing (`--fix` merges a stale copy back up to HEAD, keeping its own changes). The pre-commit hook (`git config core.hooksPath tools/hooks`) and `safe_commit.py` refuse while a copy is stale; `ALLOW_NOTES_REMOVAL=1` lets a deliberate removal through.
 
+## Pushing
+- Push only when Thomas asks.
+- For `test` and `hotfix`, run exactly `git push origin <branch>` or `git push origin <sha>:refs/heads/<branch>`, as a command of its own: no extra flags (`--dry-run`, `-C`), no `cd ... &&`, nothing chained. Only those forms match the permission allow rules in `.claude/settings.local.json`.
+- Never force push. Pushes to `main` always need Thomas.
+
 ## Ground rules
 - `game/index.html` is the only deliverable: it must stay one file that works when simply opened. The build only joins files, so keep it that way, with no bundler or dependencies.
 - Parody of real brands is welcome and part of the humour (names like "Goblin Walmart"). Draw parody logos rather than copying real artwork.
