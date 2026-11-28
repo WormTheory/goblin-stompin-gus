@@ -345,7 +345,7 @@ function shipCross(o,isP){
 // every step, once everything's moved (players at the controls stay where their seat is)
 function shipCrossAll(){
   // (anyone left in a pocket with no ship there, its ship gone: players back to solid ground, goblins away)
-  for(const p of players)if(p.active&&p.pos.x>=SHIP_X0&&!shipOf(p)){if(p.drv)drvExit(p);placePlayer(p,new V3(10.5,G+1,10.5));shipParent(p,null);}
+  for(const p of players)if(p.active&&p.pos.x>=SHIP_X0&&!shipOf(p)){if(p.drv)drvExit(p);placePlayer(p,spawnPoint());shipParent(p,null);}
   for(const g of goblins)if(g.state!=='wait'&&g.pos.x>=SHIP_X0&&!shipOf(g)){g.state='wait';g.t=0;g.root.visible=false;}
   shipVehEach(shipVehCross);   // (even with no ship about: one used aboard one, since sunk, has its model put back)
   if(!shipN)return;

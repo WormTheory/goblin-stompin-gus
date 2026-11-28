@@ -805,6 +805,14 @@ body.attitle #hud{visibility:hidden}
 .confirm .nwseed{flex:1 1 100%;display:flex;align-items:center;gap:8px;font:700 13px/1.2 var(--f-body)}
 .confirm .nwseed input{flex:1;min-width:0;font:600 14px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
 .confirm .nwseed input.padfocus,.confirm .nwseed input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* New world's world code: pasted from the World Generator's Copy settings */
+.confirm .nwcode{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.confirm .nwcode input{flex:1;min-width:0;font:600 13px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
+.confirm .nwcode input.padfocus,.confirm .nwcode input:focus-visible,.tmenu .confirm .nwcode button.padfocus{outline:3px solid var(--ink);outline-offset:2px}
+.tmenu .confirm .nwcode button{font-size:14px;padding:5px 9px 4px;box-shadow:0 3px 0 var(--ink)}
+.confirm .nwcode span{flex:1 1 100%;font:700 12px/1.2 var(--f-body)}
+.confirm .nwcode span:empty{display:none}
+.confirm .nwcode span.bad{color:#a3241a}
 /* New world's settings (the World Generator's sliders): a heading per group, opened to show its sliders */
 .confirm .nwset{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}
 .confirm .nwset .nw-g{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;font:700 13px/1.2 var(--f-body);color:var(--ink);padding:5px 8px;border:2px solid var(--ink);border-radius:7px;background:var(--paper)}

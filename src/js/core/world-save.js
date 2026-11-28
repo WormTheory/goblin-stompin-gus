@@ -23,7 +23,10 @@ function editsUnpack(P){
         l.set(i,b);}}}
 }
 // (the world as saved; extra: anything else to go in with it)
-const saveObj=extra=>Object.assign({seed,gen:WORLD_GEN,cfg:worldCfgSent(),ed2:editsPacked(),coll:collapses,craters,wreck:wrecked,down:[...downFix],dest:destroyed,test:[...TEST_OFF]},extra);
+// (where a new world starts you, [x,z] in blocks, from a pasted world code (core/world-code.js); null for the usual start)
+let spawnAt=null;
+const spawnValid=s=>Array.isArray(s)&&s.length===2&&s.every(Number.isFinite)&&Math.abs(s[0])<WORLD_EDGE&&Math.abs(s[1])<WORLD_EDGE?s:null;
+const saveObj=extra=>Object.assign({seed,gen:WORLD_GEN,cfg:worldCfgSent(),spawn:spawnAt||undefined,ed2:editsPacked(),coll:collapses,craters,wreck:wrecked,down:[...downFix],dest:destroyed,test:[...TEST_OFF]},extra);
 const saveText=extra=>JSON.stringify(saveObj(extra));
 let saveFullSaid=false;
 var WB={on:false,pending:null,saved:null};   // (a city too big for localStorage: see worldPut in ui/saves.js)
@@ -41,4 +44,4 @@ function save(){if(saveBlocked||WB.pending)return;const now=Date.now();if(!saveD
 let loadBad=false;
 function loadKeep(raw){try{if(raw&&!netWorldText()){loadBad=true;localStorage.setItem(SAVE_KEY+'-unreadable',raw);}}catch(e){}}
 function load(){let raw=null;try{raw=netWorldText()||localStorage.getItem(SAVE_KEY);const s=JSON.parse(raw||'null');   // (a tab joining a game online builds the host's world, kept in its own session storage)
-  if(netWorldText())saveBlocked=true;if(s&&typeof s.seed==="number"&&(s.gen===undefined||s.gen===WORLD_GEN)){seed=s.seed;if(s.cfg&&typeof s.cfg==='object')worldCfgSet(s.cfg);TEST_OFF=new Set(Array.isArray(s.test)?s.test:[]);TENV=s.tenv&&Array.isArray(s.tenv.boxes)?{boxes:s.tenv.boxes.filter(B=>B&&[B.ax,B.az,B.w,B.h].every(Number.isFinite))}:null;if(TENV&&s.tenv.sea&&['x0','x1','z0','z1'].every(k=>Number.isFinite(s.tenv.sea[k])))TENV.sea=s.tenv.sea;tenvIndex();if(s.ed2db&&!s.ed2){WB.on=true;WB.pending=s.ed2db;}const oldE=s.ed2?null:s.edits||{};collapses=s.coll||{};craters=bbValid(s.craters);wrecked=(s.wreck&&typeof s.wreck==='object')?s.wreck:{};destroyed=(s.dest&&typeof s.dest==='object')?s.dest:{};destroyVer++;setDCache.clear();downFix=new Map(Array.isArray(s.down)?s.down:[]);if(s.ed2)editsUnpack(s.ed2);else for(const k in oldE){const [x,y,z]=k.split(',').map(Number);editPut(x,y,z,oldE[k]);}return true;}}catch(e){loadKeep(raw);}return false;}
+  if(netWorldText())saveBlocked=true;if(s&&typeof s.seed==="number"&&(s.gen===undefined||s.gen===WORLD_GEN)){seed=s.seed;if(s.cfg&&typeof s.cfg==='object')worldCfgSet(s.cfg);spawnAt=spawnValid(s.spawn);TEST_OFF=new Set(Array.isArray(s.test)?s.test:[]);TENV=s.tenv&&Array.isArray(s.tenv.boxes)?{boxes:s.tenv.boxes.filter(B=>B&&[B.ax,B.az,B.w,B.h].every(Number.isFinite))}:null;if(TENV&&s.tenv.sea&&['x0','x1','z0','z1'].every(k=>Number.isFinite(s.tenv.sea[k])))TENV.sea=s.tenv.sea;tenvIndex();if(s.ed2db&&!s.ed2){WB.on=true;WB.pending=s.ed2db;}const oldE=s.ed2?null:s.edits||{};collapses=s.coll||{};craters=bbValid(s.craters);wrecked=(s.wreck&&typeof s.wreck==='object')?s.wreck:{};destroyed=(s.dest&&typeof s.dest==='object')?s.dest:{};destroyVer++;setDCache.clear();downFix=new Map(Array.isArray(s.down)?s.down:[]);if(s.ed2)editsUnpack(s.ed2);else for(const k in oldE){const [x,y,z]=k.split(',').map(Number);editPut(x,y,z,oldE[k]);}return true;}}catch(e){loadKeep(raw);}return false;}

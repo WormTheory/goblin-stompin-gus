@@ -33,7 +33,7 @@ button{font-family:var(--body)}
 .btn.small{font-size:12px;padding:4px 8px;border-radius:6px}
 .btn.go{background:var(--chipOn);color:var(--chipOnFg);border-color:var(--chipOn)}
 .row{display:flex;gap:6px;flex-wrap:wrap}
-input[type=text],input[type=search]{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:14px var(--body);font-variant-numeric:tabular-nums}
+input[type=text],input[type=search],input[type=number]{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--fg);font:14px var(--body);font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .search{position:relative}
 #q{width:100%}
@@ -67,7 +67,13 @@ details[open]>summary.lbl::before{transform:rotate(90deg)}
 .sliders{display:grid;grid-template-columns:auto 1fr 3.2em;gap:4px 10px;align-items:center;font-size:12.5px}
 .sliders input{width:100%;min-width:0;margin:0;accent-color:var(--chipOn);height:28px}
 .sliders output{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
-#seaReset,#climReset,#shapeReset{margin-top:8px}
+#seaReset,#climReset,#shapeReset,#spReset{margin-top:8px}
+.sprow{display:flex;gap:6px;align-items:center}
+.sprow label{display:flex;align-items:center;gap:5px;flex:1;min-width:0;font-size:12.5px;color:var(--muted)}
+.sprow input{width:100%}
+#spPick[aria-pressed="true"]{background:var(--chipOn);color:var(--chipOnFg);border-color:var(--chipOn)}
+#map.pick{cursor:crosshair}
+#cfgOut{width:100%;font-size:12px}
 .biokey{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--muted);margin-top:6px}
 .biokey span{display:flex;align-items:center;gap:6px}.biokey i{width:12px;height:12px;border-radius:3px;flex:none}
 .ramp{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px}
@@ -98,6 +104,8 @@ details[open]>summary.lbl::before{transform:rotate(90deg)}
       <button class="btn" type="button" id="rand">Random</button>
       <button class="btn" type="button" id="mine" hidden>My world</button>
     </form>
+    <div class="row"><button class="btn" type="button" id="copyCfg" disabled>Copy settings</button></div>
+    <input type="text" id="cfgOut" readonly hidden aria-label="World code">
     <div><div class="lbl">View</div><div class="chips" id="viewSeg"></div></div>
     <div id="nzBox" hidden><div class="lbl">Field</div><div class="chips" id="nzF"></div><div class="ramp" id="nzKey"><span></span><i></i><span></span></div><div class="biokey" id="nzCat" hidden></div></div>
     <div class="search mo"><input id="q" type="search" placeholder="Find a settlement" autocomplete="off" aria-label="Find a settlement"><div id="hits" hidden></div></div>
@@ -110,6 +118,7 @@ details[open]>summary.lbl::before{transform:rotate(90deg)}
     <details id="rivbox"><summary class="lbl">Rivers</summary><div class="sliders" id="rvsliders"></div><button class="btn small" id="rivReset" type="button">Default</button></details>
     <details id="setbox"><summary class="lbl">Settlements</summary><div class="sliders" id="stsliders"></div><button class="btn small" id="setReset" type="button">Default</button></details>
     <details id="terbox"><summary class="lbl">Territories</summary><div class="sliders" id="trsliders"></div><button class="btn small" id="terReset" type="button">Default</button></details>
+    <details id="spawnbox"><summary class="lbl">Spawn</summary><div class="sprow"><label for="spX">X<input type="number" id="spX" step="1" placeholder="Start"></label><label for="spZ">Z<input type="number" id="spZ" step="1" placeholder="Start"></label><button class="btn small" id="spPick" type="button" aria-pressed="false">Pick</button></div><button class="btn small" id="spReset" type="button">Default</button></details>
     <details id="climbox"><summary class="lbl">Climate</summary><div class="sliders" id="clsliders"></div><button class="btn small" id="climReset" type="button">Default</button></details>
     <details id="keybox" class="mo" open><summary class="lbl">Key</summary><div class="legend" id="legend"></div></details>
   </div>
@@ -166,6 +175,7 @@ async function start(seed){
   catch(err){if(g!==gen)return;msg.hidden=false;msg.textContent="This game build can't be read by the World Generator ("+err+").";return;}
   if(g!==gen)return;
   MAPC=info.mapc||{};LABELS=info.labels||{};ready=true;msg.hidden=true;
+  codeTake(info);
   li.then(r=>{if(g!==gen||!lw)return;if(!r){lw.terminate();if(LW===lw)LW=W;}pump();});
   if(LW&&LW!==W)LW.ready=false;li.then(r=>{if(r&&LW===lw)lw.ready=true;});
   seedIn.value=seed;urlSet();
@@ -192,7 +202,7 @@ function seaRedo(){clearTimeout(seaT);if(NZ.on){seaT=setTimeout(()=>{nzGo(true);
   const noTer=t=>{const o=JSON.parse(t||'{}');delete o.ter;delete o.tvar;return JSON.stringify(o);},cur=JSON.stringify(seaSent()||{});
   if(W&&ready&&W.full&&!W.dirty&&noTer(W.cfgS)===noTer(cur)){seaT=setTimeout(async()=>{const g=gen;W.cfgS=cur;try{await call({op:'cfg',cfg:seaSent()||{}});}catch(e){return;}if(g!==gen)return;terReset();urlSet();draw();pump();},120);return;}
   seaT=setTimeout(()=>start(curSeed),250);}
-function urlSet(){try{history.replaceState(null,'','?seed='+curSeed+seaQuery()+(NZ.on?'&noise='+NZ.f:''));}catch(e){}}
+function urlSet(){try{history.replaceState(null,'','?seed='+curSeed+seaQuery()+(SPAWN?'&spawn='+SPAWN.join(','):'')+(NZ.on?'&noise='+NZ.f:''));}catch(e){}}
 const slEl=document.getElementById('sliders'),clSlEl=document.getElementById('clsliders'),shSlEl=document.getElementById('shsliders'),rvSlEl=document.getElementById('rvsliders'),stSlEl=document.getElementById('stsliders'),trSlEl=document.getElementById('trsliders');
 SEA_S.forEach(([k,name,lo,hi,st,,grp])=>{
   const id='sea_'+k,l=document.createElement('label'),i=document.createElement('input'),o=document.createElement('output');
@@ -210,6 +220,27 @@ document.getElementById('shapeReset').onclick=()=>seaDef('shape');
 document.getElementById('rivReset').onclick=()=>seaDef('riv');
 document.getElementById('setReset').onclick=()=>seaDef('set');
 document.getElementById('terReset').onclick=()=>seaDef('ter');
+
+// ---- Spawn: where a new world made from the copied settings starts you, in blocks (null: the game's usual start), set
+// by its X and Z or picked on the map ----
+let SPAWN=null,spPick=false,EDGE=450000;
+const spX=document.getElementById('spX'),spZ=document.getElementById('spZ'),spPickB=document.getElementById('spPick');
+function spawnSet(p){const L=EDGE-64;SPAWN=p&&p.every(isFinite)?p.map(v=>Math.round(Math.max(-L,Math.min(L,v)))):null;
+  spX.value=SPAWN?SPAWN[0]:'';spZ.value=SPAWN?SPAWN[1]:'';urlSet();draw();}
+function pickSet(on){spPick=on;spPickB.setAttribute('aria-pressed',on);cv.classList.toggle('pick',on);}
+spX.onchange=spZ.onchange=()=>{const x=spX.value.trim(),z=spZ.value.trim();spawnSet(x||z?[+x||0,+z||0]:null);};
+spPickB.onclick=()=>pickSet(!spPick);
+document.getElementById('spReset').onclick=()=>{pickSet(false);spawnSet(null);};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&spPick)pickSet(false);});
+// ---- Copy settings: the seed, every slider and the spawn as one line of text for the game's New world, written by the
+// game's own worldCode (core/world-code.js), which the worker hands over as text; an older game without it, no button.
+// Where the clipboard can't be written (a page opened as a file, say), the text is shown selected to copy by hand ----
+let CODE=null;const copyB=document.getElementById('copyCfg'),cfgOut=document.getElementById('cfgOut');
+function codeTake(o){if(o.edge)EDGE=o.edge;if(o.code&&!CODE){try{CODE=new Function('return ('+o.code+')')();}catch(e){CODE=null;}}copyB.disabled=!CODE;}
+copyB.onclick=()=>{if(!CODE)return;const t=CODE({seed:curSeed,cfg:SEAC,spawn:SPAWN},SEA_S,EDGE);
+  const done=()=>{cfgOut.hidden=true;copyB.textContent='Copied';clearTimeout(copyB.t);copyB.t=setTimeout(()=>copyB.textContent='Copy settings',1500);};
+  const byHand=()=>{cfgOut.value=t;cfgOut.hidden=false;cfgOut.focus();cfgOut.select();};
+  try{navigator.clipboard.writeText(t).then(done,byHand);}catch(e){byHand();}};
 
 // ---- view: centre (plots) and scale (CSS pixels a plot) ----
 let dpr=1,vw=0,vh=0,cx=0,cz=0,sc=0.9;
@@ -581,6 +612,7 @@ function render(){
       const x=i*DT+a+w2/2,z=j*DT+b+h2/2;if(!inV(x,z,40))continue;const t=label(n),X=sx(x),Y=sy(z);
       ctx.font='600 12px '+FB;const w=ctx.measureText(t).width+6,bx=[X-w/2,Y-9,X+w/2,Y+6];if(hit(bx))continue;placed.push(bx);text(t,X,Y+3,'600 12px '+FB,'#2a2416','center');}}}
   if(terN)terN();
+  if(SPAWN)spawnDraw();
   scaleBar();
 }
 function gridDraw(){let st=1;while(st*sc<160)st*=2;ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=1;ctx.beginPath();
@@ -591,7 +623,11 @@ function gridDraw(){let st=1;while(st*sc<160)st*=2;ctx.strokeStyle='rgba(255,255
   for(let x=a0;x<=wx(vw);x+=st)ctx.fillText('x '+(x*32).toLocaleString(),sx(x)+4,vh-8);
   for(let z=b0;z<=wz(vh);z+=st)ctx.fillText('z '+(z*32).toLocaleString(),vw-90,sy(z)-4);}
 // (the spawn point: where a new world starts you)
-function spawnDraw(){const X=sx(0.42),Y=sy(0.42);if(inV(0.42,0.42,20)){ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#b8321f';ctx.stroke();}}
+// (a spawn of your own: a red pin, drawn again last so nothing covers it)
+function spawnDraw(){const px=SPAWN?SPAWN[0]/32:0.42,pz=SPAWN?SPAWN[1]/32:0.42,X=sx(px),Y=sy(pz);
+  if(SPAWN){if(!inV(px,pz,30))return;ctx.beginPath();ctx.moveTo(X,Y);ctx.arc(X,Y-16,8,Math.PI*0.75,Math.PI*0.25);ctx.closePath();ctx.fillStyle='#d23a22';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
+    ctx.beginPath();ctx.arc(X,Y-16,3,0,7);ctx.fillStyle='#fff';ctx.fill();return;}
+  if(inV(0.42,0.42,20)){ctx.beginPath();ctx.arc(X,Y,6,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#b8321f';ctx.stroke();}}
 function scaleBar(){const target=120/sc*32,nice=[10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000];const m=nice.find(v=>v>=target)||2000000,px=m/32*sc,bx=vw-76-px,by=vh-22;
   ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(bx-8,by-22,px+16,30);ctx.fillStyle='#1d2318';ctx.fillRect(bx,by,px,4);ctx.font='600 12px '+FB;ctx.textAlign='center';ctx.fillText(m.toLocaleString()+' blocks',bx+px/2,by-7);}
 
@@ -665,7 +701,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='
 // ---- a settlement: picked on the map or from the search ----
 const placeEl=document.getElementById('place');let selected=null;
 function nearestSet(X,Y){let best=null,bd=1e9;for(const s of setsAll.values()){if(!s.cap&&(sc<SITES||sc<(TYPE[s.type]||TYPE.village).min))continue;const d=Math.hypot(sx(s.x)-X,sy(s.z)-Y);if(d<bd){bd=d;best=s;}}return bd<Math.max(16,best?best.R*sc:0)?best:null;}
-function click(e){if(!ready||NZ.on)return;const s=nearestSet(e.clientX,e.clientY);if(s)pick(s,false);}
+function click(e){if(spPick){spawnSet([wx(e.clientX)*32,wz(e.clientY)*32]);pickSet(false);return;}if(!ready||NZ.on)return;const s=nearestSet(e.clientX,e.clientY);if(s)pick(s,false);}
 async function pick(s,fly){
   selected=s;if(fly){cx=s.x;cz=s.z;sc=Math.max(sc,Math.min(10,Math.max(DETAIL,Math.min(vw,vh)/(s.R*3.2))));moved();}else draw();
   placeEl.hidden=false;placeEl.innerHTML=`<h2>${esc(s.name)}</h2><div class="muted">${esc(s.kind)}${s.cap?' · Capital':''} · x ${Math.floor(s.x*32).toLocaleString()}, z ${Math.floor(s.z*32).toLocaleString()}</div><div class="kinds muted">Counting…</div>`;
@@ -726,6 +762,7 @@ vw=innerWidth;vh=innerHeight;home();resize();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 const usp=new URLSearchParams(location.search),qs=toSeed(usp.get('seed')||'');
 SEA_S.forEach(([k])=>{if(usp.has(k))seaSet(k,parseFloat(usp.get(k)));});seaShow();
+{const sp=(usp.get('spawn')||'').split(',').map(parseFloat);if(sp.length===2&&sp.every(isFinite)){spawnSet(sp);document.getElementById('spawnbox').open=true;}}
 SEA_S.forEach(([k,,,,,d,grp])=>{if(SEAC[k]!==d)document.getElementById((grp||'sea')+'box').open=true;});
 {const f=usp.get('noise');if(f!==null){const b=document.getElementById('nz-'+f);if(b)b.click();setView(true);}}
 start(qs!==null?qs:my!==null?my:(Math.random()*1e9)|0);

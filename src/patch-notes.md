@@ -11,6 +11,7 @@
 - The World Generator has a Noise view: just the raw maps a world is made from (land and sea, temperature, moisture, biomes, ruggedness, height, where rivers tend to rise, and where towns are likely), drawn in about a second and sharpening as you watch. The sliders change it as you drag them. Switch back to Map for everything that's built.
 - The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.
 - The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.
+- The World Generator's Copy settings copies the seed and every setting as one code, and New world's Paste settings (or pasting into its box) makes that exact world. The World Generator can also set where you start: type X and Z under Spawn, or press Pick and click the map. Gus and Gertie both start there.
 
 ### Territories
 

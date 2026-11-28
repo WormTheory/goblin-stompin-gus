@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:05b29789a94d8431092c876fe7ad38bd150d38c39cbbed06bd2264f417ca5636 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:328ea0ac71d38a46d85a7b1560023c2a2193900406d8d54411eeb55e64c39899 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -811,6 +811,14 @@ body.attitle #hud{visibility:hidden}
 .confirm .nwseed{flex:1 1 100%;display:flex;align-items:center;gap:8px;font:700 13px/1.2 var(--f-body)}
 .confirm .nwseed input{flex:1;min-width:0;font:600 14px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
 .confirm .nwseed input.padfocus,.confirm .nwseed input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+/* New world's world code: pasted from the World Generator's Copy settings */
+.confirm .nwcode{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.confirm .nwcode input{flex:1;min-width:0;font:600 13px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
+.confirm .nwcode input.padfocus,.confirm .nwcode input:focus-visible,.tmenu .confirm .nwcode button.padfocus{outline:3px solid var(--ink);outline-offset:2px}
+.tmenu .confirm .nwcode button{font-size:14px;padding:5px 9px 4px;box-shadow:0 3px 0 var(--ink)}
+.confirm .nwcode span{flex:1 1 100%;font:700 12px/1.2 var(--f-body)}
+.confirm .nwcode span:empty{display:none}
+.confirm .nwcode span.bad{color:#a3241a}
 /* New world's settings (the World Generator's sliders): a heading per group, opened to show its sliders */
 .confirm .nwset{flex:1 1 100%;display:flex;flex-direction:column;gap:4px}
 .confirm .nwset .nw-g{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;width:100%;font:700 13px/1.2 var(--f-body);color:var(--ink);padding:5px 8px;border:2px solid var(--ink);border-radius:7px;background:var(--paper)}
@@ -1469,7 +1477,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <button type="button" class="ck set tfull" id="fullBtn">Full screen</button>
         <div class="confirm" id="confirm" hidden>
         <span>Start over in a new world? Everything resets.</span>
-        <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwset" id="nwSet"></div>
+        <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
         <button class="yes" id="confirmYes">New world</button>
         <button id="confirmNo">Keep this one</button>
       </div>
@@ -1670,7 +1678,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <p class="pn-web">Also on <a href="patch-notes/index.html" target="_blank" rel="noopener">their own page</a>.</p>
 <details class="pn-up pn-fold pn-new" id="version-0-5-1" open><summary tabindex="0"><h2>Version 0.5.1</h2><span class="pn-tog" aria-hidden="true"></span></summary>
 <h3>Shape your own world</h3>
-<ul><li>New world now lets you shape the world before it's made, with the World Generator's sliders: Land &amp; sea, Land shape, Rivers and Climate. Left alone, they make the world just as before.</li><li>The settings are saved with the world, so it's made the same way every time you load it, and online friends get the host's world.</li><li>New world and the World Generator have a Settlements group too: Towns (how many places there are), City size (how big cities and large towns grow), Clustering (from evenly spaced to gathered in clumps with open country between) and Country sites (how many farms, bases, airfields, mines, campsites and the like). The seed line says "custom" when a world has settings of its own.</li><li>New world has a Seed box. Leave it empty for a random world, or type a number or any word or phrase: the same seed always makes the same world. The World Generator's seed box takes words too, so a seed tried there makes the same world in the game.</li><li>The World Generator has a Noise view: just the raw maps a world is made from (land and sea, temperature, moisture, biomes, ruggedness, height, where rivers tend to rise, and where towns are likely), drawn in about a second and sharpening as you watch. The sliders change it as you drag them. Switch back to Map for everything that's built.</li><li>The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.</li><li>The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.</li></ul>
+<ul><li>New world now lets you shape the world before it's made, with the World Generator's sliders: Land &amp; sea, Land shape, Rivers and Climate. Left alone, they make the world just as before.</li><li>The settings are saved with the world, so it's made the same way every time you load it, and online friends get the host's world.</li><li>New world and the World Generator have a Settlements group too: Towns (how many places there are), City size (how big cities and large towns grow), Clustering (from evenly spaced to gathered in clumps with open country between) and Country sites (how many farms, bases, airfields, mines, campsites and the like). The seed line says "custom" when a world has settings of its own.</li><li>New world has a Seed box. Leave it empty for a random world, or type a number or any word or phrase: the same seed always makes the same world. The World Generator's seed box takes words too, so a seed tried there makes the same world in the game.</li><li>The World Generator has a Noise view: just the raw maps a world is made from (land and sea, temperature, moisture, biomes, ruggedness, height, where rivers tend to rise, and where towns are likely), drawn in about a second and sharpening as you watch. The sliders change it as you drag them. Switch back to Map for everything that's built.</li><li>The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.</li><li>The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.</li><li>The World Generator's Copy settings copies the seed and every setting as one code, and New world's Paste settings (or pasting into its box) makes that exact world. The World Generator can also set where you start: type X and Z under Spawn, or press Pick and click the map. Gus and Gertie both start there.</li></ul>
 <h3>Territories</h3>
 <ul><li>The world is divided into territories now, each made up of many settlements: kingdoms, principalities, duchies, republics, free states, nations, empires, khanates, tribal lands and more, each with a name of its own and a capital.</li><li>Their borders follow the land: coastlines, rivers, lakes and mountain ranges.</li><li>The pause map draws their borders and names over what you've explored, the minimap shows a border you're near, and a banner names the territory you've come into.</li><li>New world and the World Generator have a Territories group: Size (how big territories are on average) and Variety (how much they differ). The World Generator shows them as a layer on the Map, and in the Noise view.</li><li>Fixed the World Generator sometimes showing only sea after an update, when the browser kept an older copy of its map maker.</li></ul>
 <h3>Biomes, polished</h3>
@@ -2434,7 +2442,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='b3f5bbb1198d';
+const GAME_VER='0.5.1',GAME_BUILD='b322ccf6fc4c';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -10827,13 +10835,14 @@ function nudgeFlat(o,dx,dz){const s=supportAt(o.pos.x+dx,o.pos.z+dz,o.pos.y);if(
 function nudge(o,dx,dz){if(canStand(o.pos.x+dx,o.pos.z+dz,o.pos.y)){o.pos.x+=dx;o.pos.z+=dz;}}
 function surfaceAt(x,z){const xi=Math.floor(x),zi=Math.floor(z);let y=H-1;while(y>0&&get(xi,y,zi)===AIR)y--;return{y:y+1,b:get(xi,y,zi)};}
 const STREET=new Set([ASPHALT,LINE,LINEX,LINE_R,LINEX_R,CROSS,CROSSX,SIDEWALK,GRASS,CONCRETE]);
-function findStreet(cx,cz,rMin,rMax){
-  for(let k=0;k<160;k++){
+function findStreet(cx,cz,rMin,rMax,near){   // (near: only within rMax, null if there's none)
+  for(let k=0;k<(near?60:160);k++){
     const a=Math.random()*Math.PI*2,r=rMin+Math.random()*(rMax-rMin)+(k>110?k-110:0);
     const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,s=surfaceAt(x,z);
     if(!(s.y===G+1&&STREET.has(s.b))&&!(s.b===GRASS&&realmOf(Math.floor(x/CELL),Math.floor(z/CELL))==='plains'))continue;
     return new V3(Math.floor(x)+.5,s.y,Math.floor(z)+.5);
   }
+  if(near)return null;
   const x=Math.round(cx/CELL)*CELL+RC,z=Math.round(cz/CELL)*CELL+RC;
   return new V3(x,groundAt(x,z,H-2),z);
 }
@@ -12343,7 +12352,10 @@ function editsUnpack(P){
         l.set(i,b);}}}
 }
 // (the world as saved; extra: anything else to go in with it)
-const saveObj=extra=>Object.assign({seed,gen:WORLD_GEN,cfg:worldCfgSent(),ed2:editsPacked(),coll:collapses,craters,wreck:wrecked,down:[...downFix],dest:destroyed,test:[...TEST_OFF]},extra);
+// (where a new world starts you, [x,z] in blocks, from a pasted world code (core/world-code.js); null for the usual start)
+let spawnAt=null;
+const spawnValid=s=>Array.isArray(s)&&s.length===2&&s.every(Number.isFinite)&&Math.abs(s[0])<WORLD_EDGE&&Math.abs(s[1])<WORLD_EDGE?s:null;
+const saveObj=extra=>Object.assign({seed,gen:WORLD_GEN,cfg:worldCfgSent(),spawn:spawnAt||undefined,ed2:editsPacked(),coll:collapses,craters,wreck:wrecked,down:[...downFix],dest:destroyed,test:[...TEST_OFF]},extra);
 const saveText=extra=>JSON.stringify(saveObj(extra));
 let saveFullSaid=false;
 var WB={on:false,pending:null,saved:null};   // (a city too big for localStorage: see worldPut in ui/saves.js)
@@ -12361,7 +12373,7 @@ function save(){if(saveBlocked||WB.pending)return;const now=Date.now();if(!saveD
 let loadBad=false;
 function loadKeep(raw){try{if(raw&&!netWorldText()){loadBad=true;localStorage.setItem(SAVE_KEY+'-unreadable',raw);}}catch(e){}}
 function load(){let raw=null;try{raw=netWorldText()||localStorage.getItem(SAVE_KEY);const s=JSON.parse(raw||'null');   // (a tab joining a game online builds the host's world, kept in its own session storage)
-  if(netWorldText())saveBlocked=true;if(s&&typeof s.seed==="number"&&(s.gen===undefined||s.gen===WORLD_GEN)){seed=s.seed;if(s.cfg&&typeof s.cfg==='object')worldCfgSet(s.cfg);TEST_OFF=new Set(Array.isArray(s.test)?s.test:[]);TENV=s.tenv&&Array.isArray(s.tenv.boxes)?{boxes:s.tenv.boxes.filter(B=>B&&[B.ax,B.az,B.w,B.h].every(Number.isFinite))}:null;if(TENV&&s.tenv.sea&&['x0','x1','z0','z1'].every(k=>Number.isFinite(s.tenv.sea[k])))TENV.sea=s.tenv.sea;tenvIndex();if(s.ed2db&&!s.ed2){WB.on=true;WB.pending=s.ed2db;}const oldE=s.ed2?null:s.edits||{};collapses=s.coll||{};craters=bbValid(s.craters);wrecked=(s.wreck&&typeof s.wreck==='object')?s.wreck:{};destroyed=(s.dest&&typeof s.dest==='object')?s.dest:{};destroyVer++;setDCache.clear();downFix=new Map(Array.isArray(s.down)?s.down:[]);if(s.ed2)editsUnpack(s.ed2);else for(const k in oldE){const [x,y,z]=k.split(',').map(Number);editPut(x,y,z,oldE[k]);}return true;}}catch(e){loadKeep(raw);}return false;}
+  if(netWorldText())saveBlocked=true;if(s&&typeof s.seed==="number"&&(s.gen===undefined||s.gen===WORLD_GEN)){seed=s.seed;if(s.cfg&&typeof s.cfg==='object')worldCfgSet(s.cfg);spawnAt=spawnValid(s.spawn);TEST_OFF=new Set(Array.isArray(s.test)?s.test:[]);TENV=s.tenv&&Array.isArray(s.tenv.boxes)?{boxes:s.tenv.boxes.filter(B=>B&&[B.ax,B.az,B.w,B.h].every(Number.isFinite))}:null;if(TENV&&s.tenv.sea&&['x0','x1','z0','z1'].every(k=>Number.isFinite(s.tenv.sea[k])))TENV.sea=s.tenv.sea;tenvIndex();if(s.ed2db&&!s.ed2){WB.on=true;WB.pending=s.ed2db;}const oldE=s.ed2?null:s.edits||{};collapses=s.coll||{};craters=bbValid(s.craters);wrecked=(s.wreck&&typeof s.wreck==='object')?s.wreck:{};destroyed=(s.dest&&typeof s.dest==='object')?s.dest:{};destroyVer++;setDCache.clear();downFix=new Map(Array.isArray(s.down)?s.down:[]);if(s.ed2)editsUnpack(s.ed2);else for(const k in oldE){const [x,y,z]=k.split(',').map(Number);editPut(x,y,z,oldE[k]);}return true;}}catch(e){loadKeep(raw);}return false;}
 // ---------- Renderer ----------
 const canvas=document.getElementById('world');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false});
@@ -29432,7 +29444,7 @@ function shipCross(o,isP){
 // every step, once everything's moved (players at the controls stay where their seat is)
 function shipCrossAll(){
   // (anyone left in a pocket with no ship there, its ship gone: players back to solid ground, goblins away)
-  for(const p of players)if(p.active&&p.pos.x>=SHIP_X0&&!shipOf(p)){if(p.drv)drvExit(p);placePlayer(p,new V3(10.5,G+1,10.5));shipParent(p,null);}
+  for(const p of players)if(p.active&&p.pos.x>=SHIP_X0&&!shipOf(p)){if(p.drv)drvExit(p);placePlayer(p,spawnPoint());shipParent(p,null);}
   for(const g of goblins)if(g.state!=='wait'&&g.pos.x>=SHIP_X0&&!shipOf(g)){g.state='wait';g.t=0;g.root.visible=false;}
   shipVehEach(shipVehCross);   // (even with no ship about: one used aboard one, since sunk, has its model put back)
   if(!shipN)return;
@@ -36421,6 +36433,34 @@ document.getElementById('updBtn').addEventListener('click',async()=>{
 updCheck();
 // (and again now and then, for a game left open: every half hour)
 {const iv=setInterval(updCheck,30*60*1000);if(iv&&iv.unref)iv.unref();}
+// ---- A world's settings as one line of text: the seed, every World Generator setting and where you start, so a world
+// made in the World Generator can be copied and pasted into New world. 'GSG-WG1:' then the JSON in base64url (letters,
+// digits, - and _ only, so chat apps and mail can't curl its quotes or break it in two). The World Generator uses this
+// very function: its worker sends worldCode.toString() (game/WorldGen/gen-worker.js), so it must use nothing outside
+// itself. R is the sliders' list (NW_SL, or the World Generator's SEA_S: [key, name, lowest, highest, step, ...]) and
+// lim how far out a spawn may be (WORLD_EDGE).
+//   worldCode({seed,cfg,spawn},R,lim) -> the text, with every setting in R (cfg's, or 1/0 where it has none)
+//   worldCode(text,R,lim) -> {seed,cfg,spawn} or {err}: a missing seed is null (a random one), a missing setting is left
+//   out (the caller's default), spawn [x,z] in blocks or null; numbers clamped to R's ranges and steps ----
+function worldCode(x,R,lim){
+  const TAG='GSG-WG',VER=1;
+  if(typeof x!=='string'){
+    const o={v:VER},c=x&&x.cfg||{};if(x&&Number.isSafeInteger(x.seed))o.seed=x.seed;o.cfg={};
+    for(const r of R){const k=r[0],v=c[k];o.cfg[k]=typeof v==='number'&&isFinite(v)?v:(r[2]<0?0:1);}
+    if(x&&Array.isArray(x.spawn)&&x.spawn.length===2&&x.spawn.every(Number.isFinite))o.spawn=x.spawn.map(Math.round);
+    return TAG+VER+':'+btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+  const t=x.replace(/\s+/g,''),m=/^GSG-WG(\d+):([A-Za-z0-9_-]*)$/i.exec(t);
+  if(!m)return {err:/^GSG-WG\d+:/i.test(t)?'Garbled code':'Not a world code'};
+  if(+m[1]!==VER)return {err:+m[1]>VER?'Code from a newer version':'Unknown code version'};
+  let o;try{o=JSON.parse(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')));}catch(e){return {err:'Garbled code'};}
+  if(!o||typeof o!=='object'||Array.isArray(o))return {err:'Garbled code'};
+  const out={seed:Number.isSafeInteger(o.seed)?o.seed:null,cfg:{},spawn:null},c=o.cfg&&typeof o.cfg==='object'?o.cfg:{};
+  for(const r of R){const v=c[r[0]];if(typeof v!=='number'||!isFinite(v))continue;
+    out.cfg[r[0]]=+(Math.round(Math.max(r[2],Math.min(r[3],v))/r[4])*r[4]).toFixed(2);}
+  const s=o.spawn,L=Math.max(0,(lim||0)-64);
+  if(Array.isArray(s)&&s.length===2&&s.every(Number.isFinite))out.spawn=s.map(v=>Math.round(Math.max(-L,Math.min(L,v))));
+  return out;
+}
 // ---------- New city & boot ----------
 const confirmEl=document.getElementById('confirm');
 // full screen: the whole page, toggled; the buttons (the title menu's, and the pause menu's column) say which way it will go
@@ -36443,13 +36483,13 @@ const NW_SL=[['land','Land',-2.5,2.5,0.1,'sea'],['size','Continent size',0.4,1.8
   ['temp','Temperature',-0.4,0.4,0.02,'clim'],['rain','Rainfall',-0.4,0.4,0.02,'clim'],['czone','Climate zone size',0.4,2.5,0.1,'clim'],['lat','Latitude bands',0,4,0.1,'clim'],
   ['towns','Towns',0.2,1,0.05,'set'],['csize','City size',0.6,1.8,0.05,'set'],['clu','Clustering',-1,1,0.1,'set'],['sites','Country sites',0,3,0.1,'set'],
   ['ter','Size',0.5,3,0.1,'ter'],['tvar','Variety',0,2,0.1,'ter']];
-const NW={v:Object.assign({},WORLD_DEF),inp:{},out:{},hd:{},box:{}};
+const NW={v:Object.assign({},WORLD_DEF),inp:{},out:{},hd:{},box:{},spawn:null};   // (spawn: [x,z] from a pasted world code, or null)
 const nwFmt=(k,v)=>k==='land'||k==='temp'||k==='rain'||k==='mtn'||k==='clu'?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(k==='land'||k==='clu'?1:2):'×'+v.toFixed(k==='size'||k==='mth'||k==='rwid'||k==='towns'||k==='csize'?2:1);
 // (only what isn't a default, as the save keeps it; undefined for the world as it's always been)
 function nwChosen(){let o;for(const [k] of NW_SL)if(NW.v[k]!==WORLD_DEF[k])(o=o||{})[k]=NW.v[k];return o;}
 function nwShow(){for(const [k] of NW_SL){NW.inp[k].value=NW.v[k];NW.out[k].textContent=nwFmt(k,NW.v[k]);}
   for(const [g] of NW_GROUPS)NW.hd[g].classList.toggle('ch',NW_SL.some(r=>r[5]===g&&NW.v[r[0]]!==WORLD_DEF[r[0]]));
-  NW.def.hidden=!nwChosen();}
+  NW.def.hidden=!nwChosen()&&!NW.spawn;}
 {const root=document.getElementById('nwSet');
  for(const [g,name] of NW_GROUPS){const h=document.createElement('button'),b=document.createElement('div');
    h.type='button';h.className='nw-g';h.textContent=name;h.setAttribute('aria-expanded','false');b.className='nw-s';b.hidden=true;b.id='nw_'+g;h.setAttribute('aria-controls',b.id);
@@ -36460,7 +36500,7 @@ function nwShow(){for(const [k] of NW_SL){NW.inp[k].value=NW.v[k];NW.out[k].text
    i.addEventListener('input',()=>{NW.v[k]=+(+i.value).toFixed(2);nwShow();});
    NW.box[g].append(l,i,o);NW.inp[k]=i;NW.out[k]=o;}
  NW.def=document.createElement('button');NW.def.type='button';NW.def.className='nw-def';NW.def.textContent='Defaults';
- NW.def.addEventListener('click',()=>{const f=document.activeElement===NW.def;NW.v=Object.assign({},WORLD_DEF);nwShow();if(f)padFocus(document.getElementById('confirmNo'));});
+ NW.def.addEventListener('click',()=>{const f=document.activeElement===NW.def;NW.v=Object.assign({},WORLD_DEF);NW.spawn=null;nwMsg('');nwShow();if(f)padFocus(document.getElementById('confirmNo'));});
  root.append(NW.def);}
 // ---- New world's seed: blank is a random one, a whole number is that seed, and any other text is turned into one, by
 // arithmetic alone (FNV-1a over its characters) so every browser makes the same world from it. The World Generator's
@@ -36473,15 +36513,31 @@ const nwSeedEl=document.getElementById('nwSeed');
 // (typing in it mustn't reach the game's keys or the menu's; Enter makes the world, Esc goes back to the buttons)
 nwSeedEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();document.getElementById('confirmYes').click();}
   else if(e.key==='Escape'){e.preventDefault();padFocus(document.getElementById('confirmNo'));}});
+// ---- a world code pasted in (the World Generator's Copy settings, core/world-code.js): its seed, every setting (a default
+// for any it hasn't) and where it starts you. A code that can't be read changes nothing and says why ----
+const nwCodeEl=document.getElementById('nwCode'),nwCodeMsg=document.getElementById('nwCodeMsg');
+function nwMsg(t,bad){nwCodeMsg.textContent=t;nwCodeMsg.classList.toggle('bad',!!bad);}
+function nwPaste(t){if(!String(t||'').trim()){nwMsg('');return false;}
+  const r=worldCode(String(t),NW_SL,WORLD_EDGE);if(r.err){nwMsg(r.err,true);return false;}
+  NW.v=Object.assign({},WORLD_DEF,r.cfg);NW.spawn=r.spawn;nwSeedEl.value=r.seed!=null?String(r.seed):'';nwShow();
+  nwMsg(r.spawn?'Spawn '+r.spawn[0].toLocaleString()+', '+r.spawn[1].toLocaleString():'Pasted');return true;}
+nwCodeEl.addEventListener('input',()=>nwPaste(nwCodeEl.value));
+nwCodeEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();nwPaste(nwCodeEl.value);}
+  else if(e.key==='Escape'){e.preventDefault();padFocus(document.getElementById('confirmNo'));}});
+// (the button reads the clipboard where the browser lets it; opened as a file it often won't, so then the box takes it)
+document.getElementById('nwPaste').addEventListener('click',()=>{
+  const box=()=>{nwMsg('Paste it in the box',true);nwCodeEl.focus();};
+  try{const c=navigator.clipboard;if(!c||!c.readText)return box();
+    c.readText().then(t=>{if(!String(t||'').trim())return box();nwCodeEl.value=String(t).trim();nwPaste(nwCodeEl.value);},box);}catch(e){box();}});
 // (each time it's opened: the defaults again, the groups closed)
-function nwOpen(){nwSeedEl.value='';NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
+function nwOpen(){nwSeedEl.value='';nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
 document.getElementById('newWorld').addEventListener('click',()=>{nwOpen();confirmEl.hidden=false;document.getElementById('confirmNo').focus();});
 document.getElementById('confirmNo').addEventListener('click',()=>{confirmEl.hidden=true;});
 document.getElementById('confirmYes').addEventListener('click',()=>{
   // (the settings chosen, if it was opened from New world; the Testing Environment's and anything else's get the defaults)
-  const cfg=confirmEl.hidden?undefined:nwChosen(),sd=confirmEl.hidden?null:seedFromText(nwSeedEl.value);
-  if(freshWorld([],undefined,cfg,sd))return;   // (a reload: everything worked out afresh for the new seed)
-  confirmEl.hidden=true;TEST_OFF=new Set();seed=sd!=null?sd:(Math.random()*1e9)|0;worldCfgSet(cfg);noteQ.length=0;collapses={};craters=[];BB.jobs.length=0;BB.armed.length=0;wrecked={};destroyed={};destroyVer++;setDCache.clear();downFix.clear();falling.clear();chunkEdits.clear();clearBodies();clearWorld();
+  const cfg=confirmEl.hidden?undefined:nwChosen(),sd=confirmEl.hidden?null:seedFromText(nwSeedEl.value),sp=confirmEl.hidden?null:NW.spawn;
+  if(freshWorld([],undefined,cfg,sd,sp))return;   // (a reload: everything worked out afresh for the new seed)
+  confirmEl.hidden=true;TEST_OFF=new Set();seed=sd!=null?sd:(Math.random()*1e9)|0;worldCfgSet(cfg);spawnAt=sp||null;noteQ.length=0;collapses={};craters=[];BB.jobs.length=0;BB.armed.length=0;wrecked={};destroyed={};destroyVer++;setDCache.clear();downFix.clear();falling.clear();chunkEdits.clear();clearBodies();clearWorld();
   for(const d of decals)d.visible=false;decalsDirty=true;for(const p of players)p.pool.visible=false;for(const s of scorches)s.visible=false;
   for(const c of cars){c.alive=false;c.g.visible=false;c.respawnT=1;}
   score=0;kills=0;rampReset();playTime=0;resetGoblins();
@@ -36511,15 +36567,20 @@ function savePos(){try{if(saveBlocked||netGuest()||!P1.active||P1.deadT>0||!isFi
 function loadPos(){try{const q=JSON.parse(localStorage.getItem(POS_KEY)||'null');if(q&&q.seed===seed&&[q.x,q.y,q.z].every(Number.isFinite)&&q.y>0&&q.y<H)return q;}catch(e){}return null;}
 addEventListener('pagehide',savePos);addEventListener('beforeunload',savePos);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();});
+// (where a new world starts you: the start's street, or a pasted code's spawn. standAt is a street or open ground within
+// a few blocks of a spot, or else the top of whatever's right there, never findStreet's far-off crossroads)
+function standAt(x,z){const q=findStreet(x,z,0,4,true);return q?q:new V3(Math.floor(x)+.5,surfaceAt(x,z).y,Math.floor(z)+.5);}
+function spawnPoint(){return spawnAt?standAt(spawnAt[0]+.5,spawnAt[1]+.5):new V3(10.5,G+1,10.5);}
 function boot(){
   P1.active=true;P1.heading=0;
   const sp=loadPos();
   if(sp){P1.heading=sp.h||0;placePlayer(P1,new V3(sp.x,sp.y,sp.z));if(Number.isFinite(sp.yaw))P1.cam.yaw=sp.yaw;P1.spawnSnap=true;}
-  else placePlayer(P1,new V3(10.5,G+1,10.5));
-  if(P2.active){P2.heading=P1.heading;placePlayer(P2,sp?findStreet(P1.pos.x,P1.pos.z,3,6):new V3(13.5,G+1,13.5));}
+  else placePlayer(P1,spawnPoint());
+  // (Gertie beside him: by the start's street, or near wherever else he's been put)
+  if(P2.active){P2.heading=P1.heading;placePlayer(P2,sp?findStreet(P1.pos.x,P1.pos.z,3,6):spawnAt?standAt(P1.pos.x+3,P1.pos.z+3):new V3(13.5,G+1,13.5));}
   updateChunks(999,0);
   // (once the ground under him has been built, stand him back on it)
-  if(sp){const f=footprint(P1);if(f!==null&&f!==undefined&&f>=P1.pos.y-1.5)P1.pos.y=f;}
+  if(sp||spawnAt){const f=footprint(P1);if(f!==null&&f!==undefined&&f>=P1.pos.y-1.5)P1.pos.y=f;}
   try{playPlayer(P1);}catch(e){}   // (his health, weapons and the vehicle he was in: ui/play-save.js)
   layout();
   seedLine();   // (ui/saves.js: the version, the seed and where it's saved)
@@ -36881,8 +36942,8 @@ function tpShow(on){
 }
 // a fresh world (a new seed, nothing smashed, no saved position or obituary), built under the given switches: saved,
 // then the page reloads so everything's worked out from scratch
-function freshWorld(off,tenv,cfg,sd){   // (cfg: New world's settings, WORLD_CFG's way, only what isn't a default; sd its seed, or random)
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({seed:sd!=null?sd:(Math.random()*1e9)|0,gen:WORLD_GEN,cfg,edits:{},coll:{},down:[],dest:{},test:[...off],tenv}));
+function freshWorld(off,tenv,cfg,sd,sp){   // (cfg: New world's settings, WORLD_CFG's way, only what isn't a default; sd its seed, or random; sp where it starts you, or the usual start)
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({seed:sd!=null?sd:(Math.random()*1e9)|0,gen:WORLD_GEN,cfg,spawn:sp||undefined,edits:{},coll:{},down:[],dest:{},test:[...off],tenv}));
     localStorage.removeItem(POS_KEY);localStorage.removeItem(OBIT_KEY);localStorage.removeItem(PLAY_KEY);
     if(localStorage.getItem(SAVE_KEY)){clearTimeout(saveTimer);saveBlocked=true;location.reload();return true;}}catch(e){}
   return false;

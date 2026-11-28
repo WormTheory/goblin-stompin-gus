@@ -383,13 +383,14 @@ function nudgeFlat(o,dx,dz){const s=supportAt(o.pos.x+dx,o.pos.z+dz,o.pos.y);if(
 function nudge(o,dx,dz){if(canStand(o.pos.x+dx,o.pos.z+dz,o.pos.y)){o.pos.x+=dx;o.pos.z+=dz;}}
 function surfaceAt(x,z){const xi=Math.floor(x),zi=Math.floor(z);let y=H-1;while(y>0&&get(xi,y,zi)===AIR)y--;return{y:y+1,b:get(xi,y,zi)};}
 const STREET=new Set([ASPHALT,LINE,LINEX,LINE_R,LINEX_R,CROSS,CROSSX,SIDEWALK,GRASS,CONCRETE]);
-function findStreet(cx,cz,rMin,rMax){
-  for(let k=0;k<160;k++){
+function findStreet(cx,cz,rMin,rMax,near){   // (near: only within rMax, null if there's none)
+  for(let k=0;k<(near?60:160);k++){
     const a=Math.random()*Math.PI*2,r=rMin+Math.random()*(rMax-rMin)+(k>110?k-110:0);
     const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,s=surfaceAt(x,z);
     if(!(s.y===G+1&&STREET.has(s.b))&&!(s.b===GRASS&&realmOf(Math.floor(x/CELL),Math.floor(z/CELL))==='plains'))continue;
     return new V3(Math.floor(x)+.5,s.y,Math.floor(z)+.5);
   }
+  if(near)return null;
   const x=Math.round(cx/CELL)*CELL+RC,z=Math.round(cz/CELL)*CELL+RC;
   return new V3(x,groundAt(x,z,H-2),z);
 }

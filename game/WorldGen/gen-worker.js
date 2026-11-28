@@ -36,7 +36,7 @@ self.AudioContext=undefined;self.webkitAudioContext=undefined;
 let WSEED=1;
 // (the game reads its world from its save on loading: hand it a fresh world with this seed)
 self.localStorage={getItem:k=>String(k).startsWith('goblin-city-v')?JSON.stringify({seed:WSEED,edits:{},coll:{},down:[],dest:{},test:[]}):null,setItem(){},removeItem(){},key:()=>null,length:0};
-const NAMES=['settlementLat','settlementAt','settlementRaw','setName','setKind','PLACE_KIND','zoneAt','seaPlot','seaV','SEA_T','coastType','plotType1','superOf','isRiver','riversNearBox','stMatch','cvSite','portCell','capitolPlan','climateAt','bioPick','BIOMES','reliefNat','plainsH','rlfValleys','realmOf','rlfSnow','rlfRock','RLF','CELL','SET_SP','BIGP','bigCell','MAPC','TEST_GROUPS','seed','ruggedAt','worldCfgSet','WORLD_CFG','setCache','setAtCache','nzNoise','CL_SP','bioNear','rivNode','rivWet','rivInflow','rivX','RIV_SP','terSt','terTile','terInfo','terAt','TER_N','wondersIn','coastKind','WD_NAME'];
+const NAMES=['settlementLat','settlementAt','settlementRaw','setName','setKind','PLACE_KIND','zoneAt','seaPlot','seaV','SEA_T','coastType','plotType1','superOf','isRiver','riversNearBox','stMatch','cvSite','portCell','capitolPlan','climateAt','bioPick','BIOMES','reliefNat','plainsH','rlfValleys','realmOf','rlfSnow','rlfRock','RLF','CELL','SET_SP','BIGP','bigCell','MAPC','TEST_GROUPS','seed','ruggedAt','worldCfgSet','WORLD_CFG','setCache','setAtCache','nzNoise','CL_SP','bioNear','rivNode','rivWet','rivInflow','rivX','RIV_SP','terSt','terTile','terInfo','terAt','TER_N','wondersIn','coastKind','WD_NAME','worldCode','WORLD_EDGE'];
 let T=null,HTML=null,HTML_URL=null;
 function loadGame(html,seed,sea){
   WSEED=seed;self.GSG_WORLD=sea||undefined;   // (the Land & sea sliders: the game's WORLD_CFG, read by its coast.js as it loads)
@@ -255,10 +255,12 @@ self.onmessage=async e=>{
       const t0=Date.now();if(HTML_URL!==m.url){const r=await fetch(m.url,{cache:'no-store'});if(!r.ok)throw new Error('game file '+r.status);HTML=await r.text();HTML_URL=m.url;}
       loadGame(HTML,m.seed,m.sea);
       if(T.seed!==m.seed)throw new Error('seed not taken');
-      if(m.lite){postMessage({id:m.id,ok:{seed:T.seed,lite:true,mapc:{},labels:{},cap:null,ms:Date.now()-t0}});return;}   // (the Noise view: none of what's built)
+      // (the game's own world-code function, as text, so the page's Copy settings writes exactly what New world reads)
+      const code=typeof T.worldCode==='function'?String(T.worldCode):null,edge=T.WORLD_EDGE||0;
+      if(m.lite){postMessage({id:m.id,ok:{seed:T.seed,lite:true,mapc:{},labels:{},cap:null,code,edge,ms:Date.now()-t0}});return;}   // (the Noise view: none of what's built)
       full=true;const C=T.capitolPlan?T.capitolPlan():null;capitol=C;const S=C?T.settlementAt(C.ax,C.az):T.settlementLat(0,0);capKey=S?S.rx+','+S.rz:null;
       const labels={};if(T.TEST_GROUPS)for(const [,L] of T.TEST_GROUPS)for(const [k,n] of L)labels[k]=n;
-      postMessage({id:m.id,ok:{seed:T.seed,mapc:T.MAPC||{},labels,cap:capKey,capitol:C,ms:Date.now()-t0}});return;}
+      postMessage({id:m.id,ok:{seed:T.seed,mapc:T.MAPC||{},labels,cap:capKey,capitol:C,code,edge,ms:Date.now()-t0}});return;}
     let r;
     if(m.op==='land')r=land(m.tx,m.tz,m.L);
     else if(m.op==='clim')r=clim(m.tx,m.tz,m.L);
