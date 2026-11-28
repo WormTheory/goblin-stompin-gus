@@ -60,10 +60,12 @@ function drvPose(D){if(D.netS)return D.netS;const o=D.o;   // (D.netS: a guest o
   const T=o,C=T.C,hi=T.dir>0?T.s:T.s+TRAIN_LEN,c=hi-5.3-D.ci*10.6,Fa=railPt(C,c+4),Ba=railPt(C,c-4);
   return{x:(Fa.x+Ba.x)/2,y:G+1.2,z:(Fa.z+Ba.z)/2,h:Math.atan2(Fa.x-Ba.x,Fa.z-Ba.z),hx:TRAIN_HX,hz:TRAIN_HZ,hy:TRAIN_H,v:T.v*T.dir};
 }
-// (getting in: the "Drive the ..." prompt for whatever you just got into, or something beside it, goes at once rather than
-// lingering on screen while you ride)
-function drvHintClear(p){p.drvHintO=null;const box=p.ui&&(p.ui.feed||p.ui.label);if(!box||!box.children)return;
-  for(const el of Array.from(box.children))if(el._s&&/  (Drive|Steal) the /.test(el._s)){clearTimeout(el._t);el.remove();}}
+// (getting in: the "Drive" prompt over whatever you just got into goes at once, not a moment later)
+function drvHintClear(p){p.drvHintD=null;p.drvHintT=0;promptHide(p);}
+// the one word on the prompt for getting into it: taking it from someone, a gun, something you sit astride or fly
+const DRV_RIDE={bike:1,bicycle:1,kick:1,segway:1,moped:1,quad:1};
+function drvVerb(D){if(D.seat==='gun'||D.k==='mount')return'Man';if(jackable(D))return'Steal';
+  if(D.k==='car'&&DRV_RIDE[D.o.veh])return'Ride';if(D.k==='plane'||D.k==='heli'||D.k==='balloon')return'Fly';return'Drive';}
 function drvEnter(p,D){
   {const S=D&&shipN?shipOf(p):null;if(S&&D.k!=='ship'&&D.k!=='mount'&&!((D.o.pos?D.o.pos.x:D.o.isPlane?D.o.g.position.x:D.o.x)>=SHIP_X0))shipMove(p,S,false,true);}   // (from aboard a ship into something out in the world, the Mobile Gear on its deck: put out there with it)
   const o=D.o,gun=D.seat==='gun',jack=!gun&&jackable(D);p.drv=D;p.standCar=null;p.vcl=null;p.state='walk';p.vy=0;p.mvx=p.mvz=0;p.biteT=0;p.trK=0;   p.drvLook=-9;p.drvYaw=undefined;p.shipBridge=false;   // (trK: no running pose or rush carried in, or back out again)
@@ -115,12 +117,19 @@ function drvTick(p,dt){
   const use=p.in.use&&!p.useHeld;p.useHeld=p.in.use;
   if(p.drv&&p.drv.jack&&p.state!=='dead'){jackTick(p,dt);return true;}   // (still hauling the driver out)
   const wp=!!p.in.weapon&&!p.drvWpnHeld;p.drvWpnHeld=!!p.in.weapon;
-  if(p.drv){if((p.drv.k==='mech'?p.drv.o.outT>=MG.outHold:use)||p.state==='dead')drvExit(p);else{if(wp&&drvSwapTo(p))drvSwap(p);else if(wp&&p.drv.k==='ship')shipViewSwap(p);else if(wp&&p.drv.k==='plane'&&p.drv.o.jet)jetHookSwap(p.drv.o,p);else if(wp&&p.drv.k==='plane')planeGear(p.drv.o,p);if(p.drv.k==='mount')shipOutside(()=>drvLock(p,dt));else drvLock(p,dt);return true;}return false;}
-  if(p.state==='dead'||p.state!=='walk'&&p.state!=='climb')return false;
+  if(p.drv){drvHintClear(p);if((p.drv.k==='mech'?p.drv.o.outT>=MG.outHold:use)||p.state==='dead')drvExit(p);else{if(wp&&drvSwapTo(p))drvSwap(p);else if(wp&&p.drv.k==='ship')shipViewSwap(p);else if(wp&&p.drv.k==='plane'&&p.drv.o.jet)jetHookSwap(p.drv.o,p);else if(wp&&p.drv.k==='plane')planeGear(p.drv.o,p);if(p.drv.k==='mount')shipOutside(()=>drvLock(p,dt));else drvLock(p,dt);return true;}return false;}
+  if(p.state==='dead'||p.state!=='walk'&&p.state!=='climb'){drvHintClear(p);return false;}
   if(use){const D=drvFind(p);if(D){drvEnter(p,D);return true;}}
-  // (a vehicle in reach: say so, once for each one you come up to)
-  p.drvHintT=(p.drvHintT||0)-dt;if(p.drvHintT<=0){p.drvHintT=0.3;const D=drvFind(p),o=D?D.o:null;
-    if(o&&o!==p.drvHintO)flashLabel(drvKey(p)+(jackable(D)?'  Steal the ':'  Drive the ')+drvName(D),p);p.drvHintO=o;}
+  // (a vehicle in reach: its button and what it does, over it, for as long as it's in reach: see ui/prompts.js)
+  p.drvHintT=(p.drvHintT||0)-dt;if(p.drvHintT<=0){p.drvHintT=0.15;p.drvHintD=drvFind(p);}
+  const D=p.drvHintD;
+  if(D){const S=drvPose(D),dx=p.pos.x-S.x,dz=p.pos.z-S.z;
+    // (on the side of it nearest you, at your eyes' height or its roof if that's lower: up close, over the middle of a
+    // lorry's roof would be off the top of the screen. Aboard a ship, one out in the world: over you instead)
+    if(Math.hypot(dx,dz)>40)promptShow(p,'use',drvVerb(D),null);
+    else{const tx=Math.sin(S.h),tz=Math.cos(S.h),cl=(v,h)=>Math.max(-h,Math.min(h,v)),al=cl(dx*tx+dz*tz,S.hz),ac=cl(-dx*tz+dz*tx,S.hx);
+      promptShow(p,'use',drvVerb(D),{x:S.x+al*tx-ac*tz,y:Math.min(S.y+S.hy+0.3,p.camera.position.y-0.15),z:S.z+al*tz+ac*tx});}}
+  else promptHide(p);
   return false;
 }
 // once every vehicle's moved: you're where your seat's got to (or, if it's been wrecked, thrown out)

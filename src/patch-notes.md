@@ -65,6 +65,11 @@
 - Buildings just past the detailed world keep the neon round their roofs and the masts on top, so those no longer pop in.
 - The detailed world dissolves in over the far view over a third of a second instead of switching in one frame, and the far view's own levels of detail blend into each other across a band instead of along a line.
 
+### Button prompts
+
+- Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.
+- Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.

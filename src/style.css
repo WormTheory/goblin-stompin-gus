@@ -1330,6 +1330,12 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 .feed .lbl b{font:400 19px/1 var(--f-px);letter-spacing:.5px;color:#b8401a;white-space:nowrap}
 .feed .lbl.old{opacity:0!important}
 .feed .lbl.bump{animation:cbBump .25s ease-out}
+/* an input prompt over something you could use (ui/prompts.js): its button and one word, on a sticker pointing down at it */
+.iprompt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;margin-top:-12px;white-space:nowrap;pointer-events:none;will-change:transform;font:400 18px/1 var(--f-px);letter-spacing:.5px;color:var(--ink);background-color:var(--paper);background-image:var(--dither);background-size:6px 6px;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:3px 3px 0 var(--ink)}
+.iprompt[hidden]{display:none}
+.iprompt::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+.iprompt .pg{display:inline-flex;align-items:center}
+.iprompt .g{margin:0}
 @keyframes feedIn{from{transform:translateX(40px) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
 /* the Settlement razed bar: an arc round the top third of the minimap, its words curved over it. (Drawn in units where the
    minimap's outer edge, --mm and its 4px rim, is 84 from the middle, so it stays round the minimap at any size) */

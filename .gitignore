@@ -7,5 +7,6 @@ tools/ui/vcvol.html
 *.ppm
 tools/ui/t3.html
 tools/ui/t3bl.html
+tools/ui/ip.html
 tools/ui/shots/
 tools/__pycache__/

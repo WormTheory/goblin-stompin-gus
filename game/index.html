@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:328ea0ac71d38a46d85a7b1560023c2a2193900406d8d54411eeb55e64c39899 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:5673d3c0e9049b10528b2473f72c45323952ab2500630f55ed3ae3a031d7121b -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1336,6 +1336,12 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 .feed .lbl b{font:400 19px/1 var(--f-px);letter-spacing:.5px;color:#b8401a;white-space:nowrap}
 .feed .lbl.old{opacity:0!important}
 .feed .lbl.bump{animation:cbBump .25s ease-out}
+/* an input prompt over something you could use (ui/prompts.js): its button and one word, on a sticker pointing down at it */
+.iprompt{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;margin-top:-12px;white-space:nowrap;pointer-events:none;will-change:transform;font:400 18px/1 var(--f-px);letter-spacing:.5px;color:var(--ink);background-color:var(--paper);background-image:var(--dither);background-size:6px 6px;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:3px 3px 0 var(--ink)}
+.iprompt[hidden]{display:none}
+.iprompt::after{content:'';position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+.iprompt .pg{display:inline-flex;align-items:center}
+.iprompt .g{margin:0}
 @keyframes feedIn{from{transform:translateX(40px) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
 /* the Settlement razed bar: an arc round the top third of the minimap, its words curved over it. (Drawn in units where the
    minimap's outer edge, --mm and its 4px rim, is 84 from the middle, so it stays round the minimap at any size) */
@@ -1687,6 +1693,8 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <ul><li>Flying fast no longer outruns the distant view. The far rings of the world used to start over every time you'd moved a little, so at a plane's speed they never finished and the land ahead was bare; now each one finishes, is drawn ahead of where you're going, and only works out the land that's new.</li><li>There's always land out to the horizon: a coarse backdrop of the ground, sea, towns and hills is drawn at once wherever the detailed distant view hasn't caught up, when you fly flat out or have just arrived somewhere far away, and the detail fills in over it.</li><li>Arriving near a town you haven't seen no longer hitches the game while its streets are worked out.</li><li>After a long flight the game no longer hitches every second or so, even once you've landed: vehicles passed on the way, and fires left burning behind, kept having the far-off ground under them made again, only for it to be put away again.</li><li>Flying fast is smoother: working out a far-off town's streets, and whether a city has room for an airport, used to freeze the game for up to a sixth of a second each time. Both are now spread over many frames.</li><li>Standing in town no longer hitches every second or so: shop signs and far-off vehicles (a fire engine on its way, a crew's truck at its camp) kept having ground far past your detail distance made again and again.</li><li>Starting a game brings in the world right round you at once rather than a piece a frame.</li><li>The distant view no longer works out land that's over the horizon. With the world curved, most of the Far view is out of sight from the street, and it was all being built anyway. Now it arrives in under half the time when you start a game or land somewhere new, and costs less as you move. What you see is the same.</li><li>The detailed world keeps up with you now. It used to come in one piece a frame however fast you went, which was enough for a sports car and no more: in an airliner about two fifths of the detail distance was missing, in a jet nearly three quarters. Now the game loads as much as each frame has time for, what's ahead of you first, and uses up to four of your computer's cores to draw it. On a slower computer it no longer loads at half speed.</li><li>LOADING SPEED, a new slider under Performance: how much of each frame goes on bringing the world in. Higher fills the world in faster at the cost of frame rate while it does.</li><li>The game's background jobs (new ground, the far view, redrawing what's been smashed, planning towns ahead) now share one allowance of time a frame, so together they can't take a whole frame as they sometimes did in a rampage.</li><li>A highway's billboards are worked out as you come to them, not all at once to the far end of the road, which could freeze the game for a moment out in open country.</li><li>Far-off land fades into haze toward the horizon, so distant towers lift out of it rather than popping up sharp over the edge of the world.</li></ul>
 <h3>A sharper picture</h3>
 <ul><li>TEXTURE SMOOTHING, a new setting under Performance (Off, Low, High; it starts on Low): distant blocks no longer break into speckle that crawls as you move. Lit windows, brick and leaves far off settle into steady colour, as bright as before. Up close, blocks look exactly as they did.</li><li>ANTI-ALIASING, a new setting under Performance (Off, 2x, 4x): smooths the stair-stepped edges of far towers and rooftops. It changes at once, with no reload.</li><li>RENDER SCALE, a new slider under Performance (50% to 200%): draw the picture with fewer pixels for speed, or more for sharpness.</li><li>Far-off streets are tarmac with their yellow lines now. From up high they used to show as pale strips of haze, turning dark only as the detailed world arrived.</li><li>Far-off buildings are as bright as the real ones. Their lit windows used to be drawn a shade dimmer than the buildings they stand in for, so a tower brightened as you came up to it.</li><li>A far tower's rows of windows melt evenly into its colour with distance instead of flickering.</li><li>Buildings just past the detailed world keep the neon round their roofs and the masts on top, so those no longer pop in.</li><li>The detailed world dissolves in over the far view over a third of a second instead of switching in one frame, and the far view's own levels of detail blend into each other across a band instead of along a line.</li></ul>
+<h3>Button prompts</h3>
+<ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -2442,7 +2450,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='b322ccf6fc4c';
+const GAME_VER='0.5.1',GAME_BUILD='6379b896eae3';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -14978,7 +14986,6 @@ function fallImpact(p,drop,pound,lvl=0){
   rumble(p,Math.min(1,0.4+0.2*sev),180+60*sev);p.shake=Math.max(p.shake,Math.min(0.6,0.2+0.1*sev));
   // (the shockwave's outer ring reaches exactly as far as the pound does damage)
   if(pound){stompGrunt(p,Math.min(2,Math.floor(sev)));const rr=cust?hbReach(AK):gr;if(rr)shockwave(fx,y,fz,rr-0.3,undefined,0.32+rr*0.02);}
-  flashLabel(pound?'Ground pound':'Crash landing',p);
 }
 const BITE_SOLO_CD=0.85;   // seconds from one bite to the next with the combo switched off (and after an air bite)
 // one cooldown shared by every bite, on the ground or in the air: biting in either puts the other on hold too
@@ -15893,10 +15900,12 @@ function drvPose(D){if(D.netS)return D.netS;const o=D.o;   // (D.netS: a guest o
   const T=o,C=T.C,hi=T.dir>0?T.s:T.s+TRAIN_LEN,c=hi-5.3-D.ci*10.6,Fa=railPt(C,c+4),Ba=railPt(C,c-4);
   return{x:(Fa.x+Ba.x)/2,y:G+1.2,z:(Fa.z+Ba.z)/2,h:Math.atan2(Fa.x-Ba.x,Fa.z-Ba.z),hx:TRAIN_HX,hz:TRAIN_HZ,hy:TRAIN_H,v:T.v*T.dir};
 }
-// (getting in: the "Drive the ..." prompt for whatever you just got into, or something beside it, goes at once rather than
-// lingering on screen while you ride)
-function drvHintClear(p){p.drvHintO=null;const box=p.ui&&(p.ui.feed||p.ui.label);if(!box||!box.children)return;
-  for(const el of Array.from(box.children))if(el._s&&/  (Drive|Steal) the /.test(el._s)){clearTimeout(el._t);el.remove();}}
+// (getting in: the "Drive" prompt over whatever you just got into goes at once, not a moment later)
+function drvHintClear(p){p.drvHintD=null;p.drvHintT=0;promptHide(p);}
+// the one word on the prompt for getting into it: taking it from someone, a gun, something you sit astride or fly
+const DRV_RIDE={bike:1,bicycle:1,kick:1,segway:1,moped:1,quad:1};
+function drvVerb(D){if(D.seat==='gun'||D.k==='mount')return'Man';if(jackable(D))return'Steal';
+  if(D.k==='car'&&DRV_RIDE[D.o.veh])return'Ride';if(D.k==='plane'||D.k==='heli'||D.k==='balloon')return'Fly';return'Drive';}
 function drvEnter(p,D){
   {const S=D&&shipN?shipOf(p):null;if(S&&D.k!=='ship'&&D.k!=='mount'&&!((D.o.pos?D.o.pos.x:D.o.isPlane?D.o.g.position.x:D.o.x)>=SHIP_X0))shipMove(p,S,false,true);}   // (from aboard a ship into something out in the world, the Mobile Gear on its deck: put out there with it)
   const o=D.o,gun=D.seat==='gun',jack=!gun&&jackable(D);p.drv=D;p.standCar=null;p.vcl=null;p.state='walk';p.vy=0;p.mvx=p.mvz=0;p.biteT=0;p.trK=0;   p.drvLook=-9;p.drvYaw=undefined;p.shipBridge=false;   // (trK: no running pose or rush carried in, or back out again)
@@ -15948,12 +15957,19 @@ function drvTick(p,dt){
   const use=p.in.use&&!p.useHeld;p.useHeld=p.in.use;
   if(p.drv&&p.drv.jack&&p.state!=='dead'){jackTick(p,dt);return true;}   // (still hauling the driver out)
   const wp=!!p.in.weapon&&!p.drvWpnHeld;p.drvWpnHeld=!!p.in.weapon;
-  if(p.drv){if((p.drv.k==='mech'?p.drv.o.outT>=MG.outHold:use)||p.state==='dead')drvExit(p);else{if(wp&&drvSwapTo(p))drvSwap(p);else if(wp&&p.drv.k==='ship')shipViewSwap(p);else if(wp&&p.drv.k==='plane'&&p.drv.o.jet)jetHookSwap(p.drv.o,p);else if(wp&&p.drv.k==='plane')planeGear(p.drv.o,p);if(p.drv.k==='mount')shipOutside(()=>drvLock(p,dt));else drvLock(p,dt);return true;}return false;}
-  if(p.state==='dead'||p.state!=='walk'&&p.state!=='climb')return false;
+  if(p.drv){drvHintClear(p);if((p.drv.k==='mech'?p.drv.o.outT>=MG.outHold:use)||p.state==='dead')drvExit(p);else{if(wp&&drvSwapTo(p))drvSwap(p);else if(wp&&p.drv.k==='ship')shipViewSwap(p);else if(wp&&p.drv.k==='plane'&&p.drv.o.jet)jetHookSwap(p.drv.o,p);else if(wp&&p.drv.k==='plane')planeGear(p.drv.o,p);if(p.drv.k==='mount')shipOutside(()=>drvLock(p,dt));else drvLock(p,dt);return true;}return false;}
+  if(p.state==='dead'||p.state!=='walk'&&p.state!=='climb'){drvHintClear(p);return false;}
   if(use){const D=drvFind(p);if(D){drvEnter(p,D);return true;}}
-  // (a vehicle in reach: say so, once for each one you come up to)
-  p.drvHintT=(p.drvHintT||0)-dt;if(p.drvHintT<=0){p.drvHintT=0.3;const D=drvFind(p),o=D?D.o:null;
-    if(o&&o!==p.drvHintO)flashLabel(drvKey(p)+(jackable(D)?'  Steal the ':'  Drive the ')+drvName(D),p);p.drvHintO=o;}
+  // (a vehicle in reach: its button and what it does, over it, for as long as it's in reach: see ui/prompts.js)
+  p.drvHintT=(p.drvHintT||0)-dt;if(p.drvHintT<=0){p.drvHintT=0.15;p.drvHintD=drvFind(p);}
+  const D=p.drvHintD;
+  if(D){const S=drvPose(D),dx=p.pos.x-S.x,dz=p.pos.z-S.z;
+    // (on the side of it nearest you, at your eyes' height or its roof if that's lower: up close, over the middle of a
+    // lorry's roof would be off the top of the screen. Aboard a ship, one out in the world: over you instead)
+    if(Math.hypot(dx,dz)>40)promptShow(p,'use',drvVerb(D),null);
+    else{const tx=Math.sin(S.h),tz=Math.cos(S.h),cl=(v,h)=>Math.max(-h,Math.min(h,v)),al=cl(dx*tx+dz*tz,S.hz),ac=cl(-dx*tz+dz*tx,S.hx);
+      promptShow(p,'use',drvVerb(D),{x:S.x+al*tx-ac*tz,y:Math.min(S.y+S.hy+0.3,p.camera.position.y-0.15),z:S.z+al*tz+ac*tx});}}
+  else promptHide(p);
   return false;
 }
 // once every vehicle's moved: you're where your seat's got to (or, if it's been wrecked, thrown out)
@@ -16900,7 +16916,6 @@ function jackStart(p,D){
   J.door=jackDoor(D,J);D.jack=J;
   const A=jackActor(p);A.root.visible=true;A.root.position.set(p.pos.x,p.pos.y,p.pos.z);
   if(D.k==='car'){o.hunter=false;o.speed*=0.3;}
-  flashLabel((D.k==='car'?(o.police?'Carjacking a police car':'Carjacking the '+drvName(D)):'Hijacking the '+drvName(D))+'!',p);
 }
 // the seat (where the driver's feet are, a/b/c as in jackAt) and the spot just outside it you work from
 function jackSeat(D,J){const o=D.o;
@@ -16936,7 +16951,7 @@ function jackEnd(p,D,quiet){
   if(J.door){J.door.par.remove(J.door.g);}
   if(p.jackA)p.jackA.root.visible=false;
   if(D.k==='car'&&D.o.dh)D.o.dh.visible=false;
-  if(!quiet&&p.drv===D){const kk=drvKey(p),how=D.k==='heli'?'  ·  '+actMark(p,'jump')+' climbs, '+actMark(p,'climb')+' drops':D.k==='tank'?'  ·  '+actMark(p,'bite')+' fires':'';flashLabel('Driving the '+drvName(D)+'  ·  '+kk+' to get out'+how,p);clang();}
+  if(!quiet&&p.drv===D)clang();
 }
 // once everything's moved (from drvSeat): you, the door, and the driver, where they are at this point in it
 function jackPose(p){
@@ -19602,7 +19617,7 @@ function movePlayer(p,dt){
         else if(drop>=5){if(ABIL.crash&&!(p.standCar&&p.standCar.T&&p.standCar.T.isRide))fallImpact(p,drop,false);   // (a ride's car takes it: a crash landing would blow up the track under it, and derail what he's just landed on)
          
           // without immunity, a long fall hurts (landing in water never does; nor does a ground pound)
-          if(!ABIL.noFall&&drop>=14&&!p.wet){const n=Math.min(16,Math.round((drop-12)/3));damagePlayer(p,n,new V3(p.pos.x,p.pos.y+0.6,p.pos.z),new V3(0,0.2,0),'Fell from a great height');flashLabel(n>=8?'Bad landing':'Ouch',p);}}
+          if(!ABIL.noFall&&drop>=14&&!p.wet){const n=Math.min(16,Math.round((drop-12)/3));damagePlayer(p,n,new V3(p.pos.x,p.pos.y+0.6,p.pos.z),new V3(0,0.2,0),'Fell from a great height');}}
         p.peakY=g;
       }
     }
@@ -22947,8 +22962,8 @@ function gobPickups(dt){
       // (a pile, grenades or landmines, up to the most he can carry; it goes in his list of weapons as well, if it wasn't)
       if(WEAPONS[P.k].stack){const f=stkField(P.k),mx=stkMax(P.k);if((p[f]||0)>=mx)continue;const n=Math.min(P.n,mx-(p[f]||0));p[f]=(p[f]||0)+n;P.n-=n;
         if(GOB_WPN[P.k]&&!p.wpns.includes(P.k))p.wpns.push(P.k);
-        const nm=WEAPONS[P.k].name.replace(/s$/,'');flashLabel(nm+(n>1?'s':'')+' +'+n+'  ·  '+p[f]+' in all',p);if(P.n>0)continue;}
-      else{if(p.wpns.includes(P.k))continue;p.wpns.push(P.k);p.wpn=P.k;p.wpnT=camClock;p.relT=0;if(p.ammo)p.ammo[P.k]=undefined;if(p.spare)p.spare[P.k]=undefined;flashLabel('Picked up a '+GOB_WPN[P.k].name.toLowerCase(),p);}   // (a gun comes with a full magazine)
+        if(P.n>0)continue;}
+      else{if(p.wpns.includes(P.k))continue;p.wpns.push(P.k);p.wpn=P.k;p.wpnT=camClock;p.relT=0;if(p.ammo)p.ammo[P.k]=undefined;if(p.spare)p.spare[P.k]=undefined;}   // (a gun comes with a full magazine)
       sfx('Pick up',()=>{tone('triangle',660,990,0.08,0.06);});P.live=false;P.m.visible=false;break;}}
 }
 function gobPickupsClear(){for(const P of PICKUPS){P.live=false;P.m.visible=false;}}
@@ -24875,7 +24890,7 @@ const UI_PARTS={
   uiStam:['.stam','Stamina bar','Under the hearts'],
   uiCharge:['.smeter','Charge meter',''],
   uiMsg:['.label','Messages',''],
-  uiHint:['.hint,.dkeys','Control hints','Down the left'],
+  uiHint:['.hint,.dkeys,.iprompt','Control hints','Down the left'],
   uiPlace:['.placeBanner','Place names',''],
   uiHurt:['.hurt','Hurt flash',''],
   uiWater:['.water-tint','Underwater tint',''],
@@ -32732,6 +32747,44 @@ function popTogsShow(){for(const [id,get] of POP_TOGS){const t=document.getEleme
 for(const [id,get,set] of POP_TOGS){const t=document.getElementById(id);if(t)t.addEventListener('click',()=>{set(!get());popTogsShow();});}
 popTogsShow();
 comboUiSync();
+// ---- Input prompts: something you could do right now (get into the car beside you), shown as its button and a word,
+// on a little sticker over the thing in the world. One per player, in their own view (split screen, or player two's
+// window), and only while whoever offers it keeps calling promptShow: a prompt nobody's refreshed lately goes by itself
+// (paused, a menu up, the code that offered it no longer running), so nothing has to remember to take it down.
+// promptShow(p,act,verb,pos): act is the action whose button is shown (an id in BINDS, as bound right now: the player's
+// controller, else the keyboard), verb the one word after it, pos where in the world it hangs ({x,y,z}, or null: over
+// the player). promptHide(p) takes it down at once ----
+const PROMPT_LEASE=0.35;   // (seconds a prompt stays up without being shown again)
+// the button for an action, as the player has it bound (the keyboard's first key that isn't the mouse)
+function promptGlyph(p,act){const B=BINDS[act];if(!B)return '';
+  return btnMark(p.pad?bindGlyph('pad',B.pad[0]):bindGlyph('kb',B.kb.find(c=>!c.startsWith('Mouse'))||B.kb[0]));}
+function promptShow(p,act,verb,pos,lease){if(!p||!p.ui||!p.ui.view)return;
+  const P=p.prm||(p.prm={el:null,act:'',verb:'',x:0,y:0,z:0,here:false,until:0,html:'',hw:0});
+  P.act=act;P.verb=verb;P.here=!pos;if(pos){P.x=pos.x;P.y=pos.y;P.z=pos.z;}
+  P.until=performance.now()+(lease||PROMPT_LEASE)*1000;}
+function promptHide(p){const P=p&&p.prm;if(!P)return;P.until=0;if(P.el&&!P.el.hidden)P.el.hidden=true;}
+let PRM_V=null;
+// each frame, once the views are placed: each player's prompt where its spot is on their screen, kept inside the view
+function promptsTick(){
+  const now=performance.now();
+  for(const p of players){const P=p.prm;if(!P)continue;
+    const up=P.until>now&&p.active&&!p.paused&&!menuOpen&&p.state!=='dead'&&!(p.net&&netHost());
+    let el=P.el;
+    if(!up){if(el&&!el.hidden)el.hidden=true;continue;}
+    if(!el||el.parentNode!==p.ui.view){el=P.el=document.createElement('div');el.className='iprompt';el.setAttribute('aria-hidden','true');p.ui.view.append(el);P.html='';}
+    const html='<span class="pg">'+hudHTML(promptGlyph(p,P.act))+'</span><span class="pv">'+glEsc(P.verb)+'</span>';
+    if(html!==P.html){P.html=html;el.innerHTML=html;P.hw=0;}
+    if(el.hidden){el.hidden=false;P.hw=0;}
+    if(!P.hw)P.hw=(el.offsetWidth||90)/2;
+    const V=p.ui.view,vw=parseFloat(V.style.width)||V.clientWidth||innerWidth,vh=parseFloat(V.style.height)||V.clientHeight||innerHeight;
+    if(!PRM_V)try{PRM_V=new THREE.Vector3();}catch(e){return;}
+    const v=P.here?PRM_V.set(p.pos.x,p.pos.y+(p.gob?2.2:3.4),p.pos.z):PRM_V.set(P.x,P.y,P.z);
+    try{p.camera.updateMatrixWorld();v.project(p.camera);}catch(e){continue;}
+    // (behind the camera: turned round, and down at the bottom edge, on the side it's on)
+    let sx,sy;if(v.z>1){sx=(-v.x+1)/2*vw;sy=vh;}else{sx=(v.x+1)/2*vw;sy=(1-v.y)/2*vh;}
+    const m=10;sx=Math.max(P.hw+m,Math.min(vw-P.hw-m,sx));sy=Math.max(44+m,Math.min(vh-m,sy));
+    el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) translate(-50%,-100%)';}
+}
 // ---------- Loop ----------
 // Nobody leaves the world. Past WORLD_EDGE (world/places.js) chunk numbers run out and the ships' pockets begin, so a
 // player who gets that far (hours on foot, most of an hour in a jet) is stopped there, out of whatever they were driving.
@@ -32919,7 +32972,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   }
   for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
   const pol=cars.some(c=>c.alive&&c.police&&c.hunter);
-  updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));
+  updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));safe('prompts',promptsTick);
   // (the score, big, top left; under it the goblins slain, and a sticker for a police pursuit)
   {const rk=score+'|'+kills+'|'+pol;if(rk!==readoutK){readoutK=rk;const h=`<b class="sc">${score.toLocaleString('en-US')}</b><span class="rk">${kills.toLocaleString('en-US')} ${kills===1?'goblin':'goblins'} slain</span>${pol?'<i>Police pursuit</i>':''}`;if(h!==readoutH){readoutH=h;readout.innerHTML=h;}}}   // (only when it's changed: rebuilding it makes the browser lay the page out again, and even writing it out costs two number formats a frame)
   if(bg)return;   // (nobody's looking: no drawing, and no next frame asked for, the browser having stopped giving this tab any)
@@ -35049,6 +35102,19 @@ function netOwnShot(e){if(e[4]!==NET.seat)return false;return NETP.shotAt!==unde
   if(NET_MUTE)return;
   if(NET.mode===1&&NET.guests.size){const seat=who?players.indexOf(who):-1;if(seat!==0)netEmit(['f','hudPop',[x,y,z,t,k,seat>0?{$p:seat}:null]]);}
   if(who&&who.net&&NET.mode===1)return;return hp(x,y,z,t,k,who);};}
+// (an input prompt for a guest's player -- get into the car beside you -- goes to that guest: its own button, as it has
+// it bound, shown there. Sent again every so often while it stays, and the guest's lasts a second, so a lost one just
+// goes; the guest's own guess at its step, NET_MUTE, shows none of its own)
+{const ps=promptShow,ph=promptHide;NET_FX.promptShow=(p,a,v,x,y,z)=>ps(p,a,v,x==null?null:{x,y,z},1);NET_FX.promptHide=ph;
+promptShow=function promptShow(p,act,verb,pos,lease){
+  if(NET_MUTE)return;
+  if(NET.mode===1&&NET.guests.size&&p&&p.net){const seat=players.indexOf(p),N=p.prmNet||(p.prmNet={k:'',t:0}),k=act+'|'+verb,now=performance.now();
+    if(seat>0&&(N.k!==k||now-N.t>300)){N.k=k;N.t=now;netEmit(['f','promptShow',[{$p:seat},act,verb,...(pos?[+pos.x.toFixed(2),+pos.y.toFixed(2),+pos.z.toFixed(2)]:[])]]);}}
+  return ps(p,act,verb,pos,lease);};
+promptHide=function promptHide(p){
+  if(NET_MUTE)return;
+  if(NET.mode===1&&NET.guests.size&&p&&p.net&&p.prmNet&&p.prmNet.k){p.prmNet.k='';const seat=players.indexOf(p);if(seat>0)netEmit(['f','promptHide',[{$p:seat}]]);}
+  return ph(p);};}
 // blocks: every block the host's game changes for good goes through addEdit, so that's where they're picked up
 {const ae=addEdit;addEdit=function addEdit(x,y,z,b){if(NET.mode===2&&NET.joined&&!NET_APPLY)return;ae(x,y,z,b);
   if(NET.mode===1&&NET.guests.size){const v=editAt(Math.floor(x),Math.floor(y),Math.floor(z));for(const p of NET.guests.values()){const out=p.net.out,L=out[out.length-1];if(L&&L[0]==='e'&&L[1].length<3000)L[1].push(x,y,z,v);else out.push(['e',[x,y,z,v]]);}}};}

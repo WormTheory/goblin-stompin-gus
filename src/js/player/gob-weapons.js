@@ -222,8 +222,8 @@ function gobPickups(dt){
       // (a pile, grenades or landmines, up to the most he can carry; it goes in his list of weapons as well, if it wasn't)
       if(WEAPONS[P.k].stack){const f=stkField(P.k),mx=stkMax(P.k);if((p[f]||0)>=mx)continue;const n=Math.min(P.n,mx-(p[f]||0));p[f]=(p[f]||0)+n;P.n-=n;
         if(GOB_WPN[P.k]&&!p.wpns.includes(P.k))p.wpns.push(P.k);
-        const nm=WEAPONS[P.k].name.replace(/s$/,'');flashLabel(nm+(n>1?'s':'')+' +'+n+'  ·  '+p[f]+' in all',p);if(P.n>0)continue;}
-      else{if(p.wpns.includes(P.k))continue;p.wpns.push(P.k);p.wpn=P.k;p.wpnT=camClock;p.relT=0;if(p.ammo)p.ammo[P.k]=undefined;if(p.spare)p.spare[P.k]=undefined;flashLabel('Picked up a '+GOB_WPN[P.k].name.toLowerCase(),p);}   // (a gun comes with a full magazine)
+        if(P.n>0)continue;}
+      else{if(p.wpns.includes(P.k))continue;p.wpns.push(P.k);p.wpn=P.k;p.wpnT=camClock;p.relT=0;if(p.ammo)p.ammo[P.k]=undefined;if(p.spare)p.spare[P.k]=undefined;}   // (a gun comes with a full magazine)
       sfx('Pick up',()=>{tone('triangle',660,990,0.08,0.06);});P.live=false;P.m.visible=false;break;}}
 }
 function gobPickupsClear(){for(const P of PICKUPS){P.live=false;P.m.visible=false;}}

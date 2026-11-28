@@ -70,7 +70,6 @@ function jackStart(p,D){
   J.door=jackDoor(D,J);D.jack=J;
   const A=jackActor(p);A.root.visible=true;A.root.position.set(p.pos.x,p.pos.y,p.pos.z);
   if(D.k==='car'){o.hunter=false;o.speed*=0.3;}
-  flashLabel((D.k==='car'?(o.police?'Carjacking a police car':'Carjacking the '+drvName(D)):'Hijacking the '+drvName(D))+'!',p);
 }
 // the seat (where the driver's feet are, a/b/c as in jackAt) and the spot just outside it you work from
 function jackSeat(D,J){const o=D.o;
@@ -106,7 +105,7 @@ function jackEnd(p,D,quiet){
   if(J.door){J.door.par.remove(J.door.g);}
   if(p.jackA)p.jackA.root.visible=false;
   if(D.k==='car'&&D.o.dh)D.o.dh.visible=false;
-  if(!quiet&&p.drv===D){const kk=drvKey(p),how=D.k==='heli'?'  ·  '+actMark(p,'jump')+' climbs, '+actMark(p,'climb')+' drops':D.k==='tank'?'  ·  '+actMark(p,'bite')+' fires':'';flashLabel('Driving the '+drvName(D)+'  ·  '+kk+' to get out'+how,p);clang();}
+  if(!quiet&&p.drv===D)clang();
 }
 // once everything's moved (from drvSeat): you, the door, and the driver, where they are at this point in it
 function jackPose(p){

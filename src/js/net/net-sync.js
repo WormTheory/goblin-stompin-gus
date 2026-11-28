@@ -338,6 +338,19 @@ function netOwnShot(e){if(e[4]!==NET.seat)return false;return NETP.shotAt!==unde
   if(NET_MUTE)return;
   if(NET.mode===1&&NET.guests.size){const seat=who?players.indexOf(who):-1;if(seat!==0)netEmit(['f','hudPop',[x,y,z,t,k,seat>0?{$p:seat}:null]]);}
   if(who&&who.net&&NET.mode===1)return;return hp(x,y,z,t,k,who);};}
+// (an input prompt for a guest's player -- get into the car beside you -- goes to that guest: its own button, as it has
+// it bound, shown there. Sent again every so often while it stays, and the guest's lasts a second, so a lost one just
+// goes; the guest's own guess at its step, NET_MUTE, shows none of its own)
+{const ps=promptShow,ph=promptHide;NET_FX.promptShow=(p,a,v,x,y,z)=>ps(p,a,v,x==null?null:{x,y,z},1);NET_FX.promptHide=ph;
+promptShow=function promptShow(p,act,verb,pos,lease){
+  if(NET_MUTE)return;
+  if(NET.mode===1&&NET.guests.size&&p&&p.net){const seat=players.indexOf(p),N=p.prmNet||(p.prmNet={k:'',t:0}),k=act+'|'+verb,now=performance.now();
+    if(seat>0&&(N.k!==k||now-N.t>300)){N.k=k;N.t=now;netEmit(['f','promptShow',[{$p:seat},act,verb,...(pos?[+pos.x.toFixed(2),+pos.y.toFixed(2),+pos.z.toFixed(2)]:[])]]);}}
+  return ps(p,act,verb,pos,lease);};
+promptHide=function promptHide(p){
+  if(NET_MUTE)return;
+  if(NET.mode===1&&NET.guests.size&&p&&p.net&&p.prmNet&&p.prmNet.k){p.prmNet.k='';const seat=players.indexOf(p);if(seat>0)netEmit(['f','promptHide',[{$p:seat}]]);}
+  return ph(p);};}
 // blocks: every block the host's game changes for good goes through addEdit, so that's where they're picked up
 {const ae=addEdit;addEdit=function addEdit(x,y,z,b){if(NET.mode===2&&NET.joined&&!NET_APPLY)return;ae(x,y,z,b);
   if(NET.mode===1&&NET.guests.size){const v=editAt(Math.floor(x),Math.floor(y),Math.floor(z));for(const p of NET.guests.values()){const out=p.net.out,L=out[out.length-1];if(L&&L[0]==='e'&&L[1].length<3000)L[1].push(x,y,z,v);else out.push(['e',[x,y,z,v]]);}}};}

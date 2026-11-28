@@ -185,7 +185,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   }
   for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
   const pol=cars.some(c=>c.alive&&c.police&&c.hunter);
-  updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));
+  updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));safe('prompts',promptsTick);
   // (the score, big, top left; under it the goblins slain, and a sticker for a police pursuit)
   {const rk=score+'|'+kills+'|'+pol;if(rk!==readoutK){readoutK=rk;const h=`<b class="sc">${score.toLocaleString('en-US')}</b><span class="rk">${kills.toLocaleString('en-US')} ${kills===1?'goblin':'goblins'} slain</span>${pol?'<i>Police pursuit</i>':''}`;if(h!==readoutH){readoutH=h;readout.innerHTML=h;}}}   // (only when it's changed: rebuilding it makes the browser lay the page out again, and even writing it out costs two number formats a frame)
   if(bg)return;   // (nobody's looking: no drawing, and no next frame asked for, the browser having stopped giving this tab any)

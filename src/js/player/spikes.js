@@ -143,7 +143,6 @@ function fallImpact(p,drop,pound,lvl=0){
   rumble(p,Math.min(1,0.4+0.2*sev),180+60*sev);p.shake=Math.max(p.shake,Math.min(0.6,0.2+0.1*sev));
   // (the shockwave's outer ring reaches exactly as far as the pound does damage)
   if(pound){stompGrunt(p,Math.min(2,Math.floor(sev)));const rr=cust?hbReach(AK):gr;if(rr)shockwave(fx,y,fz,rr-0.3,undefined,0.32+rr*0.02);}
-  flashLabel(pound?'Ground pound':'Crash landing',p);
 }
 const BITE_SOLO_CD=0.85;   // seconds from one bite to the next with the combo switched off (and after an air bite)
 // one cooldown shared by every bite, on the ground or in the air: biting in either puts the other on hold too

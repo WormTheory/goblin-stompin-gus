@@ -125,6 +125,7 @@ ui/input.js
 ui/seats.js
 ui/rampage.js
 ui/game-feel.js
+ui/prompts.js
 core/loop.js
 ui/minimap.js
 render/view.js

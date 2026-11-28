@@ -604,7 +604,7 @@ function movePlayer(p,dt){
         else if(drop>=5){if(ABIL.crash&&!(p.standCar&&p.standCar.T&&p.standCar.T.isRide))fallImpact(p,drop,false);   // (a ride's car takes it: a crash landing would blow up the track under it, and derail what he's just landed on)
          
           // without immunity, a long fall hurts (landing in water never does; nor does a ground pound)
-          if(!ABIL.noFall&&drop>=14&&!p.wet){const n=Math.min(16,Math.round((drop-12)/3));damagePlayer(p,n,new V3(p.pos.x,p.pos.y+0.6,p.pos.z),new V3(0,0.2,0),'Fell from a great height');flashLabel(n>=8?'Bad landing':'Ouch',p);}}
+          if(!ABIL.noFall&&drop>=14&&!p.wet){const n=Math.min(16,Math.round((drop-12)/3));damagePlayer(p,n,new V3(p.pos.x,p.pos.y+0.6,p.pos.z),new V3(0,0.2,0),'Fell from a great height');}}
         p.peakY=g;
       }
     }

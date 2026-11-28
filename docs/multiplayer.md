@@ -61,7 +61,8 @@ none of the goblins, traffic, damage or smashing itself, so nothing can disagree
 - **Events**: everything the host's game does once. Block changes are caught where they're all made, `addEdit`, and
   sent as flat lists. Effects are caught by wrapping the functions that make them (`netFx`: `puff`, `smoke`, `blood`,
   `splat`, `destroyFX`, `shockwave`, `shockCone`, `blastFx`, `tone`, `noise`, `woosh`, and `flashLabel` to the player it
-  was for); only the outermost call goes (`NET_FXD`), and the guest makes the same call. Toppling pieces and sinking
+  was for; `promptShow`/`promptHide`, a guest's input prompt, sent again every 300 ms while it's up and shown there for
+  a second each time, with the guest's own button); only the outermost call goes (`NET_FXD`), and the guest makes the same call. Toppling pieces and sinking
   collapses (`makeTopple`, `makeBody`) go as their blocks once, then where they are each snapshot.
 - **Showing it** (`netGuestFrame`): the guest draws the host's game a little behind the host's clock, blending
   between the snapshots either side, and does each snapshot's events as it becomes the one shown (`netCommit`). How
