@@ -209,7 +209,7 @@ function escResume(){
   if(menuOpen){
     const cf=document.getElementById('confirm');
     if(!cf.hidden){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
-    // (Esc closes a card popped out beside the menu, View worlds or Play online)
+    // (Esc closes a card popped out beside the menu, View Worlds or Play online)
     for(const [pid,bid] of [['savePanel','worldsBtn'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
       if(pn&&!pn.hidden&&(atTitle||pid==='savePanel')){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;

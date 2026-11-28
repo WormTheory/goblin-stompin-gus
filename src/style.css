@@ -856,7 +856,7 @@ body.attitle #hud{visibility:hidden}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
 #saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
-/* the View worlds card */
+/* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
 .sv-list[hidden]{display:none}
@@ -876,6 +876,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .sv-ask[hidden]{display:none}
 .sv-ask span{flex:1 1 100%}
 .tmenu .sv-ask .sv-open{background:var(--biscuit)}
+.tmenu .sv-ask .sv-danger{background:var(--tomato)}
 .tmenu .note.bad{color:#a8442f;font-weight:700}
 /* the foot of the screen: the version on the title screen, bottom left; paused, at the start of the seed line */
 .pause.title .sn-ver{display:none}

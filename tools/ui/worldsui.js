@@ -1,4 +1,4 @@
-// The title menu's View worlds card in the real page: the list, New world kept beside the one you had, switching back
+// The title menu's View Worlds card in the real page: the list, New world kept beside the one you had, switching back
 // (smashed blocks and all), deleting, and its look. Usage, from tools/ui: node worldsui.js [outDir]
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path');
@@ -21,7 +21,7 @@ const panel=async()=>{await p.click('#worldsBtn');await p.waitForTimeout(800);re
 const seed=()=>p.evaluate(()=>window.__gsg('seed'));
 await open();
 check('no Browser save / Local save switch, no New world on the menu',await p.evaluate(()=>!document.getElementById('saveSw')&&!document.querySelector('#titleMenu > .tm2 #newWorld')));
-check('View worlds is on the menu',await p.evaluate(()=>{const e=document.getElementById('worldsBtn');return !!e&&e.offsetParent!==null&&e.textContent;}));
+check('View Worlds is on the menu',await p.evaluate(()=>{const e=document.getElementById('worldsBtn');return !!e&&e.offsetParent!==null&&e.textContent;}));
 let r=await panel();check('the card lists this world, playing, with its size',r.length===1&&r[0].cur&&/Playing · \d/.test(r[0].info),r);
 await p.screenshot({path:out+'/worlds-1.png'});
 // smash something, so switching back can be checked
@@ -61,5 +61,34 @@ await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc closes t
 await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(2500);await p.keyboard.press('Escape');await p.waitForTimeout(800);
 r=await panel();check('paused: the card opens too',r.length===1,r);
 await p.screenshot({path:out+'/worlds-4-paused.png'});
+// ---- a save file (one in the browser's private file system, which has the same handles as a picked file), played, then
+// deleted from disk while it's the world being played
+await open();
+await p.evaluate(async k=>{const G=window.__gsg,root=await navigator.storage.getDirectory(),h=await root.getFileHandle('opfs-world.json',{create:true});
+  const d={};d[k]=JSON.stringify({seed:999});const w=await h.createWritable();await w.write(G('svText')(d,Date.now()-5000));await w.close();
+  await G('svPut')({id:'f1',name:'opfs-world.json',handle:h,t:Date.now()-60000});},SAVE_KEY);
+await open();r=await panel();
+const fr=r.find(x=>x.name==='opfs-world.json');
+check('a save file is listed, with its size, Delete and Forget',!!fr&&/^File · \d/.test(fr.info)&&fr.x==='Delete',r);
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.evaluate(()=>{for(const r of document.querySelectorAll('#saveList .sv-row'))if(r.querySelector('b').textContent==='opfs-world.json')r.querySelector('.sv-file').click();})]);await p.waitForTimeout(4500);
+check('the file played: its seed',await seed()===999,await seed());
+r=await panel();
+await p.click('#saveList .sv-row.cur .sv-x');await p.waitForTimeout(300);
+const ask2=await p.evaluate(()=>document.getElementById('saveAskTxt').textContent);
+check("deleting it warns it's the one being played",/from your computer\? It's the world you're playing/.test(ask2),ask2);
+await p.screenshot({path:out+'/worlds-5-delete-file.png'});
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveAskYes')]);await p.waitForTimeout(4500);
+check('the file is gone from disk',await p.evaluate(async()=>{const root=await navigator.storage.getDirectory();try{await root.getFileHandle('opfs-world.json');return false;}catch(e){return true;}}));
+check('World 1 loaded in its place',await seed()===12345,await seed());
+r=await panel();check('the list: just World 1, playing',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
+// ---- the last world, deleted while it's played: a new one is made
+await p.click('#saveList .sv-row.cur .sv-x');await p.waitForTimeout(300);
+const ask3=await p.evaluate(()=>document.getElementById('saveAskTxt').textContent);
+check('deleting the world played warns so',/World 1\? It's the world you're playing\. It can't be undone/.test(ask3),ask3);
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveAskYes')]);await p.waitForTimeout(4500);
+const s3=await seed();r=await panel();
+const e3=await p.evaluate(()=>window.__gsg('chunkEdits').size);
+check('a new world in its place, nothing of the old one',s3!==12345&&r.length===1&&r[0].cur&&e3===0,{seed:s3,r,e3});
+check('the deleted world is gone from storage',await p.evaluate(()=>window.__gsg("svKv('worlds')").then(L=>L.length===1&&L[0].seed!==12345)));
 console.log(errs.join('\n')||'no page errors');
 console.log(bad?'FAILED '+bad:'all ok');await b.close();process.exit(bad?1:0);})();

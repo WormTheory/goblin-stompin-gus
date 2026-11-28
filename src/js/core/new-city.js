@@ -68,7 +68,7 @@ document.getElementById('nwPaste').addEventListener('click',()=>{
     c.readText().then(t=>{if(!String(t||'').trim())return box();nwCodeEl.value=String(t).trim();nwPaste(nwCodeEl.value);},box);}catch(e){box();}});
 // (each time it's opened: the defaults again, the groups closed)
 function nwOpen(){nwSeedEl.value='';nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
-// (New world is in View worlds' card: its settings pop out in place of the card, and Cancel goes back to it)
+// (New world is in View Worlds' card: its settings pop out in place of the card, and Cancel goes back to it)
 document.getElementById('newWorld').addEventListener('click',()=>{nwOpen();titlePop('confirm');document.getElementById('confirmNo').focus();});
 document.getElementById('confirmNo').addEventListener('click',()=>{if(!confirmEl.hidden)titlePop('savePanel');});
 document.getElementById('confirmYes').addEventListener('click',()=>{
