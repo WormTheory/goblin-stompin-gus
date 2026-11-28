@@ -432,7 +432,7 @@ function bbFxTick(dt){
         lit(bbVar(_bbc,a,b,d,0.16)).lerp(bbHeat(Tm,_bbc2),1-sk);put(x,y,z,sz*(1+0.4*k),_bbc,(0.85-0.35*(rr-0.55)/0.45*k)*(1-bbSm(55,100,T)));}}
     // ---- the stem: dust drawn up from the ground into the cap, leaning with it ----
     const gro=bbSm(1.2,5,T),top=capH-rt*0.7;
-    for(let j=0;j<700&&nc<BBF_N;j++){const o=(2000+j)*4,a=sd[o],b=sd[o+1],c=sd[o+2],d=sd[o+3],hf=(a+T*0.08)%1;if(hf>gro)continue;
+    for(let j=0;j<700&&nc<BBF_N;j++){const o=(2000+j)*4,a=sd[o],b=sd[o+1],c=sd[o+2],d=sd[o+3],hf=(a+T*0.02)%1;if(hf>gro)continue;   // (the dust climbs slowly, a fiftieth of the way up a second, as a real stem does)
       const sz=cube*(0.9+0.5*d)*1.2*(1-bbSm(45+30*d,80+20*d,T));if(sz<0.05)continue;
       // (flaring out at the top into the underside of the ring, loose and thinning there)
       const fl=bbSm(0.74,1,hf),y=CL.y+hf*(top-CL.y)+fl*rt*0.45*(d-0.35),wid=R*0.045*(1+(1-hf)*(1-hf)*1.6)*(0.4+0.6*Math.sqrt(c))+fl*fl*(Rt*k*0.6+rt*0.25)*(0.3+0.7*c),ang=2*Math.PI*b+T*0.04*(1-0.6*fl),lean=k*hf*hf;

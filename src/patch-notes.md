@@ -277,6 +277,7 @@
 - At night it lights the whole sky and the ground round it orange.
 - The mushroom cloud no longer draws over water it's behind: dust down in a flooded crater stays under the water, and from under the water the cloud shows through its surface.
 - The nuke's ring of dust rides over shallow water rather than sinking to the bottom, and water behind it shows through it properly.
+- The dust in the mushroom cloud's stem climbs into the cap much more slowly.
 
 ### Screen layout
 
