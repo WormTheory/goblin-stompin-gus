@@ -848,25 +848,15 @@ body.attitle #hud{visibility:hidden}
   .pause.title.home .tmenu .ck{height:clamp(40px,7vh,62px);font-size:clamp(20px,3.3vh,28px)}
   .pause.title.home .tmenu .ck.tbig{height:clamp(50px,9vh,82px);font-size:clamp(28px,4.6vh,40px)}
   .pause.title.home .tmenu .tm2 .ck,.pause.title.home .tmenu .tfull{height:clamp(36px,6vh,54px);font-size:clamp(17px,2.6vh,22px)}
-  .pause.title.home .tmenu .savesw{height:clamp(36px,6vh,54px)}
-  .pause.title.home .tmenu .savesw .sv{font-size:clamp(17px,2.6vh,22px)}
   .pause.title.home .tmenu>.online,.pause.title.home .tmenu>.confirm{position:absolute;right:calc(100% + 28px);top:0;width:min(400px,calc(100vw - 540px));max-height:calc(100vh - 140px);
     overflow-y:auto;scrollbar-width:thin;box-sizing:border-box;box-shadow:6px 7px 0 var(--ink);transform:rotate(-1.6deg);z-index:3;animation:popIn .16s ease-out}
   .pause.title.home .tmenu>.confirm{align-items:center;padding:14px 16px}
 }
 @keyframes popIn{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
-/* the save switch: Browser save and Local save, side by side in one pill; the one in use is in full colour, the other greyed */
-.savesw{display:grid;grid-template-columns:1fr 1fr;height:54px;flex:none;border:4px solid var(--ink);border-radius:var(--wobb);box-shadow:0 6px 0 var(--ink);overflow:hidden;background:var(--ink);gap:4px}
-.savesw .sv{font:400 22px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:var(--biscuit);border:0;padding:4px 8px;cursor:pointer;
-  box-shadow:inset 0 -6px 0 rgba(0,0,0,.16),inset 0 4px 0 rgba(255,255,255,.5);transition:background .12s,color .12s}
-.savesw .sv[aria-checked="false"]{background:#cdc3bd;color:rgba(43,27,46,.42);box-shadow:inset 0 5px 0 rgba(0,0,0,.14)}
-.savesw .sv[aria-checked="false"]:hover{background:#ddd2c9;color:rgba(43,27,46,.7)}
-#pause .savesw .sv.padfocus,.savesw .sv:focus-visible{outline:4px dashed var(--yolk)!important;outline-offset:-8px!important;box-shadow:none!important}
-.pause:not(.title) .savesw,.pause:not(.title) #savePanel{display:none!important}
 .pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
 #saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
-/* the Local saves card */
+/* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
 .sv-list[hidden]{display:none}
@@ -886,6 +876,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .sv-ask[hidden]{display:none}
 .sv-ask span{flex:1 1 100%}
 .tmenu .sv-ask .sv-open{background:var(--biscuit)}
+.tmenu .sv-ask .sv-danger{background:var(--tomato)}
 .tmenu .note.bad{color:#a8442f;font-weight:700}
 /* the foot of the screen: the version on the title screen, bottom left; paused, at the start of the seed line */
 .pause.title .sn-ver{display:none}

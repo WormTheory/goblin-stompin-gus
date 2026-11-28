@@ -34,7 +34,7 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'  ok   ':'  BAD  ')+t);};
   // ---- the game's New world ----
   await p.addInitScript(()=>{window.GSG_TEST=true;});
   await p.goto(origin+'/');await p.waitForTimeout(2500);
-  await p.click('#newWorld');await p.waitForTimeout(200);
+  await p.click('#worldsBtn');await p.waitForTimeout(200);await p.click('#newWorld');await p.waitForTimeout(200);
   await p.evaluate(c=>navigator.clipboard.writeText(c),code);
   await p.click('#nwPaste');await p.waitForTimeout(300);
   const st=await p.evaluate(()=>({seed:document.getElementById('nwSeed').value,msg:document.getElementById('nwCodeMsg').textContent,box:document.getElementById('nwCode').value.length}));

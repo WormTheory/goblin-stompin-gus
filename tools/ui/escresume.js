@@ -1,5 +1,5 @@
-// Esc in the pause menu: carries on playing, does nothing on the title screen, backs out of the new-city question
-// first, and is ignored straight after pausing (the same press). The stub-THREE page, so only the menus are real.
+// Esc in the pause menu: carries on playing, does nothing on the title screen, backs out of New world's settings and
+// then View Worlds first, and is ignored straight after pausing (the same press). The stub-THREE page, so only the menus are real.
 // Usage: python3 tools/build_ui.py game/index.html tools/ui/ui.html, then from tools/ui: node escresume.js
 // (Chat isn't checked: it only opens in an online game.)
 const {chromium}=require('playwright');
@@ -21,12 +21,14 @@ check('a second Esc within 300 ms is ignored',s.pause,s);
 await p.waitForTimeout(400);await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
 check('Esc in the pause menu resumes',!s.pause,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(500);
-await p.click('#newWorld');await p.waitForTimeout(200);s=await st();
-check('New city opens the question',s.pause&&s.confirm,s);
+await p.click('#worldsBtn');await p.waitForTimeout(200);await p.click('#newWorld');await p.waitForTimeout(200);s=await st();
+check('New world opens its settings',s.pause&&s.confirm,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(200);s=await st();
 check('Esc on the question answers No, menu stays',s.pause&&!s.confirm,s);
 const foc=await p.evaluate(()=>document.activeElement&&document.activeElement.id);
-check('focus back on New city',foc==='newWorld',{focus:foc});
+check('focus back on New world, in View Worlds',foc==='newWorld',{focus:foc});
+await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await p.evaluate(()=>({pause:!document.getElementById('pause').hidden,worlds:!document.getElementById('savePanel').hidden}));
+check('then Esc closes View Worlds',s.pause&&!s.worlds,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
 check('then Esc resumes',!s.pause,s);
 console.log(errs.join('\n')||'no errors');console.log(bad?bad+' BAD':'all ok');await b.close();})();

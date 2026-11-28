@@ -107,12 +107,12 @@ if(/^https?:$/.test(location.protocol)){
         <div class="note on-st" id="netStatus" role="status"></div>
         <button type="button" class="on-b on-leave" id="netLeave" hidden>Leave the online game</button>
       </div>
-        <div class="tm2"><button type="button" class="ck set" id="newWorld">New world</button><button type="button" class="ck set" id="optBtn">Settings</button></div>
+        <div class="tm2"><button type="button" class="ck set" id="worldsBtn" aria-expanded="false" aria-controls="savePanel">View Worlds</button><button type="button" class="ck set" id="optBtn">Settings</button></div>
         <button type="button" class="ck set tsave" id="saveNow">Save now</button>
-        <div class="savesw" id="saveSw" role="radiogroup" aria-label="Where your game is saved"><button type="button" role="radio" class="sv" id="saveBrowser" aria-checked="true">Browser save</button><button type="button" role="radio" class="sv" id="saveLocal" aria-checked="false" aria-expanded="false" aria-controls="savePanel">Local save</button></div>
         <div class="online savepanel" id="savePanel" hidden>
-          <div class="on-h">Local saves <small id="saveIntro">Saves as files on this computer.</small></div>
+          <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
+          <div class="sv-btns"><button type="button" class="on-b" id="newWorld">New world</button></div>
           <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b" id="saveNewCopy">New file: this world</button><button type="button" class="on-b" id="saveNewFresh">New file: new world</button><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
           <div class="sv-btns sv-xfer"><button type="button" class="on-b" id="saveExport">Export this world</button><button type="button" class="on-b sv-open" id="saveImport">Import a save file</button><input type="file" id="saveImportFile" accept=".json,application/json" hidden></div>
           <div class="sv-ask" id="saveAsk" hidden><span id="saveAskTxt"></span><button type="button" class="on-b" id="saveAskYes">Load it</button><button type="button" class="on-b sv-open" id="saveAskNo">Cancel</button></div>
@@ -120,10 +120,10 @@ if(/^https?:$/.test(location.protocol)){
         </div>
         <button type="button" class="ck set tfull" id="fullBtn">Full screen</button>
         <div class="confirm" id="confirm" hidden>
-        <span>Start over in a new world? Everything resets.</span>
+        <span id="nwHead">New world</span>
         <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
-        <button class="yes" id="confirmYes">New world</button>
-        <button id="confirmNo">Keep this one</button>
+        <button class="yes" id="confirmYes">Create</button>
+        <button id="confirmNo">Cancel</button>
       </div>
         <div class="tws"><span><b>Workshop:</b> <button type="button" class="lnk" id="testWorld">Testing Environment</button><span id="devLinkW"> · <button type="button" class="lnk" id="devLink">Dev</button></span></span></div>
       </nav>
