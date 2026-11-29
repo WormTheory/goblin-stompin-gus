@@ -15,7 +15,7 @@ for(const on of [true,false]){
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
   await p.addInitScript(([k,s,on])=>{localStorage.clear();localStorage.setItem(k,JSON.stringify({seed:s}));localStorage.setItem('goblin-stompin-gus-blocklight',on?'1':'0');localStorage.setItem('goblin-stompin-gus-dayspeed','0');},[SAVE_KEY,seed,on]);
   await p.goto('file://'+process.cwd()+'/t3bl.html');await p.waitForTimeout(3000);
-  await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(8000);
+  await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(8000);
   await p.evaluate(h=>window.__G.setTodHour(h),hour);
   console.log('block lighting',await p.evaluate(()=>window.__G.BL));
   if(!spots)spots=await p.evaluate(()=>{const G=window.__G,P=G.players[0],o=P.pos,S=[];

@@ -1,4 +1,4 @@
-// ---------- Your worlds: the title menu's View Worlds card ----------
+// ---------- Your worlds: the card the title screen's Play opens ----------
 // A world is kept either in this browser or in a file on this computer that the player picks, through the File System
 // Access API (Chrome and Edge on a computer only). There can be as many of each as they like, and they switch between
 // them from the list. Either way the game itself still plays from localStorage: the working copy is SAVE_KEY and the few
@@ -246,7 +246,7 @@ async function svNext(){
 async function svRec(h){for(const r of SV.files){try{if(await r.handle.isSameEntry(h))return r;}catch(e){}}
   return {id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),name:h.name,handle:h,t:Date.now()};}
 const SV_TYPES=[{description:"Goblin-Stompin' Gus save",accept:{'application/json':['.json']}}];
-// ---- the menu: View Worlds, the card that pops out beside it listing every world, in this browser and in files ----
+// ---- the menu: the card that pops out beside Play listing every world, in this browser and in files ----
 const svEl=id=>document.getElementById(id);
 function svWhen(t){if(!t)return '';const d=new Date(t),n=new Date();
   return (d.toDateString()===n.toDateString()?'today':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
@@ -275,18 +275,22 @@ function svUi(){
   if(!rows.some(x=>x.cur)&&SV.mode==='browser')rows.push({w:{id:null,name:'This world',seed},cur:true});   // (no list to keep it in: no IndexedDB)
   rows.sort((a,b)=>(b.cur-a.cur)||((b.t||0)-(a.t||0)));
   L.textContent='';L.hidden=false;
-  for(const x of rows){const row=document.createElement('div');row.className='sv-row'+(x.cur?' cur':'');
+  // (picked: the one played, till another's clicked)
+  const key=x=>x.w?'w:'+x.w.id:'f:'+x.r.id,sel=SV.sel&&rows.some(x=>key(x)===SV.sel)?SV.sel:rows.length?key(rows[0]):null;
+  for(const x of rows){const row=document.createElement('div'),on=key(x)===sel;row.className='sv-row'+(x.cur?' cur':'')+(on?' sel':'');
     const go=document.createElement('button');go.type='button';go.className='sv-file';go.disabled=SV.busy;
     const nm=document.createElement('b'),inf=document.createElement('small');
     if(x.w){const w=x.w,sz=svSize(x.cur?SV.sizes[w.id]:w.size);nm.textContent=w.name;
       inf.textContent=[x.cur?'Playing':'In this browser',sz,x.cur?'':'last played '+svWhen(w.t)].filter(Boolean).join(' · ');
-      go.addEventListener('click',()=>{if(!x.cur)svGo(()=>svUseBrowser(w));});row.append(go);go.append(nm,inf);
+      row.append(go);go.append(nm,inf);
       if(w.id)row.append(svLink('Delete','',()=>svAsk('Delete '+w.name+'?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDelete(w)))));}
     else{const r=x.r,sz=svSize(r.size);nm.textContent=r.name;
       inf.textContent=x.cur?['Playing',sz,SV.perm==='granted'?'saved '+(svWhen(SV.t)||'just now'):'click to let the game save to it'].filter(Boolean).join(' · '):['File',sz,'last played '+svWhen(r.t)].filter(Boolean).join(' · ');
-      go.append(nm,inf);go.addEventListener('click',()=>{if(x.cur){if(SV.perm!=='granted')svGo(()=>svConnect(true));return;}svGo(()=>svUseLocal(r,null));});row.append(go);
+      go.append(nm,inf);row.append(go);
       if(svCanRemove(r))row.append(svLink('Delete','',()=>svAsk('Delete '+r.name+' from your computer?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDeleteFile(r)))));
       row.append(svLink('Forget','Off this list: the file itself stays where it is',()=>x.cur?svAsk('Forget '+r.name+"? It's the world you're playing: another one is loaded instead.",'Forget',()=>svGo(()=>svForgetFile(r))):svGo(()=>svForgetFile(r))));}
+    go.addEventListener('click',()=>{SV.sel=key(x);svUi();svPlayFocus();});
+    if(on){const pb=document.createElement('button');pb.type='button';pb.className='sv-play';pb.textContent='Play';pb.disabled=SV.busy||netOn();pb.addEventListener('click',()=>svPlay(x));row.append(pb);}
     L.append(row);}
   const st=svEl('saveStatus');st.textContent=SV.busy?'Just a moment…':(SV.status||SV.err||SV.ok||'');
   st.classList.toggle('bad',!!(SV.status||SV.err)&&!SV.busy);
@@ -298,10 +302,27 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
   const where=SV.mode==='local'&&SV.rec?(SV.perm==='granted'&&!SV.block?' · saving to '+SV.rec.name:' · saving in this browser until '+SV.rec.name+' can be reached'):'';   // (a browser save goes without saying)
   const t=TENV?`Testing Environment · ${TENV.boxes.length} structure${TENV.boxes.length===1?'':'s'} spawned · seed ${seed}`:`World seed ${seed}${worldCfgSent()?' · custom':''} · endless${where}`;
   sn.textContent='';const v=document.createElement('span');v.className='sn-ver';v.textContent='Version '+GAME_VER+' · ';sn.append(v,t);}
+// ---- The title screen's Play: the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
+// starts it: the one loaded just starts, another is brought in (a reload) and started as the page comes back (SV_GO).
+// Online, in the Testing Environment, or with no list to keep (no IndexedDB), Play just starts ----
+const svPlayList=()=>atTitle&&!!window.indexedDB&&!TENV&&!netOn();
+function svListToggle(){
+  if(!svEl('savePanel').hidden){titlePop(null);return;}
+  svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
+  if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
+  svPlayFocus();}
+function svPlayFocus(){const b=svEl('saveList').querySelector('.sv-play');if(!b)return;if(inputKind==='pad')padFocus(b);else b.focus({preventScroll:true});}
+function svPlay(x){
+  if(x.cur){const go=()=>{titlePop(null);startPlay('solo',inputKind==='pad');};
+    if(x.r&&SV.perm!=='granted'){svGo(()=>svConnect(true)).then(go);return;}
+    go();return;}
+  svGoOn();svGo(()=>x.w?svUseBrowser(x.w):svUseLocal(x.r,null));}
+// (a world chosen, or a new one made, reloads the page: it's started as the page comes back, if that's within a minute)
+const SV_GO='gsg-play-on-load';
+function svGoOn(){try{sessionStorage.setItem(SV_GO,String(Date.now()));}catch(e){}}
+{let t=0;try{t=+sessionStorage.getItem(SV_GO)||0;sessionStorage.removeItem(SV_GO);}catch(e){}
+  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay('solo');},0);}
 {
-  const pan=svEl('savePanel'),wb=svEl('worldsBtn');
-  wb.addEventListener('click',()=>{const open=pan.hidden;svAskClose();SV.ok='';SV.status='';titlePop(open?'savePanel':null);
-    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);}});
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
   // (the picker must open straight from the click, before anything's waited for)

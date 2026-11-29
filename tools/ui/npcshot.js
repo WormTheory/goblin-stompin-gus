@@ -11,7 +11,7 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 const p=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:2});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.goto('file://'+process.cwd()+'/t3npc.html');await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 await p.evaluate(()=>{window.__G.DT.invuln=true;});
 const cam=ci=>p.evaluate(ci=>{const G=window.__G;clearInterval(window.__fc);
   if(!G.DT.freecam)dispatchEvent(new KeyboardEvent('keydown',{code:'KeyV'}));

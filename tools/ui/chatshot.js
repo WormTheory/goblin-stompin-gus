@@ -29,7 +29,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let code='';for(let i=0;i<20&&!code;i++){await wait(250);code=(await A.textContent('#netCodeShow')).trim();}
   console.log('host room code',code||'(none)');
   await A.screenshot({path:out+'/0-host-menu.png'});if(!code){console.log('host status:',await A.textContent('#netStatus'));}
-  await A.click('#play');await wait(1500);
+  await A.click('#play');await A.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await wait(1500);
   const B=await ctx.newPage();watch(B,'guest');await B.goto(url);await wait(3000);
   await B.click('#onlineBtn');if(!P2P)await B.check('#netLocal');await B.fill('#netCode',code);await B.click('#netJoin');
   // (it reloads into the host's city, then joins again by itself)
@@ -37,7 +37,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   console.log('guest status:',st);
   await wait(3000);
   const pos=async()=>B.evaluate(()=>{const p=window.__G.players[0].pos;return [p.x,p.y,p.z];});
-  if(await B.evaluate(()=>window.__G.menuOpen)){await B.click('#play');await wait(800);}   // (back to the game from the menu, as a player would)
+  if(await B.evaluate(()=>window.__G.menuOpen)){await B.click('#play');await B.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await wait(800);}   // (back to the game from the menu, as a player would)
   if(process.env.DBG)console.log('guest state',await B.evaluate(()=>{const G=window.__G;return JSON.stringify({menu:G.menuOpen,playing:G.playing,avail:G.chatAvail(),show:G.CHAT.show,paused:G.players[0].paused,kbd:G.DT.kbdOpen,mode:G.NET.mode,joined:G.NET.joined,host:!!G.NET.host});}));
   await B.keyboard.press('Enter');await wait(300);
   await A.evaluate(()=>{window.__G.DT.host=0;});   // (Passive: no goblin knocking the guest about while it's measured standing still)

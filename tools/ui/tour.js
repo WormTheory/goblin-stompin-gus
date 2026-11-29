@@ -14,7 +14,7 @@ await p.addInitScript(([k,s])=>{localStorage.setItem(k,JSON.stringify({seed:s}))
 // (TOUR_VIEW: how far to see, in blocks. The fog's set by it, so big sites can be seen whole.)
 if(process.env.TOUR_VIEW)await p.addInitScript(v=>{localStorage.setItem('goblin-stompin-gus-view',v);localStorage.setItem('goblin-stompin-gus-detail',String(Math.min(+v,480)));},process.env.TOUR_VIEW);
 await p.goto('file://'+process.cwd()+'/'+(process.env.T3||'t3.html'));await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);
 // (no HUD and no Gus in the picture: this is for looking at the world. Time stands still so nothing wrecks the view.)
 await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}'});
 const list=scenes.trim().startsWith('[')?JSON.parse(scenes):await p.evaluate(s=>{const G=window.__G;return eval(s);},scenes);

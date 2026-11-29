@@ -34,7 +34,7 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'  ok   ':'  BAD  ')+t);};
   // ---- the game's New world ----
   await p.addInitScript(()=>{window.GSG_TEST=true;});
   await p.goto(origin+'/');await p.waitForTimeout(2500);
-  await p.click('#worldsBtn');await p.waitForTimeout(200);await p.click('#newWorld');await p.waitForTimeout(200);
+  await p.click('#play');await p.waitForTimeout(200);await p.click('#newWorld');await p.waitForTimeout(200);
   await p.evaluate(c=>navigator.clipboard.writeText(c),code);
   await p.click('#nwPaste');await p.waitForTimeout(300);
   const st=await p.evaluate(()=>({seed:document.getElementById('nwSeed').value,msg:document.getElementById('nwCodeMsg').textContent,box:document.getElementById('nwCode').value.length}));
@@ -46,7 +46,8 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'  ok   ':'  BAD  ')+t);};
   await p.fill('#nwCode',code);await p.waitForTimeout(100);
   await Promise.all([p.waitForEvent('load',{timeout:60000}).catch(()=>null),p.click('#confirmYes')]);
   await p.waitForFunction(()=>window.__gsg&&window.__gsg('chunks.size')>20,null,{timeout:120000,polling:200}).catch(()=>{});
-  await p.click('#play').catch(()=>{});await p.waitForTimeout(3000);
+  await p.waitForTimeout(3000);
+  ok(await p.evaluate(()=>!window.__gsg('menuOpen')),"New world's Play: straight into the game");
   const w=await p.evaluate(()=>{const E=window.__gsg;return {seed:E('seed'),land:E('WORLD_CFG.land'),towns:E('WORLD_CFG.towns'),sp:E('spawnAt'),x:E('players[0].pos.x'),z:E('players[0].pos.z'),y:E('players[0].pos.y')};});
   console.log('  the new world',JSON.stringify(w));
   ok(w.seed===4242&&w.land===0.5&&w.towns===0.6,'seed and settings as copied');

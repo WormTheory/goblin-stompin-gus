@@ -7,7 +7,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
 const src=path.resolve(process.argv[2]||'ui.html'),cp=src.replace(/\.html$/,'-mter.html');
 fs.writeFileSync(cp,fs.readFileSync(src,'utf8').replace('function loadExplored(){','window.__mapX=()=>{exploredSeed=null;};function loadExplored(){'));
-await p.goto('file://'+cp);await p.waitForTimeout(1500);await p.click('#play');
+await p.goto('file://'+cp);await p.waitForTimeout(1500);await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());
 // (the banner: a place's first, then the territory's once it's known and you've been in it a couple of seconds)
 let ban='',t0=Date.now();
 while(Date.now()-t0<30000){await p.waitForTimeout(250);const t=await p.evaluate(()=>{const e=document.querySelector('.placeBanner');return e?e.textContent:'';});

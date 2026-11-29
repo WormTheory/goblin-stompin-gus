@@ -23,7 +23,7 @@ const p=await b.newPage({viewport:{width:+(E('W')||1280),height:+(E('H')||720)}}
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
 await p.addInitScript(([k,s,v,d,l])=>{localStorage.setItem(k,JSON.stringify({seed:s}));localStorage.setItem('goblin-stompin-gus-view',v);localStorage.setItem('goblin-stompin-gus-detail',d);localStorage.setItem('goblin-stompin-gus-loadspeed',l);},[SAVE_KEY,seed,VIEW,DETAIL,LOAD]);
 await p.goto('file://'+process.cwd()+'/t3ls.html');await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);
 // (the camera's held on a line along +x, as farfastshot.js holds it; each sample: [share drawn, blocks the detail reaches ahead, jobs waiting])
 const fly=(x0,z0,v)=>p.evaluate(([x0,z0,v,ALT])=>{clearInterval(window.__hold);clearInterval(window.__samp);const G=window.__G,P=G.players[0],t0=performance.now();
   const yaw=Math.atan2(-1,0),step=()=>{const t=(performance.now()-t0)/1000;G.tod=0.3;for(let i=0;i<4&&G.WX.type!=='clear';i++)G.wxSet('clear',true);P.pos.set(x0+v*t,G.G0+ALT,z0);P.vy=0;P.cam.yaw=yaw;P.cam.pitch=-0.2;P.hp=999;P.root.visible=false;};

@@ -10,7 +10,7 @@ const p=await (await b.newContext({viewport:{width:1280,height:720},reducedMotio
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k,d])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));if(d)localStorage.setItem('goblin-stompin-gus-detail',d);},[SAVE_KEY,process.env.DETAIL]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(3000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(3000);
 // everything that moves or flickers stopped, so only the merging differs between the two pictures
 await p.evaluate(()=>{const G=window.__G,P=G.players[0],x=P.pos.x,y=P.pos.y+30,z=P.pos.z;window.__hold=setInterval(()=>{P.pos.set(x,y,z);P.vy=0;P.hp=999;P.cam.yaw=0.7;P.cam.pitch=-0.25;},20);});
 await p.waitForTimeout(+(process.env.WAITMS||25000));

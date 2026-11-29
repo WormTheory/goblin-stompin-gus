@@ -12,7 +12,7 @@ const p=await (await b.newContext({viewport:{width:1280,height:720}})).newPage()
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));},[SAVE_KEY]);
 await p.goto('file://'+page);await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(5000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(5000);
 // a slow loop round a big square, a smash every second, a building toppled every 20 s
 await p.evaluate(()=>{const G=window.__G,P=G.players[0],o={x:P.pos.x,z:P.pos.z};let t=0;
   window.__hold=setInterval(()=>{t+=0.02;const a=t*0.08,r=150;P.pos.set(o.x+Math.cos(a)*r,G.G+1.5,o.z+Math.sin(a)*r);P.vy=0;P.hp=999;P.cam.yaw=-a;P.cam.pitch=0.1;

@@ -76,15 +76,17 @@ document.getElementById('nwSite').addEventListener('click',()=>nwWhere(false));
 document.getElementById('nwLocal').addEventListener('click',()=>nwWhere(true));
 // (each time it's opened: the defaults again, the groups closed)
 function nwOpen(){nwSeedEl.value='';nwNameEl.value='';nwNameEl.placeholder=svName('');nwWhere(false);document.getElementById('nwWhere').hidden=!SV.can||!window.indexedDB;nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
-// (New world is in View Worlds' card: its settings pop out in place of the card, and Cancel goes back to it)
+// (New world is in the worlds' card, from Play: its settings pop out in place of the card, and Cancel goes back to it)
 document.getElementById('newWorld').addEventListener('click',()=>{nwOpen();titlePop('confirm');document.getElementById('confirmNo').focus();});
 document.getElementById('confirmNo').addEventListener('click',()=>{if(!confirmEl.hidden)titlePop('savePanel');});
 document.getElementById('confirmYes').addEventListener('click',()=>{
   // (the settings chosen, if it was opened from New world; the Testing Environment's and anything else's get the defaults)
+  const fromNw=!confirmEl.hidden;   // (New world's Play: into the new world straight away, svGoOn, once it's made)
   const cfg=confirmEl.hidden?undefined:nwChosen(),sd=confirmEl.hidden?null:seedFromText(nwSeedEl.value),sp=confirmEl.hidden?null:NW.spawn;
   // (from New world: a world of its own, the one being played kept in the list beside it. See svNewWorld)
-  if(!confirmEl.hidden&&window.indexedDB&&!TENV){const nm=nwNameEl.value.trim();
+  if(!confirmEl.hidden&&window.indexedDB&&!TENV){const nm=nwNameEl.value.trim();svGoOn();
     svGo(()=>nwLocal&&SV.can?svNewWorldFile(cfg,sd,sp,nm):svNewWorld(cfg,sd,sp,nwSeedEl.value,nm)).then(()=>{if(SV.status)titlePop('savePanel');});return;}
+  if(fromNw)svGoOn();
   if(freshWorld([],undefined,cfg,sd,sp))return;   // (a reload: everything worked out afresh for the new seed)
   confirmEl.hidden=true;TEST_OFF=new Set();seed=sd!=null?sd:(Math.random()*1e9)|0;worldCfgSet(cfg);spawnAt=sp||null;noteQ.length=0;collapses={};craters=[];BB.jobs.length=0;BB.armed.length=0;wrecked={};destroyed={};destroyVer++;setDCache.clear();downFix.clear();falling.clear();chunkEdits.clear();clearBodies();clearWorld();
   for(const d of decals)d.visible=false;decalsDirty=true;for(const p of players)p.pool.visible=false;for(const s of scorches)s.visible=false;
@@ -96,6 +98,7 @@ document.getElementById('confirmYes').addEventListener('click',()=>{
   for(const p of players)if(p.active)p.hp=20;
   try{localStorage.removeItem(POS_KEY);}catch(e){}playReset();
   boot();save();
+  if(fromNw)startPlay(null);   // (the same players as before: a co-op game carries on in co-op)
 });
 // ---- every kind of structure the world builds, in groups (the Structures preview and the Testing Environment list them) ----
 const TEST_GROUPS=[

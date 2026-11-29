@@ -17,18 +17,28 @@ await p.addInitScript(([k])=>{window.GSG_TEST=true;if(!localStorage.getItem(k))l
 const url='file:///'+path.resolve(__dirname,'ip.html').replace(/\\/g,'/');
 const open=async()=>{await p.goto(url);await p.waitForTimeout(3500);};
 const rows=()=>p.evaluate(()=>Array.from(document.querySelectorAll('#saveList .sv-row')).map(r=>({name:r.querySelector('b').textContent,info:r.querySelector('small').textContent,cur:r.classList.contains('cur'),x:(r.querySelector('.sv-x')||{}).textContent||''})));
-const panel=async()=>{await p.click('#worldsBtn');await p.waitForTimeout(800);return rows();};
+const panel=async()=>{await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(800);return rows();};
+// (a row picked, then its Play: the world played comes back through a reload and starts)
+const pick=async name=>{await p.evaluate(n=>{for(const r of document.querySelectorAll('#saveList .sv-row'))if(r.querySelector('b').textContent===n)r.querySelector('.sv-file').click();},name);await p.waitForTimeout(200);};
+const playPicked=async()=>{await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveList .sv-row.sel .sv-play')]);await p.waitForTimeout(4500);};
+const inGame=()=>p.evaluate(()=>!window.__gsg('menuOpen'));
+const toTitle=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(600);await p.evaluate(()=>window.__gsg('toTitle')());await p.waitForTimeout(300);};
 const seed=()=>p.evaluate(()=>window.__gsg('seed'));
 await open();
 check('no Browser save / Local save switch, no New world on the menu',await p.evaluate(()=>!document.getElementById('saveSw')&&!document.querySelector('#titleMenu > .tm2 #newWorld')));
-check('View Worlds is on the menu',await p.evaluate(()=>{const e=document.getElementById('worldsBtn');return !!e&&e.offsetParent!==null&&e.textContent;}));
-let r=await panel();check('the card lists this world, playing, with its size',r.length===1&&r[0].cur&&/Playing · \d/.test(r[0].info),r);
+check('no View Worlds button',await p.evaluate(()=>!document.getElementById('worldsBtn')));
+let r=await panel();check('Play opens the list: this world, playing, with its size',r.length===1&&r[0].cur&&/Playing · \d/.test(r[0].info),r);
+check("it's picked, with Play at its right end",await p.evaluate(()=>{const row=document.querySelector('#saveList .sv-row.sel'),b=row&&row.lastElementChild;return !!b&&b.className==='sv-play'&&b.textContent==='Play'&&document.activeElement===b;}));
 await p.screenshot({path:out+'/worlds-1.png'});
+// the world loaded, its Play: started with no reload
+await p.evaluate(()=>window.__noReload=1);await p.click('#saveList .sv-row.sel .sv-play');await p.waitForTimeout(500);
+check('Play on the world loaded: started, no reload',await inGame()&&await p.evaluate(()=>window.__noReload===1));await toTitle();
 // smash something, so switching back can be checked
 await p.evaluate(()=>{const G=window.__gsg,P=G('P1');G('crush')(P.pos.x+20,G('G')+1,P.pos.z+20,4,-4,6);G('save')();});await p.waitForTimeout(6000);
 const ed1=await p.evaluate(()=>window.__gsg('chunkEdits').size);
 // New world, with a seed typed as words
-await p.click('#newWorld');await p.waitForTimeout(300);
+await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(400);await p.click('#newWorld');await p.waitForTimeout(300);
+check("New world's button is Play",await p.evaluate(()=>document.getElementById('confirmYes').textContent)==='Play');
 check('New world opens its settings in place of the card',await p.evaluate(()=>!document.getElementById('confirm').hidden&&document.getElementById('savePanel').hidden));
 await p.click('#confirmNo');await p.waitForTimeout(300);
 check('Cancel goes back to the card',await p.evaluate(()=>document.getElementById('confirm').hidden&&!document.getElementById('savePanel').hidden));
@@ -36,11 +46,16 @@ await p.click('#newWorld');await p.fill('#nwSeed','Banana');
 await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);await p.waitForTimeout(3500);
 const want=await p.evaluate(()=>window.__gsg('seedFromText')('Banana'));
 check('the new world has the seed typed',await seed()===want,await seed());
+check("and it's started straight away",await inGame());await toTitle();
 r=await panel();check('both listed: Banana playing, World 1 kept with its size',r.length===2&&r[0].name==='Banana'&&r[0].cur&&r[1].name==='World 1'&&/In this browser · \d.* · last played/.test(r[1].info),r);
 check('nothing smashed in the new one',await p.evaluate(()=>window.__gsg('chunkEdits').size)===0);
 await p.screenshot({path:out+'/worlds-2.png'});
-// back to World 1
-await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveList .sv-row:not(.cur) .sv-file')]);await p.waitForTimeout(4500);
+// back to World 1: clicking the row only picks it
+await pick('World 1');
+check('clicking a row picks it: highlighted, its Play shown, nothing loaded',await p.evaluate(()=>{const s=[...document.querySelectorAll('#saveList .sv-row.sel')];return s.length===1&&s[0].querySelector('b').textContent==='World 1'&&!!s[0].querySelector('.sv-play')&&document.querySelectorAll('#saveList .sv-play').length===1;})&&await seed()===want);
+await p.screenshot({path:out+'/worlds-2b-picked.png'});
+await playPicked();
+check('its Play: World 1, started',await inGame(),await seed());await toTitle();
 check('World 1 back: its seed',await seed()===12345,await seed());
 const ed2=await p.evaluate(()=>window.__gsg('chunkEdits').size);
 check('World 1 back: its smashed blocks',ed1>0&&ed2===ed1,{before:ed1,after:ed2});
@@ -54,13 +69,12 @@ await p.click('#saveAskYes');await p.waitForTimeout(800);
 r=await rows();check('Banana gone',r.length===1&&r[0].name==='World 1',r);
 check('and gone from storage',await p.evaluate(()=>window.__gsg("svKv('worlds')").then(L=>L.length)) ===1);
 // reload: the list is the same
-await open();r=await panel();check('after a reload: still just World 1',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
+await open();check('a plain reload stays on the title screen',!(await inGame()));r=await panel();check('after a reload: still just World 1',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
 // Esc closes it
 await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc closes the card',await p.evaluate(()=>document.getElementById('savePanel').hidden));
-// paused, in the game: not there, even left open on the title screen, and Esc still resumes
-await p.evaluate(()=>document.getElementById('worldsBtn').click());await p.waitForTimeout(500);check('the card left open on the title screen',await p.evaluate(()=>!document.getElementById('savePanel').hidden));
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(2500);await p.keyboard.press('Escape');await p.waitForTimeout(800);
-check('paused: no View Worlds, no card, no Save now',await p.evaluate(()=>!document.getElementById('pause').hidden&&!document.getElementById('worldsBtn').offsetParent&&!document.getElementById('savePanel').offsetParent&&!document.getElementById('saveNow')));
+// paused, in the game: no list, no Save now, and Esc still resumes
+await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(400);await p.click('#saveList .sv-row.sel .sv-play');await p.waitForTimeout(2500);await p.keyboard.press('Escape');await p.waitForTimeout(800);
+check('paused: no list, no Save now',await p.evaluate(()=>!document.getElementById('pause').hidden&&!document.getElementById('savePanel').offsetParent&&!document.getElementById('saveNow')));
 await p.screenshot({path:out+'/worlds-4-paused.png'});
 await p.keyboard.press('Escape');await p.waitForTimeout(500);
 check('paused: Esc resumes',await p.evaluate(()=>document.getElementById('pause').hidden));
@@ -73,8 +87,8 @@ await p.evaluate(async k=>{const G=window.__gsg,root=await navigator.storage.get
 await open();r=await panel();
 const fr=r.find(x=>x.name==='opfs-world.json');
 check('a save file is listed, with its size, Delete and Forget',!!fr&&/^File · \d/.test(fr.info)&&fr.x==='Delete',r);
-await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.evaluate(()=>{for(const r of document.querySelectorAll('#saveList .sv-row'))if(r.querySelector('b').textContent==='opfs-world.json')r.querySelector('.sv-file').click();})]);await p.waitForTimeout(4500);
-check('the file played: its seed',await seed()===999,await seed());
+await pick('opfs-world.json');await playPicked();
+check('the file played: its seed',await seed()===999,await seed());await toTitle();
 r=await panel();
 await p.click('#saveList .sv-row.cur .sv-x');await p.waitForTimeout(300);
 const ask2=await p.evaluate(()=>document.getElementById('saveAskTxt').textContent);
@@ -100,7 +114,7 @@ check('New world: name box, Site data chosen',await p.evaluate(()=>{const n=docu
 await p.fill('#nwName','Kiwi Town');await p.fill('#nwSeed','77');
 await p.screenshot({path:out+'/worlds-6-new.png'});
 await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);await p.waitForTimeout(3500);
-check('named world made: its seed',await seed()===77,await seed());
+check('named world made: its seed',await seed()===77,await seed());check('and started',await inGame());await toTitle();
 r=await panel();check('listed by the name typed, in this browser, playing',r[0]&&r[0].name==='Kiwi Town'&&r[0].cur,r);
 // ---- New world in a local file (the picker stood in for by a file in the browser's private file system)
 await p.evaluate(()=>{window.__pick=null;window.showSaveFilePicker=async o=>{window.__pick=o;const root=await navigator.storage.getDirectory();return root.getFileHandle('picked.json',{create:true});};});
@@ -112,7 +126,7 @@ const picked=p.evaluate(()=>new Promise(res=>{const t=setInterval(()=>{if(window
 await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);
 const sug=await picked.catch(()=>null);await p.waitForTimeout(4500);
 check('the picker suggests the name typed',sug==='Mango Bay.json',sug);
-check('the file world played: its seed',await seed()===4242,await seed());
+check('the file world played: its seed',await seed()===4242,await seed());check('and started',await inGame());await toTitle();
 r=await panel();check('the file listed, playing; Kiwi Town kept',r.some(x=>x.name==='picked.json'&&x.cur&&/^Playing/.test(x.info))&&r.some(x=>x.name==='Kiwi Town'&&!x.cur),r);
 check('the file holds the new world',await p.evaluate(async k=>{const root=await navigator.storage.getDirectory(),h=await root.getFileHandle('picked.json'),t=await (await h.getFile()).text();const o=JSON.parse(t);const d=o.data||o;return JSON.parse(d[k]).seed;},SAVE_KEY)===4242);
 console.log(errs.join('\n')||'no page errors');

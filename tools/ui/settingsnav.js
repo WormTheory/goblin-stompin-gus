@@ -17,7 +17,7 @@ const out=process.argv[2]||'settingsshots';require('fs').mkdirSync(out,{recursiv
   console.log('title Settings opens',await ev("__gsg('curTab')"),'| title',await ev(()=>document.getElementById('subTitle').textContent),'| tabs shown',await vis('setTabs'));
   await p.click('#tabBtnMulti');await p.waitForTimeout(300);await p.screenshot({path:out+'/title-multi.png'});
   await p.click('#subBack');await p.waitForTimeout(300);
-  await p.click('#play');await p.waitForTimeout(1500);
+  await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(1500);
   await ev("__gsg('pause()')");await p.waitForTimeout(500);
   console.log('pause: workshop shown',await vis('testWorld'),'| Play online on pause screen',await vis('onlineBtn'),'| Settings btn',await vis('setBtn'));
   await p.screenshot({path:out+'/pause.png'});

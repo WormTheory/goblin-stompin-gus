@@ -55,7 +55,7 @@ let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the s
 // drives it, and only player one's drives player one's. (var: renderTime asks while the page is still loading)
 var menuBy=null;
 function menuP2(){return !!(menuBy&&menuBy!==P1&&inCoop());}
-const P1_ONLY=['play','worldsBtn','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
+const P1_ONLY=['play','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
 function menuSeat(){
   const two=menuP2();pauseEl.classList.toggle('seat2',two);
   for(const id of P1_ONLY){const el=document.getElementById(id);if(el)el.classList.toggle('p1only',true);}
@@ -209,8 +209,8 @@ function escResume(){
   if(menuOpen){
     const cf=document.getElementById('confirm');
     if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
-    // (Esc closes a card popped out beside the title menu, View Worlds or Play online; paused, they aren't shown)
-    for(const [pid,bid] of [['savePanel','worldsBtn'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
+    // (Esc closes a card popped out beside the title menu, the worlds or Play online; paused, they aren't shown)
+    for(const [pid,bid] of [['savePanel','play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
       if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
@@ -221,7 +221,7 @@ function escResume(){
 }
 for(const p of players){p.ui.pres.addEventListener('click',()=>resumePlayer(p,false));p.ui.pmenu.addEventListener('click',()=>pause(p));}
 document.addEventListener('pointerlockerror',lockFailed);
-document.getElementById('play').addEventListener('click',()=>startPlay('solo'));
+document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle();else startPlay('solo');});   // (the title screen's Play: the worlds first, ui/saves.js)
 document.getElementById('playCoop').addEventListener('click',()=>startPlay('coop'));
 function look(p,dx,dy,k){
   if(DT.freecam&&p===P1){FC.yaw-=dx*k;FC.pitch=Math.max(-1.5,Math.min(1.5,FC.pitch-dy*k));return;}

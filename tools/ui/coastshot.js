@@ -15,7 +15,7 @@ const p=await b.newPage({viewport:{width:1100,height:620}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(([k,s])=>{localStorage.setItem(k,JSON.stringify({seed:s}));localStorage.setItem('goblin-stompin-gus-view','300');localStorage.setItem('goblin-stompin-gus-detail','300');},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3c.html');await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);
 await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}'});
 // [name, flavour (or 'rug'), how far out to sea, height above the water, pitch, caption]
 const ONLY=process.env.ONLY;

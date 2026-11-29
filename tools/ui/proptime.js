@@ -10,7 +10,7 @@ const p=await b.newPage({viewport:{width:640,height:360}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(([k,s])=>{localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);
 const list=await p.evaluate(()=>{const G=window.__G,C=32,out=[],seen=new Set();
   for(let r=0;r<90;r++)for(let i=-r;i<=r;i++)for(const [x,z] of [[i,-r],[i,r],[-r,i],[r,i]]){
     const s=G.superOf(x,z),ax=s?s.ax:x,az=s?s.az:z;
