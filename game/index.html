@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:8c7e424605b4e24afb2850c7bbba587dea08c1fa522948c8736edd673d3a3dd8 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:7f02e2d1a08c9f78672edd2f5017da40f83a20750b11b49cd6a329c18e37910d -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1022,11 +1022,11 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 #pause .tabs .ck[aria-selected="true"]{border-bottom-color:var(--ink)}
 #pause .tabs .cnt{display:inline-block;min-width:0;margin:0;padding:1px 8px 0;font:400 16px/1.2 var(--f-px);color:var(--paper);background:var(--tomato);border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:2px 2px 0 var(--ink);vertical-align:0}
 #pause .tabs .cnt:empty,#pause .tabs .cnt.zero{display:none}
-/* Patch notes and Dev: small tags in the card's bottom right corner */
-#pause .tabs .cornertag{position:absolute;bottom:16px;width:auto;height:auto;margin:0;padding:6px 10px 5px;font:400 17px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:#e9dccb;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:4px 4px 0 var(--ink);z-index:2}
-#pause .tabs #tabBtnDev{right:18px}
-#pause .tabs #tabBtnNotes{right:84px;background:var(--yolk)}
-#pause .tabs #tabBtnDev[hidden]+*,#pause .tabs #tabBtnNotes:has(+#tabBtnDev[hidden]){right:18px}
+/* Testing Environment, Patch notes and Dev: small tags along the card's bottom right corner */
+#pause .tabs .corners{position:absolute;bottom:16px;right:18px;display:flex;gap:10px;z-index:2}
+#pause .tabs .cornertag{position:static;width:auto;height:auto;margin:0;padding:6px 10px 5px;font:400 17px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:#e9dccb;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:4px 4px 0 var(--ink);z-index:2}
+#pause .tabs #tabBtnNotes{background:var(--yolk)}
+#pause .tabs .cornertag[hidden]{display:none}
 #pause .tabs .cornertag:focus-visible,#pause .tabs .cornertag.padfocus{outline:4px dashed var(--yolk)!important;outline-offset:3px!important;box-shadow:4px 4px 0 var(--ink)!important}
 /* the Game pane, behind the pause menu: the rampage card, then this game's own controls in a strip under it */
 .rampage{display:none}
@@ -1040,7 +1040,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
 .pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
-.pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
+.pause:not(.title) .tws{display:none}   /* (the Testing Environment tag in the corner has taken its place) */
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}
 .pause.seat2 .tws b{display:none}
 .pause:not(.title) .card{overflow:visible}
@@ -1074,6 +1074,8 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
   .pause:not(.title).home #tabGame{grid-row:2;grid-column:1}
   #pause .tabs .ck{width:auto;flex:1 1 30%;height:42px;font-size:19px}#pause .tabs .ck.tresume{flex-basis:100%;height:52px}
   .pause:not(.title) .card{height:calc(100vh - 160px)}
+  .pause:not(.title).home #tabGame{padding-bottom:58px}   /* (room to scroll the last tiles clear of the corner tags) */
+  #pause .tabs .corners{right:12px;bottom:12px;gap:8px}#pause .tabs .cornertag{font-size:14px;padding:5px 7px 4px;white-space:nowrap}
 }
 /* a screen opened from the menu: slides in, the menu's buttons gone off to the left */
 .subhead h2{color:var(--paper)}
@@ -1410,6 +1412,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
   .pause:not(.title).home #tabGame{grid-row:2;grid-column:1}
   #pause .tabs .ck{width:auto;flex:1 1 30%;height:42px;font-size:19px}#pause .tabs .ck.tresume{flex-basis:100%;height:52px}
   .cs-row{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-card{min-height:0}
+  .pause:not(.title).home #tabGame{padding-bottom:58px}
 }
 @container pmenu (max-width:780px){.card{grid-template-columns:1fr;padding:20px}}
 /* the other player's menu, still, while this one's live (menuSnap) */
@@ -1494,8 +1497,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
       <button type="button" class="ck set" id="fullBtnP">Full screen</button>
       <button type="button" class="ck quit" id="quitBtn">Quit to title</button>
       <button type="button" class="ck quit p2only" id="leaveBtn">Leave game</button>
-      <button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button>
-      <button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button>
+      <div class="corners"><button type="button" class="cornertag" id="testBtnP">Testing Environment</button><button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button><button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button></div>
     </div>
     <div class="subhead" id="subHead" hidden><button type="button" class="ck set subback" id="subBack"><span aria-hidden="true">‹</span> Back</button><h2 class="px out2" id="subTitle"></h2><span class="subwho" id="subWho"></span></div>
     <div class="settabs" id="setTabs" role="tablist" aria-label="Settings" hidden><button type="button" role="tab" id="tabBtnControls" aria-selected="false" aria-controls="tabControls">Controls</button><button type="button" role="tab" id="tabBtnGameplay" aria-selected="false" aria-controls="tabGameplay">Gameplay</button><button type="button" role="tab" id="tabBtnPerf" aria-selected="false" aria-controls="tabPerf">Performance</button><button type="button" role="tab" id="tabBtnDisplay" aria-selected="false" aria-controls="tabDisplay">Display</button><button type="button" role="tab" id="tabBtnMulti" aria-selected="false" aria-controls="tabMulti">Multiplayer</button></div>
@@ -1746,7 +1748,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Your worlds</h3>
 <ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).</li><li>The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>The map and split-screen menus</h3>
-<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li></ul>
+<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li><li>Pressing Esc opens the pause menu straight away, without the short wait it used to have.</li><li>The pause menu has a Testing Environment button in its bottom corner, beside Patch notes, in place of the Workshop line.</li><li>The menus' button prompts say Select for the button that presses what's highlighted, instead of Select on one and Pick on another, and no longer show a Play prompt on the title screen, where Start does nothing.</li><li>Patch notes opened from the title screen stay put: LB / RB (Q / E) no longer jump from there to other screens.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>Title screen</h3>
@@ -2506,7 +2508,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='5677ced34c55';
+const GAME_VER='0.5.1',GAME_BUILD='16b5ac8f5644';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -21683,27 +21685,28 @@ function menuPromptItems(){
   const out=[];
   const home=curTab==='game',card=act&&act.closest&&act.closest('#charRow');
   if(kind==='pad'){
-    if(range)out.push([['DPAD:h'],'Adjust']);else out.push([['A'],card?'Ready!':'Pick']);
-    if(cf||!home)out.push([['B'],'Back']);else if(!atTitle&&begun)out.push([['B'],'Resume']);
-    out.push([['LB','RB'],isSetTab(curTab)?'Tabs':'Jump between screens']);
+    if(range)out.push([['DPAD:h'],'Adjust']);else out.push([['A'],card?'Ready!':'Select']);
+    const bRes=!cf&&home&&!atTitle&&begun;   // (B and START both resume here: one prompt for the two)
+    if(cf||!home)out.push([['B'],'Back']);else if(bRes)out.push([['B','START'],'Resume']);
+    if(isSetTab(curTab)||!atTitle)out.push([['LB','RB'],isSetTab(curTab)?'Tabs':'Jump between screens']);
     if(curTab==='custom')out.push([['Y'],'Ability toggles']);
     if(curTab==='map'){out.push([['RS'],'Pan']);out.push([['LT','RT'],'Zoom']);out.push([['X'],'Re-centre']);out.push([['Y'],'Marker']);}
     else if(curTab==='obit'){out.push([['RS:h'],'Turn']);if(scrolls)out.push([['RS:v'],'Scroll']);}
     else if(scrolls)out.push([['RS:v'],'Scroll']);
-    out.push([['START'],atTitle?'Play':'Resume']);
+    if(!atTitle&&!bRes)out.push([['START'],'Resume']);   // (START does nothing on the title screen)
   } else if(kind==='touch'){
     out.push([['TAP'],'Select']);
     if(curTab==='map'){out.push([['TDRAG'],'Pan']);out.push([['TDRAG','TDRAG'],'Pinch to zoom']);out.push([['TAP'],'Marker']);out.push([['TAP','TAP'],'Re-centre']);}
     else if(curTab==='obit')out.push([['TDRAG'],'Turn']);
     else if(scrolls)out.push([['TDRAG'],'Scroll']);
   } else {
-    out.push([['LMB'],'Select']);
+    out.push(range?[['LMB'],'Select']:[['LMB','KEY:Enter'],'Select']);
     if(curTab==='map'){out.push([['MDRAG'],'Pan']);out.push([['WHEEL'],'Zoom']);out.push([['LMB'],'Marker']);out.push([['KEY:C'],'Re-centre']);}
     else if(curTab==='obit'){out.push([['MDRAG'],'Turn']);if(scrolls)out.push([['WHEEL'],'Scroll']);}
     else if(scrolls)out.push([['WHEEL'],'Scroll']);
-    if(range)out.push([['KEY:←','KEY:→'],'Adjust']);else out.push([['KEY:Enter'],'Pick']);
+    if(range)out.push([['KEY:←','KEY:→'],'Adjust']);
     if(cf||!home)out.push([['KEY:Esc'],'Back']);else if(!atTitle&&begun)out.push([['KEY:Esc'],'Resume']);
-    if(!home||!atTitle)out.push([['KEY:Q','KEY:E'],isSetTab(curTab)?'Tabs':'Jump between screens']);
+    if(isSetTab(curTab)||!atTitle)out.push([['KEY:Q','KEY:E'],isSetTab(curTab)?'Tabs':'Jump between screens']);
   }
   return out;
 }
@@ -32213,7 +32216,7 @@ function mapFree(p,dev){const cx=p&&p.drv&&!p.drv.jack&&drvCtx(p.drv);if(!cx)ret
 // drives it, and only player one's drives player one's. (var: renderTime asks while the page is still loading)
 var menuBy=null;
 function menuP2(){return !!(menuBy&&menuBy!==P1&&inCoop());}
-const P1_ONLY=['play','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
+const P1_ONLY=['play','newWorld','testWorld','testBtnP','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
 function menuSeat(){
   const two=menuP2();pauseEl.classList.toggle('seat2',two);
   for(const id of P1_ONLY){const el=document.getElementById(id);if(el)el.classList.toggle('p1only',true);}
@@ -32265,6 +32268,8 @@ function menuMode(){
   let co=false;try{co=inCoop();}catch(e){}
   pe.classList.toggle('coopon',co);
   const pl=document.getElementById('play');if(pl)pl.textContent=atTitle?'Play':'Play solo';
+  // (the pause menu's Testing Environment tag: once in it, its own tab beside Game takes over)
+  const tb=document.getElementById('testBtnP');if(tb)tb.hidden=atTitle||!!TENV||menuP2();
   try{menuWhoShow();}catch(e){}
 }
 // Quit to title: the game stops where it is (the city, the score and everyone in it are kept) and the title screen
@@ -32289,6 +32294,7 @@ function backHome(){
 function subStep(d){
   // (in Settings, its own tabs; elsewhere the screens, with Settings as one of them)
   const set=isSetTab(curTab);MAP_DIRECT=false;
+  if(atTitle&&!set)return;   // (on the title screen a screen such as Patch notes is opened on its own: only Settings has tabs to step through)
   let L=TABS.filter(([t,id])=>t!=='game'&&!document.getElementById('tabBtn'+id).hidden&&isSetTab(t)===set).map(t=>t[0]);
   if(!set){const i=L.indexOf('notes');L.splice(i<0?L.length:i,0,setFirst());}
   if(!L.length)return;
@@ -32362,14 +32368,22 @@ function pause(by){by=by&&by.ui?by:P1;
 // before the window hears it's lost focus, so the pause waits LOCK_WAIT, and losing focus or being hidden any time from
 // just before letting go till then calls it off. (Not on a controller either: one used in the last minute keeps working
 // with the mouse let go.)
+// Waiting made every pause feel slow, though, so when nothing hints at alt-tab (the window still has focus, and no Alt,
+// Ctrl or Windows key went down just now) the menu opens at once, and is called off again (lockQuickUndo) if the
+// window loses focus within LOCK_WAIT after all.
 const LOCK_WAIT=350;
-let blurAt=-1e9,lockLostT=null;
-function lockCalmOff(){blurAt=performance.now();if(lockLostT!==null){clearTimeout(lockLostT);lockLostT=null;}}
+let blurAt=-1e9,lockLostT=null,lockModT=-1e9,lockQuickAt=-1e9;
+function lockCalmOff(){blurAt=performance.now();if(lockLostT!==null){clearTimeout(lockLostT);lockLostT=null;}lockQuickUndo();}
 addEventListener('blur',lockCalmOff);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockCalmOff();});
-function lockLostPause(){if(kbP()!==P1)return;if(!menuOpen&&!dragMode&&!P1.paused&&!DT.kbdOpen&&!chatHasEsc()&&!locked()&&!(performance.now()-lastPadT<60000&&connectedPads().length))requestPause(P1);}
+addEventListener('keydown',e=>{if(/^(Alt|Control|Meta|OS)/.test(e.code))lockModT=performance.now();},true);
+function lockLostPause(){if(kbP()!==P1)return false;if(!menuOpen&&!dragMode&&!P1.paused&&!DT.kbdOpen&&!chatHasEsc()&&!locked()&&!(performance.now()-lastPadT<60000&&connectedPads().length)){requestPause(P1);return true;}return false;}
+// (a pause opened at once that turns out to be alt-tab after all: back to the game as it was, the mouse left free)
+function lockQuickUndo(){if(performance.now()-lockQuickAt>LOCK_WAIT+100)return;lockQuickAt=-1e9;
+  if(menuOpen&&menuBy===P1&&!atTitle&&curTab==='game')startPlay(null,true);else if(P1.paused&&!menuOpen)resumePlayer(P1,true);}
 document.addEventListener('pointerlockchange',()=>{if(locked()){lockOk=true;lockFails=0;return;}
   if(lockLostT!==null)clearTimeout(lockLostT);const t0=performance.now();
+  if(!document.hidden&&!(document.hasFocus&&!document.hasFocus())&&t0-blurAt>400&&t0-lockModT>1000){if(lockLostPause())lockQuickAt=t0;return;}
   // (a long frame, the Testing Environment's say, can hold the window's blur back past the wait: a check that comes late
   // waits once more, so a blur already on its way gets in first)
   const chk=late=>{lockLostT=null;if(document.hidden||blurAt>t0-200||(document.hasFocus&&!document.hasFocus()))return;
@@ -35810,7 +35824,7 @@ function netUiRefresh(){
   netEl('netLeave').hidden=!on;netEl('netLeave').textContent=netHost()?'Stop hosting':'Leave the online game';
   code.hidden=!(netHost()&&NET.code);code.textContent=netHost()?NET.code:'';
   // (no swapping the city out from under someone who's in it)
-  for(const id of ['newWorld','testWorld'])netEl(id).disabled=on;
+  for(const id of ['newWorld','testWorld','testBtnP'])netEl(id).disabled=on;
   // (with someone else in the game, Play goes back to it; and how hostile the enemies are is the host's to say)
   const pl=netEl('play'),t=on&&P2.net?(netGuest()?'Back to the game':'Back to the online game'):'Play';if(pl.textContent!==t)pl.textContent=t;
   netEl('playCoop').hidden=on&&!!P2.net;netEl('hostMain').disabled=netGuest()&&NET.joined;
@@ -37409,7 +37423,7 @@ function tpRender(){
 function tpShow(on){
   const btn=document.getElementById('tabBtnTest'),panel=document.getElementById('testPanel');btn.hidden=!TENV;
   if(on&&TENV){showTab('test');tpRender();setTimeout(()=>{const b=document.getElementById('tpGo');if(b&&!panel.contains(document.activeElement))b.focus();},0);}
-  else if(curTab==='test'||!on){showTab('game');const b=document.getElementById('testWorld');if(b&&!on)b.focus();}
+  else if(curTab==='test'||!on){showTab('game');const b=document.getElementById('testBtnP');if(b&&!on)b.focus();}
 }
 // a fresh world (a new seed, nothing smashed, no saved position or obituary), built under the given switches: saved,
 // then the page reloads so everything's worked out from scratch
@@ -37747,7 +37761,7 @@ function tenvClear(){
   {const V=venues.get('tenvPlanes');if(V){V.pl=V.pl.filter(pl=>{if(players.some(q=>q.drv&&q.drv.o===pl))return true;scene.remove(pl.g);return false;});V.planes=V.pl.map(pl=>pl.g);if(!V.pl.length)venues.delete('tenvPlanes');}}
   tsSet('Cleared every goblin and vehicle.');
 }
-document.getElementById('testWorld').addEventListener('click',()=>{if(TENV)tpShow(true);else tenvEnter();});
+for(const id of ['testWorld','testBtnP'])document.getElementById(id).addEventListener('click',()=>{if(TENV)tpShow(true);else tenvEnter();});
 document.getElementById('tpGo').addEventListener('click',()=>startPlay());
 document.getElementById('tpNormal').addEventListener('click',()=>tenvLeave());
 document.getElementById('tpClear').addEventListener('click',()=>tenvClear());

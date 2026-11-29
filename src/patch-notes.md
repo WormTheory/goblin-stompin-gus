@@ -90,6 +90,10 @@
 - Both players can be in their menus at once, and only then does the game pause.
 - With Second window, player two's pause menu opens full size in their own window.
 - Player two's pause menu has Leave game: player two drops out and player one carries on alone.
+- Pressing Esc opens the pause menu straight away, without the short wait it used to have.
+- The pause menu has a Testing Environment button in its bottom corner, beside Patch notes, in place of the Workshop line.
+- The menus' button prompts say Select for the button that presses what's highlighted, instead of Select on one and Pick on another, and no longer show a Play prompt on the title screen, where Start does nothing.
+- Patch notes opened from the title screen stay put: LB / RB (Q / E) no longer jump from there to other screens.
 
 ### Hardware acceleration
 

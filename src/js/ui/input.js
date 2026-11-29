@@ -134,7 +134,7 @@ function mapFree(p,dev){const cx=p&&p.drv&&!p.drv.jack&&drvCtx(p.drv);if(!cx)ret
 // drives it, and only player one's drives player one's. (var: renderTime asks while the page is still loading)
 var menuBy=null;
 function menuP2(){return !!(menuBy&&menuBy!==P1&&inCoop());}
-const P1_ONLY=['play','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
+const P1_ONLY=['play','newWorld','testWorld','testBtnP','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
 function menuSeat(){
   const two=menuP2();pauseEl.classList.toggle('seat2',two);
   for(const id of P1_ONLY){const el=document.getElementById(id);if(el)el.classList.toggle('p1only',true);}
@@ -186,6 +186,8 @@ function menuMode(){
   let co=false;try{co=inCoop();}catch(e){}
   pe.classList.toggle('coopon',co);
   const pl=document.getElementById('play');if(pl)pl.textContent=atTitle?'Play':'Play solo';
+  // (the pause menu's Testing Environment tag: once in it, its own tab beside Game takes over)
+  const tb=document.getElementById('testBtnP');if(tb)tb.hidden=atTitle||!!TENV||menuP2();
   try{menuWhoShow();}catch(e){}
 }
 // Quit to title: the game stops where it is (the city, the score and everyone in it are kept) and the title screen
@@ -210,6 +212,7 @@ function backHome(){
 function subStep(d){
   // (in Settings, its own tabs; elsewhere the screens, with Settings as one of them)
   const set=isSetTab(curTab);MAP_DIRECT=false;
+  if(atTitle&&!set)return;   // (on the title screen a screen such as Patch notes is opened on its own: only Settings has tabs to step through)
   let L=TABS.filter(([t,id])=>t!=='game'&&!document.getElementById('tabBtn'+id).hidden&&isSetTab(t)===set).map(t=>t[0]);
   if(!set){const i=L.indexOf('notes');L.splice(i<0?L.length:i,0,setFirst());}
   if(!L.length)return;
@@ -283,14 +286,22 @@ function pause(by){by=by&&by.ui?by:P1;
 // before the window hears it's lost focus, so the pause waits LOCK_WAIT, and losing focus or being hidden any time from
 // just before letting go till then calls it off. (Not on a controller either: one used in the last minute keeps working
 // with the mouse let go.)
+// Waiting made every pause feel slow, though, so when nothing hints at alt-tab (the window still has focus, and no Alt,
+// Ctrl or Windows key went down just now) the menu opens at once, and is called off again (lockQuickUndo) if the
+// window loses focus within LOCK_WAIT after all.
 const LOCK_WAIT=350;
-let blurAt=-1e9,lockLostT=null;
-function lockCalmOff(){blurAt=performance.now();if(lockLostT!==null){clearTimeout(lockLostT);lockLostT=null;}}
+let blurAt=-1e9,lockLostT=null,lockModT=-1e9,lockQuickAt=-1e9;
+function lockCalmOff(){blurAt=performance.now();if(lockLostT!==null){clearTimeout(lockLostT);lockLostT=null;}lockQuickUndo();}
 addEventListener('blur',lockCalmOff);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockCalmOff();});
-function lockLostPause(){if(kbP()!==P1)return;if(!menuOpen&&!dragMode&&!P1.paused&&!DT.kbdOpen&&!chatHasEsc()&&!locked()&&!(performance.now()-lastPadT<60000&&connectedPads().length))requestPause(P1);}
+addEventListener('keydown',e=>{if(/^(Alt|Control|Meta|OS)/.test(e.code))lockModT=performance.now();},true);
+function lockLostPause(){if(kbP()!==P1)return false;if(!menuOpen&&!dragMode&&!P1.paused&&!DT.kbdOpen&&!chatHasEsc()&&!locked()&&!(performance.now()-lastPadT<60000&&connectedPads().length)){requestPause(P1);return true;}return false;}
+// (a pause opened at once that turns out to be alt-tab after all: back to the game as it was, the mouse left free)
+function lockQuickUndo(){if(performance.now()-lockQuickAt>LOCK_WAIT+100)return;lockQuickAt=-1e9;
+  if(menuOpen&&menuBy===P1&&!atTitle&&curTab==='game')startPlay(null,true);else if(P1.paused&&!menuOpen)resumePlayer(P1,true);}
 document.addEventListener('pointerlockchange',()=>{if(locked()){lockOk=true;lockFails=0;return;}
   if(lockLostT!==null)clearTimeout(lockLostT);const t0=performance.now();
+  if(!document.hidden&&!(document.hasFocus&&!document.hasFocus())&&t0-blurAt>400&&t0-lockModT>1000){if(lockLostPause())lockQuickAt=t0;return;}
   // (a long frame, the Testing Environment's say, can hold the window's blur back past the wait: a check that comes late
   // waits once more, so a blur already on its way gets in first)
   const chk=late=>{lockLostT=null;if(document.hidden||blurAt>t0-200||(document.hasFocus&&!document.hasFocus()))return;
