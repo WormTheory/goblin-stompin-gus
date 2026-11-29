@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:25268374903ee131a559841ef4a0ab45108407b20658ab79906c08be94d4f8c6 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:5a34a391485db89f91ed2a85cfbfbd898f20aaea153aecf201dd2d042ccc16b2 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1745,7 +1745,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Obituary</h3>
 <ul><li>The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.</li><li>Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".</li><li>A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.</li><li>Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.</li><li>Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".</li></ul>
 <h3>The world</h3>
-<ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>Where a railway crosses a highway, the highway's crash barriers now open for the track, so trains no longer pass straight through them, and no motorway pillar stands on a line running underneath.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
+<ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>Where a railway crosses a highway, the highway's crash barriers now open for the track, so trains no longer pass straight through them, and no motorway pillar stands on a line running underneath.</li><li>Where a railway crosses a highway on the highway's own bridge over a river, the rail's steel truss now stops either side of the road instead of standing across the lanes, and a railway passing under a motorway's ramp no longer cuts a hole in the ramp's road.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
 <ul><li>The wilds between towns now have a climate, and with it twelve biomes: grassland, temperate forest, taiga, tundra, ice fields, desert, badlands, scrubland, savanna, rainforest, swamp and moor. Each region of them is thousands of blocks across, and you always start in grassland.</li><li>Each biome has its own ground (snow, sand over sandstone, red sand over banded clay, mud), its own trees (pines, acacias, jungle giants, drooping swamp trees, cactus and dead trees), its own ponds (frozen in the ice fields, muddy and reedy in the swamp) and its own shade of grass and leaves, in towns too.</li><li>Biomes are seen from afar, and shown on the map and the minimap.</li><li>The World Generator can show the biomes, and has Climate sliders: warmer or colder, wetter or drier, how big the climate regions are and how strongly it gets colder one way and hotter the other.</li><li>The woods round sites in the wilds (campsites, lumber camps, thieves' hideouts, ruins) grow the biome's own trees.</li><li>River banks are the biome's ground, muddy in the swamp.</li><li>The debug menu's Info pane shows the biome you're standing in, apart from the place.</li><li>This makes a new world, so a saved city starts afresh.</li></ul>
 <h3>Mountains and lakes</h3>
@@ -2499,8 +2499,8 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='4613f3707bd2';
-let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v115'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
+const GAME_VER='0.5.1',GAME_BUILD='cc77b56f4684';
+let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v116'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=15;
 // one city block: road, sidewalk, the plot (buildings, parks), sidewalk again; building floors every FH blocks
@@ -4295,6 +4295,11 @@ function railLink(rx,rz,dx,dz){
     let wet=false;for(let i=0;i<pts.length&&!wet;i+=8){const [x,z]=pts[i];if(seaPlot(Math.floor(x/CELL),Math.floor(z/CELL)))wet=true;}
     // (nor one that would run along a highway instead of just crossing it: the track and its bridges would stand in the lanes)
     if(!wet){let run=0;for(let i=0;i<pts.length&&!wet;i+=4){const [x,z]=pts[i];if(routeAt(x,z,10)){run+=4;if(run>=48)wet=true;}else run=0;}}
+    // (nor one that would pass under a motorway's ramp where it's come down too low for a train to fit beneath)
+    if(!wet)for(let i=0;i<pts.length&&!wet;i+=2){const [x,z]=pts[i];
+      const n=routeAt(x+0.5,z+0.5,12.5);if(n&&n.R.kind==='moto'){const r=rtRamp(n.R,n.s);if(r&&n.R.HY-Math.floor(r.e/2)<G+7)wet=true;}
+      for(const ax of ['x','z']){const c=ax==='x'?z:x,k=Math.floor((c+3)/CELL),q=c-k*CELL+3;if(q<-3||q>16)continue;
+        const r=hwRampAt(ax,k,ax==='x'?x:z);if(r&&(ax==='x'?HY_X:HY_Z)-Math.floor(r.d/2)<G+7)wet=true;}}
     if(!wet){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
       Lk={key:'L'+key,A,B,ex,el,pts,L:pts.length,box:[x0-8,z0-8,x1+8,z1+8],sA:RAIL_EXT,sB:pts.length-1-RAIL_EXT,
         stA:W(uA,vA),stB:W(uB,vB)};}
@@ -4378,10 +4383,14 @@ function railPass(a,x0,z0){
     const lowWall=at(G+1)===CONCRETE&&at(G+2)!==CONCRETE;
     if(lowWall&&ac<=4.5)set(G+1,AIR);
     if(ac<=2.5){
-      // the track bed: cut through whatever was there (but not the motorways' pillars)
-      for(let y=G+1;y<=G+9;y++)if(at(y)!==CONCRETE)set(y,AIR);
+      // the track bed: cut through whatever was there, up to the first concrete (a motorway's pillar, or the underside of
+      // its ramp passing over: the road on top is left whole, rather than holed where the line runs under it)
+      for(let y=G+1;y<=G+9;y++){if(at(y)===CONCRETE)break;set(y,AIR);}
       if(tun)set(G+10,ac<=0.5&&mod(s,10)===0?LAMP:CONCRETE);
+      // (where a highway's own low bridge is already over the water, the line crosses on that, level with the lanes: the
+      // truss stops either side of it rather than standing in the cars' way)
       let wet=false;for(let y=G-3;y<=G;y++)if(at(y)===WATER)wet=true;
+      if(wet&&ROADTOP.has(at(G)))wet=false;
       if(wet){
         // a steel truss bridge
         set(G,CONCRETE);

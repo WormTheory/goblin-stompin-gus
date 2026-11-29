@@ -11,7 +11,7 @@ node trafficaudit.js 90    # stopped cars, longest queue and stuck cars at ramps
 node shoreaudit.js         # straight cut-offs along block edges, sea bed depth jumps
 node streetaudit.js        # trees in streets, block lines through corner bends, unmarked town ramps, barrier jogs at ramp feet
 node joinaudit.js 9 30     # drives every lane from the blocks: road missing or blocked, highway ends not joined to streets
-node railhw.js             # every railway/highway crossing within 9,000 blocks: nothing on the track, no stub of crash barrier beside it (fails if so; RANGE= to change)
+node railhw.js             # every railway/highway crossing within 9,000 blocks: nothing on the track, no stub of crash barrier beside it, no rail truss in the lanes, no motorway ramp holed over a line (fails if so; RANGE= to change)
 node rampaudit.js 45       # Gus walked and sprinted up and down each ramp kind, then every car on a slope: airborne frames, steps, jerk
 node themeaudit.js 300     # whether each theme park is whole: all 64 blocks park, the coaster's track, the wheel's legs, the carousel
 node sitecount.js 200      # how many of each big site land within that many plots of the middle

@@ -40,6 +40,11 @@ function railLink(rx,rz,dx,dz){
     let wet=false;for(let i=0;i<pts.length&&!wet;i+=8){const [x,z]=pts[i];if(seaPlot(Math.floor(x/CELL),Math.floor(z/CELL)))wet=true;}
     // (nor one that would run along a highway instead of just crossing it: the track and its bridges would stand in the lanes)
     if(!wet){let run=0;for(let i=0;i<pts.length&&!wet;i+=4){const [x,z]=pts[i];if(routeAt(x,z,10)){run+=4;if(run>=48)wet=true;}else run=0;}}
+    // (nor one that would pass under a motorway's ramp where it's come down too low for a train to fit beneath)
+    if(!wet)for(let i=0;i<pts.length&&!wet;i+=2){const [x,z]=pts[i];
+      const n=routeAt(x+0.5,z+0.5,12.5);if(n&&n.R.kind==='moto'){const r=rtRamp(n.R,n.s);if(r&&n.R.HY-Math.floor(r.e/2)<G+7)wet=true;}
+      for(const ax of ['x','z']){const c=ax==='x'?z:x,k=Math.floor((c+3)/CELL),q=c-k*CELL+3;if(q<-3||q>16)continue;
+        const r=hwRampAt(ax,k,ax==='x'?x:z);if(r&&(ax==='x'?HY_X:HY_Z)-Math.floor(r.d/2)<G+7)wet=true;}}
     if(!wet){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const [x,z] of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
       Lk={key:'L'+key,A,B,ex,el,pts,L:pts.length,box:[x0-8,z0-8,x1+8,z1+8],sA:RAIL_EXT,sB:pts.length-1-RAIL_EXT,
         stA:W(uA,vA),stB:W(uB,vB)};}
@@ -123,10 +128,14 @@ function railPass(a,x0,z0){
     const lowWall=at(G+1)===CONCRETE&&at(G+2)!==CONCRETE;
     if(lowWall&&ac<=4.5)set(G+1,AIR);
     if(ac<=2.5){
-      // the track bed: cut through whatever was there (but not the motorways' pillars)
-      for(let y=G+1;y<=G+9;y++)if(at(y)!==CONCRETE)set(y,AIR);
+      // the track bed: cut through whatever was there, up to the first concrete (a motorway's pillar, or the underside of
+      // its ramp passing over: the road on top is left whole, rather than holed where the line runs under it)
+      for(let y=G+1;y<=G+9;y++){if(at(y)===CONCRETE)break;set(y,AIR);}
       if(tun)set(G+10,ac<=0.5&&mod(s,10)===0?LAMP:CONCRETE);
+      // (where a highway's own low bridge is already over the water, the line crosses on that, level with the lanes: the
+      // truss stops either side of it rather than standing in the cars' way)
       let wet=false;for(let y=G-3;y<=G;y++)if(at(y)===WATER)wet=true;
+      if(wet&&ROADTOP.has(at(G)))wet=false;
       if(wet){
         // a steel truss bridge
         set(G,CONCRETE);
