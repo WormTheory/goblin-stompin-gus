@@ -15,7 +15,7 @@ const NO_PVP=[];
 // the players p can hurt now: everyone else who's in the game, alive, and not inside a vehicle (the vehicle takes it)
 function pvpFoes(p){if(!p||!pvpOn()||!isPlT(p))return NO_PVP;return players.filter(q=>q!==p&&q.active&&q.state!=='dead'&&!q.drv);}
 // the obituary's and the messages' name for the one who did it (killerName reads .name)
-const pvpWho=p=>({name:charName(p),pvp:p});
+const pvpWho=p=>({name:charName(p),pvp:p,pl:p});
 // player p's blow of n (in goblin damage, unless o.raw) on player q; o.cd, if given, in place of PVP_CD (a gun's rounds)
 function pvpHurt(p,q,n,pt,dir,cause,o){const raw=o&&o.raw,cd=o&&o.cd!==undefined?o.cd:PVP_CD;
   const T=q.pvpT||(q.pvpT=new Map()),t0=T.get(p),now=playTime;if(t0!==undefined&&now-t0<cd&&now>=t0)return false;T.set(p,now);
@@ -36,9 +36,10 @@ function pvpRay(p,x,y,z,ux,uy,uz,R){let best=null,bt=R;
   for(const q of pvpFoes(p)){const hr=q.gob?0.45:0.9,ht=q.gob?0.8:1.2,ox=q.pos.x-x,oy=q.pos.y+ht-y,oz=q.pos.z-z,t=ox*ux+oy*uy+oz*uz;if(t<0||t>=bt)continue;
     const cx=ox-ux*t,cy=oy-uy*t,cz=oz-uz*t;if(cx*cx+cz*cz<hr*hr&&Math.abs(cy)<ht+0.3){bt=t;best={q,t};}}
   return best;}
-// a shell, grenade, rocket or missile a player sent: who to blame for its blast (only with PvP on, so with it off the
-// obituary reads as it always has)
-const pvpBy=p=>pvpOn()&&isPlT(p)?pvpWho(p):null;
+// a shell, grenade, rocket or missile a player sent: who to blame for its blast. With PvP on, .pvp is that player (a
+// kill scores, pvpKilled); with it off there's no .pvp, but .pl still names them for the obituary (a blast still hurts
+// anyone near, the one who sent it too: their own doing)
+const pvpBy=p=>!isPlT(p)?null:pvpOn()?pvpWho(p):{name:charName(p),pl:p};
 // a vehicle's driver or gunner, if that's a player
 const pvpDriver=o=>o&&isPlT(o.drv)?o.drv:o&&isPlT(o.gnr)?o.gnr:null;
 // ---- the Options switch ----

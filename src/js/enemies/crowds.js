@@ -205,7 +205,7 @@ function damageGoblin(g,n,pt,dir,cause,by){
   if(g.state!=='chase')return;
   if(pacifistNow())return;   // (Enemy hostility at Pacifist: no goblin comes to any harm, whatever hits them)
   if(!by&&BLAME==='acc')by=ACCIDENT;
-  if(!by&&n>0&&g.hp-n>0){const q=nearestPlayer(g.pos.x,g.pos.z);if(q)hudPop(g.pos.x,g.pos.y+1.9,g.pos.z,'-'+(Math.round(n*10)/10),'dmg',q.p);}   // (the damage number, for whoever did it; the killing blow gets a shout instead)
+  if(!by&&n>0&&g.hp-n>0){const q=hitByNear(g.pos.x,g.pos.z);if(q)hudPop(g.pos.x,g.pos.y+1.9,g.pos.z,'-'+(Math.round(n*10)/10),'dmg',q.p);}   // (the damage number, for whoever did it; the killing blow gets a shout instead)
   g.hp-=n;g.hurt=0.1;if(cause!=='Fell to death')g.hitT=playTime;
   if(g.homeV&&!g.homeV.roused&&!calmNow())(g.cultist?cultRouse:siteRouse)(g.homeV);   // (hurt one at the altar or the compound and the whole lot turn on you)
   if(g.snowU&&g.snowU.value>0.05){puff(g.pos.x,g.pos.y+1.3*ES,g.pos.z,6,0xf0f4fa,0.35);g.snowU.value=0;}
@@ -218,8 +218,8 @@ function damageGoblin(g,n,pt,dir,cause,by){
   tone('square',480,220,0.08,0.07);
   // knockback: harder hits throw them farther, and a killing blow sends them flying
   if(dir){const h=Math.hypot(dir.x,dir.z);if(h>0.05){const dead=g.hp<=0,kb=Math.min(13,3+n*0.6)*(dead?1.6:1);g.kv.x+=dir.x/h*kb;g.kv.z+=dir.z/h*kb;g.vy=Math.max(g.vy,dead?6:3.5);g.stun=0.45;}}
-  if(g.hp<=0){g.state='dead';g.t=0;g.sink=0;const n2=nearestPlayer(g.pos.x,g.pos.z);reportNews(g.pos.x,g.pos.z,'killing');
-    // 'by' is an NPC (a car's driver) when they did it; otherwise the nearest hippo gets the credit
+  if(g.hp<=0){g.state='dead';g.t=0;g.sink=0;const n2=hitByNear(g.pos.x,g.pos.z);reportNews(g.pos.x,g.pos.z,'killing');
+    // 'by' is an NPC (a car's driver) when they did it; otherwise the player whose attack it was (hitByNear), or the nearest
     recordObit(g,cause||'Killed by a hippo',by||(n2&&n2.p));
     if(DT.gob&&GOB_CAUSES.has(cause))gobDrop(g);   // (Gnash takes what they had: see gob-weapons.js)
     if(by){g.vendor=null;}

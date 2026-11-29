@@ -103,6 +103,14 @@
 
 - The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.
 
+### Obituary
+
+- The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.
+- Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".
+- A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.
+- Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.
+- Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.

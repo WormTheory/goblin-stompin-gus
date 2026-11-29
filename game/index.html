@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:7f02e2d1a08c9f78672edd2f5017da40f83a20750b11b49cd6a329c18e37910d -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:5645c59e8dabdd85a55ba5c9ca79affe24ee23e38c44e1a134bc3c447a5c62b7 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1753,6 +1753,8 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>Title screen</h3>
 <ul><li>The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.</li></ul>
+<h3>Obituary</h3>
+<ul><li>The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.</li><li>Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".</li><li>A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.</li><li>Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.</li><li>Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -2508,7 +2510,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='16b5ac8f5644';
+const GAME_VER='0.5.1',GAME_BUILD='769e95c98837';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -20410,26 +20412,65 @@ function gunGripUndo(m,root=m.arm.parent){const v=m._gg;if(!v)return;m._gg=null;
 const OBIT_KEY='goblin-stompin-gus-obits';let obits=null,obitSeed=null,obitTotal=0,obitSel=0;
 function obitList(){if(!obits||obitSeed!==seed){obits=[];obitTotal=0;obitSeed=seed;try{const s=JSON.parse(localStorage.getItem(OBIT_KEY)||'null');if(s&&s.seed===seed&&Array.isArray(s.list)){obits=s.list;obitTotal=s.total||s.list.length;}}catch(e){}}return obits;}
 let obitSaveT=null;function obitSave(){clearTimeout(obitSaveT);obitSaveT=setTimeout(()=>{try{localStorage.setItem(OBIT_KEY,JSON.stringify({seed,total:obitTotal,list:obitList()}));}catch(e){}},800);}
-// who did it, for the record: a goblin or driver is named with their job, e.g. 'Snik Mudwhistle (cab driver)'
+// who did it, for the record: a goblin or driver is named with their job, e.g. 'Snik Mudwhistle (cab driver)'; a player
+// by who they're playing now (charName: a player's own .name is their hippo's skin, which Gnash and Grizzle keep too)
 function killerName(killer){
-  const kn=killer&&killer.name?killer.name.charAt(0).toUpperCase()+killer.name.slice(1).toLowerCase():'';
-  return killer&&killer.occ?killer.name+' ('+killer.occ.toLowerCase()+')':kn;
+  if(!killer)return '';
+  if(isPlT(killer))return charName(killer);
+  if(killer.pl&&isPlT(killer.pl))return charName(killer.pl);
+  const kn=killer.name?killer.name.charAt(0).toUpperCase()+killer.name.slice(1).toLowerCase():'';
+  return killer.occ?killer.name+' ('+killer.occ.toLowerCase()+')':kn;
 }
+// who's to blame for a goblin's death now, when nobody's named: the player whose attack this is (HIT_BY, set while their
+// turn of the frame runs and while their shots, blasts and mines go off: withHitBy), else the nearest player
+let HIT_BY=null;
+function withHitBy(p,f){if(!p||!isPlT(p))return f();const prev=HIT_BY;HIT_BY=p;try{return f();}finally{HIT_BY=prev;}}
+function hitByNear(x,z){return HIT_BY&&HIT_BY.active?{p:HIT_BY}:nearestPlayer(x,z);}
 function recordObit(g,cause,killer){
   if(!g.id)return;
-  const who=killerName(killer);
-  // nobody's fault (well, nobody's but the traffic's): no killer named, just how it happened
-  if(killer===ACCIDENT)return recordObitAs(g,cause==='Fell to death'?'Fell to death':cause+' in a traffic accident','');   // (a fall of its own: nobody to blame, not even the traffic)
-  recordObitAs(g,cause,who);
+  // nobody's fault: no killer named, just how it happened ('in a traffic accident' only for what traffic does: a wreck
+  // going up and what it sets off, or a car with nobody at the wheel. A train, boat, plane, tank or a fall stand alone)
+  if(killer===ACCIDENT)return recordObitAs(g,BLAME==='acc'||cause==='Run over'?cause+' in a traffic accident':cause,'');
+  recordObitAs(g,cause,killerName(killer));
 }
 function recordObitAs(g,cause,who){const L=obitList();
   L.unshift(Object.assign({},g.id,{civ:g.id.civ!==undefined?g.id.civ:g.civ,cause,killer:who,when:timeLabel(),n:++obitTotal}));
   if(L.length>400)L.length=400;obitSave();renderObitCount();
   if(menuOpen&&curTab==='obit'){obitSel=Math.min(obitSel+1,L.length-1);renderObits();}
 }
+// ---- how a death reads: the cause, and who did it worked into it, so it's never 'Nuked by a goblin by Gus' ----
+// (cause is written for nobody in particular: 'Nuked by a goblin', "Blown up by a goblin's grenade", 'Hit by a train',
+// 'Trampled'. Who: a name, maybe with a job in brackets, which goes on the end. self: 'his' or 'her', for one who did
+// it to themselves)
+function obitText(o){
+  const C=o.cause||'Died';
+  if(o.self){const P=o.self,R=P==='her'?'herself':'himself';return obitPhrase(C,R,P+' own',', fired by '+R,', '+P+' own doing');}
+  let K=o.killer||'',job='';if(!K)return C;
+  const m=/^(.*) \(([^)]+)\)$/.exec(K);if(m){K=m[1];job=' ('+m[2]+')';}
+  return obitPhrase(C,K,K+"'s",', fired by '+K,', thanks to '+K)+job;
+}
+// who: the one who did it; whose: theirs ("Gus's", 'his own'); fired: after a weapon that's named with what fired it;
+// thanks: after a death they only brought about
+function obitPhrase(C,who,whose,fired,thanks){
+  // 'by a goblin', "by a goblin's", 'by another goblin', 'by a flying hippo': that was them
+  const A=/\bby (?:a|an|another) (?:[\w-]+ )*?(?:goblin|hippo)('s)?(?![\w'-])/;
+  if(A.test(C))return C.replace(A,(s,ps)=>'by '+(ps?whose:who));
+  if(C==='Hit by traffic')return 'Hit by '+whose+' car';
+  // "by a Mobile Gear's cannon": what fired it, then who
+  if(/\bby (?:a|an) [^,]*'s /.test(C))return C+fired;
+  // 'by a train', 'in a nuclear blast': theirs
+  const T=/\b(by|in) (?:a|an) /;if(T.test(C))return C.replace(T,(s,w)=>w+' '+whose+' ');
+  // what came of what they did: a fall, a fire, debris, traffic, something blowing up with them
+  if(/^(Died|Fell|Drowned|Burned to death|Burned in|Caught in|Buried|Killed when|Vaporised)\b/.test(C)||/\bby |\bwith (?:a|an|the) /.test(C))return C+thanks;
+  // the blow itself: 'Trampled', 'Nuked', 'Kicked through a wall'
+  return C+' by '+who;
+}
 // Gus and Gertie go in the book too, and so do Gnash and Grizzle (idx: which hippo it was, or which goblin)
 function recordHippoObit(p,cause,killer){
-  const L=obitList(),gus=!p.who,dead={cause,killer:killer===ACCIDENT?'':killerName(killer),when:timeLabel(),n:++obitTotal};
+  // (their own blast, grenade or mine: put down as their own doing, not blamed on anyone)
+  const self=!!killer&&killer!==ACCIDENT&&(killer===p||killer.pl===p||killer.pvp===p);
+  const L=obitList(),gus=!p.who,dead={cause,killer:killer===ACCIDENT||self?'':killerName(killer),when:timeLabel(),n:++obitTotal};
+  if(self)dead.self=!p.gob&&p.who?'her':'his';
   if(p.gob)L.unshift(Object.assign({hippo:true,gob:true,idx:p.who,name:charName(p),age:p.who?22:27,occ:'Goblin',hobby:'Getting his own back',quirk:p.who?'Follows Gnash everywhere':'Fed up with being stomped'},dead));
   else L.unshift(Object.assign({hippo:true,idx:p.who,name:gus?'Gus':'Gertie',age:gus?34:31,occ:'Hippopotamus',hobby:'Stomping goblins',quirk:gus?'Extremely wall-eyed':'Looks you right in the eye'},dead));
   if(L.length>400)L.length=400;obitSave();renderObitCount();
@@ -20460,7 +20501,7 @@ function selectObit(i){
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
   const meta=el('div','obd-meta');meta.append(el('span','obd-n','No. '+(o.n||L.length-i)),el('span','ob-age','age '+o.age),el('span','ob-tag'+(o.hippo?' hippo':o.civ?' civ':''),o.hippo?(o.gob?'YOU':'HIPPO'):o.civ?'CIVILIAN':'HOSTILE'));
   const dl=el('dl','ob-facts');for(const [k,v] of [['Occupation',o.occ],['Hobby',o.hobby],['Quirk',o.quirk]])dl.append(el('dt','',k),el('dd','',v));
-  info.append(el('h3','obd-name',o.name),meta,dl,el('div','ob-death',o.cause+(o.killer?' by '+o.killer:'')),el('div','obd-when',o.when));
+  info.append(el('h3','obd-name',o.name),meta,dl,el('div','ob-death',obitText(o)),el('div','obd-when',o.when));
   obitShow(o);
 }
 // ---- 3D preview of the selected goblin: its own little renderer and scene ----
@@ -22303,7 +22344,7 @@ function damageGoblin(g,n,pt,dir,cause,by){
   if(g.state!=='chase')return;
   if(pacifistNow())return;   // (Enemy hostility at Pacifist: no goblin comes to any harm, whatever hits them)
   if(!by&&BLAME==='acc')by=ACCIDENT;
-  if(!by&&n>0&&g.hp-n>0){const q=nearestPlayer(g.pos.x,g.pos.z);if(q)hudPop(g.pos.x,g.pos.y+1.9,g.pos.z,'-'+(Math.round(n*10)/10),'dmg',q.p);}   // (the damage number, for whoever did it; the killing blow gets a shout instead)
+  if(!by&&n>0&&g.hp-n>0){const q=hitByNear(g.pos.x,g.pos.z);if(q)hudPop(g.pos.x,g.pos.y+1.9,g.pos.z,'-'+(Math.round(n*10)/10),'dmg',q.p);}   // (the damage number, for whoever did it; the killing blow gets a shout instead)
   g.hp-=n;g.hurt=0.1;if(cause!=='Fell to death')g.hitT=playTime;
   if(g.homeV&&!g.homeV.roused&&!calmNow())(g.cultist?cultRouse:siteRouse)(g.homeV);   // (hurt one at the altar or the compound and the whole lot turn on you)
   if(g.snowU&&g.snowU.value>0.05){puff(g.pos.x,g.pos.y+1.3*ES,g.pos.z,6,0xf0f4fa,0.35);g.snowU.value=0;}
@@ -22316,8 +22357,8 @@ function damageGoblin(g,n,pt,dir,cause,by){
   tone('square',480,220,0.08,0.07);
   // knockback: harder hits throw them farther, and a killing blow sends them flying
   if(dir){const h=Math.hypot(dir.x,dir.z);if(h>0.05){const dead=g.hp<=0,kb=Math.min(13,3+n*0.6)*(dead?1.6:1);g.kv.x+=dir.x/h*kb;g.kv.z+=dir.z/h*kb;g.vy=Math.max(g.vy,dead?6:3.5);g.stun=0.45;}}
-  if(g.hp<=0){g.state='dead';g.t=0;g.sink=0;const n2=nearestPlayer(g.pos.x,g.pos.z);reportNews(g.pos.x,g.pos.z,'killing');
-    // 'by' is an NPC (a car's driver) when they did it; otherwise the nearest hippo gets the credit
+  if(g.hp<=0){g.state='dead';g.t=0;g.sink=0;const n2=hitByNear(g.pos.x,g.pos.z);reportNews(g.pos.x,g.pos.z,'killing');
+    // 'by' is an NPC (a car's driver) when they did it; otherwise the player whose attack it was (hitByNear), or the nearest
     recordObit(g,cause||'Killed by a hippo',by||(n2&&n2.p));
     if(DT.gob&&GOB_CAUSES.has(cause))gobDrop(g);   // (Gnash takes what they had: see gob-weapons.js)
     if(by){g.vendor=null;}
@@ -22582,7 +22623,7 @@ function updateFireballs(dt){
         const hx=F.pos.x-p.pos.x,hz=F.pos.z-p.pos.z,hy=F.pos.y-p.pos.y;
         if(hx*hx+hz*hz<B.r*B.r&&hy>-0.3&&hy<2.4){shotPlayer(p,W.dmg,F.pos.clone(),h(),F.cause,F.by);done=true;break;}}}
       else{for(const g of goblins){if(g.state!=='chase'||!g.root.visible||!(g.hp>0))continue;const hx=F.pos.x-g.pos.x,hz=F.pos.z-g.pos.z,hy=F.pos.y-g.pos.y;
-          if(hx*hx+hz*hz<B.rg*B.rg&&hy>-0.3&&hy<1.6){damageGoblin(g,W.dmg,F.pos.clone(),h(),F.cause);done=true;break;}}
+          if(hx*hx+hz*hz<B.rg*B.rg&&hy>-0.3&&hy<1.6){withHitBy(pl,()=>damageGoblin(g,W.dmg,F.pos.clone(),h(),F.cause));done=true;break;}}
         if(!done)for(const q of pvpFoes(pl)){const r=q.gob?B.rg:B.r,hx=F.pos.x-q.pos.x,hz=F.pos.z-q.pos.z,hy=F.pos.y-q.pos.y;
           if(hx*hx+hz*hz<r*r&&hy>-0.3&&hy<(q.gob?1.6:2.4)){pvpHurt(pl,q,W.dmg,F.pos.clone(),h(),W.player.pvp,{cd:0});done=true;break;}}}
       // (a vehicle in its way takes it as a round's worth: VEH_SHOT_K times the damage, through the blast's harm)
@@ -22652,10 +22693,10 @@ function foeBoom(x,y,z,R,dmg,cause,by,crush,vd,own){
   smoke(x,y+0.5,z,6+Math.round(R*2),0x2e2e2e);puff(x,y,z,8,0xff8a2a,0.6);
   if(audio){noise(0.7,0.5,500,'lowpass');tone('sawtooth',90,24,0.7,0.16);}addShake(0.25+R*0.08,x,z,R*8);
   for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-x,dz=q.pos.z-z,dy=q.pos.y+1-y,d3=Math.hypot(dx,dz,dy);if(d3>R)continue;
-    // (by, for a player's shot with PvP on, is that player: see pvpBy. Their own blast isn't blamed on them)
-    const h=Math.hypot(dx,dz)||1,pk=by&&by.pvp,alive=q.state!=='dead';damagePlayer(q,Math.max(1,Math.round(dmg*(1-0.6*d3/R))),new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.6,dz/h),cause,pk===q?undefined:by);
+    // (by, for a player's shot, names that player: see pvpBy. Their own blast is put down as their own doing: recordHippoObit)
+    const h=Math.hypot(dx,dz)||1,pk=by&&by.pvp,alive=q.state!=='dead';damagePlayer(q,Math.max(1,Math.round(dmg*(1-0.6*d3/R))),new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.6,dz/h),cause,by);
     if(pk&&pk!==q&&alive&&q.state==='dead')pvpKilled(pk,q);}
-  hitGoblins(x,z,R,dmg,cause,y);vehBlast(x,y,z,R*1.15,vd??dmg*6,own);mineArea(x,z,R,y,by);knockAt(x,y,z,R);   // (and any landmine it reaches goes up too; fixtures and props go over)
+  withHitBy(by&&by.pl,()=>hitGoblins(x,z,R,dmg,cause,y));vehBlast(x,y,z,R*1.15,vd??dmg*6,own);mineArea(x,z,R,y,by);knockAt(x,y,z,R);   // (and any landmine it reaches goes up too; fixtures and props go over)
   if(crush)crushBall(x,y,z,crush);
 }
 // (a guest online runs this alone: its tracers fade on their own, and the host's shells are shown it from the snapshots)
@@ -25623,14 +25664,15 @@ function bbThaw(J){
 const BB_CAUSE='Vaporised in a nuclear blast';
 function bbHits(J){
   const C=J.C,K=J.K,r=J.ring,cx=C.x,cz=C.z,fall=d=>Math.max(0,1-(d-K.rf)/(C.R-K.rf));
-  // (J.by and J.cause: a nuke launcher's, shotNuke in shots.js. A player killed is blamed on whoever fired it, as foeBoom does)
-  const by=J.by||undefined,pk=by&&by.pvp;
+  // (J.by and J.cause: a nuke launcher's, shotNuke in shots.js. A player killed is blamed on whoever fired it, as foeBoom does;
+  // the one who fired it, caught in it, did it to themselves. Goblins it kills are theirs: withHitBy)
+  const by=J.by||undefined,pk=by&&by.pvp,pl=by&&by.pl;
   for(const q of players){if(!q.active||q.state==='dead'||J.hit.has(q))continue;const dx=pwx(q)-cx,dz=pwz(q)-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(q);
     addShake(d<C.R?1.6:0.5,q.pos.x,q.pos.z,30);rumble(q,d<C.R?1:0.5,1200);if(d>=C.R)continue;
     const h=d||1,n=d<K.rf?999:Math.round(10*fall(d)**1.5);
-    if(n>0){damagePlayer(q,n,new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.8,dz/h),BB_CAUSE,pk===q?undefined:by);if(pk&&pk!==q&&q.state==='dead')pvpKilled(pk,q);}}
+    if(n>0){damagePlayer(q,n,new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.8,dz/h),BB_CAUSE,by);if(pk&&pk!==q&&q.state==='dead')pvpKilled(pk,q);}}
   for(const g of goblins){if(g.state!=='chase'||J.hit.has(g))continue;const dx=g.pos.x-cx,dz=g.pos.z-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(g);if(d>=C.R)continue;
-    const h=d||1,n=d<K.rf?g.hp+1:4*fall(d)**1.5;if(n<0.2)continue;damageGoblin(g,n,new V3(g.pos.x,g.pos.y+1,g.pos.z),new V3(dx/h,0,dz/h),J.cause||BB_CAUSE);
+    const h=d||1,n=d<K.rf?g.hp+1:4*fall(d)**1.5;if(n<0.2)continue;withHitBy(pl,()=>damageGoblin(g,n,new V3(g.pos.x,g.pos.y+1,g.pos.z),new V3(dx/h,0,dz/h),J.cause||BB_CAUSE));
     if(g.state==='dead'&&++J.dead>BB_CORPSES){g.t=20;g.root.visible=false;}}   // (past the first few, the rest are just gone in the flash)
   for(const c of cars){if(!c.alive||J.hit.has(c))continue;const dx=c.pos.x-cx,dz=c.pos.z-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(c);if(d>=C.R)continue;
     if(d<K.rf){BB.quiet++;try{if(!drvSafe(c))explodeCar(c);}finally{BB.quiet--;}}   // (wrecked where it stands: no blast of its own, nothing set off round it)
@@ -25874,7 +25916,7 @@ const NO_PVP=[];
 // the players p can hurt now: everyone else who's in the game, alive, and not inside a vehicle (the vehicle takes it)
 function pvpFoes(p){if(!p||!pvpOn()||!isPlT(p))return NO_PVP;return players.filter(q=>q!==p&&q.active&&q.state!=='dead'&&!q.drv);}
 // the obituary's and the messages' name for the one who did it (killerName reads .name)
-const pvpWho=p=>({name:charName(p),pvp:p});
+const pvpWho=p=>({name:charName(p),pvp:p,pl:p});
 // player p's blow of n (in goblin damage, unless o.raw) on player q; o.cd, if given, in place of PVP_CD (a gun's rounds)
 function pvpHurt(p,q,n,pt,dir,cause,o){const raw=o&&o.raw,cd=o&&o.cd!==undefined?o.cd:PVP_CD;
   const T=q.pvpT||(q.pvpT=new Map()),t0=T.get(p),now=playTime;if(t0!==undefined&&now-t0<cd&&now>=t0)return false;T.set(p,now);
@@ -25895,9 +25937,10 @@ function pvpRay(p,x,y,z,ux,uy,uz,R){let best=null,bt=R;
   for(const q of pvpFoes(p)){const hr=q.gob?0.45:0.9,ht=q.gob?0.8:1.2,ox=q.pos.x-x,oy=q.pos.y+ht-y,oz=q.pos.z-z,t=ox*ux+oy*uy+oz*uz;if(t<0||t>=bt)continue;
     const cx=ox-ux*t,cy=oy-uy*t,cz=oz-uz*t;if(cx*cx+cz*cz<hr*hr&&Math.abs(cy)<ht+0.3){bt=t;best={q,t};}}
   return best;}
-// a shell, grenade, rocket or missile a player sent: who to blame for its blast (only with PvP on, so with it off the
-// obituary reads as it always has)
-const pvpBy=p=>pvpOn()&&isPlT(p)?pvpWho(p):null;
+// a shell, grenade, rocket or missile a player sent: who to blame for its blast. With PvP on, .pvp is that player (a
+// kill scores, pvpKilled); with it off there's no .pvp, but .pl still names them for the obituary (a blast still hurts
+// anyone near, the one who sent it too: their own doing)
+const pvpBy=p=>!isPlT(p)?null:pvpOn()?pvpWho(p):{name:charName(p),pl:p};
 // a vehicle's driver or gunner, if that's a player
 const pvpDriver=o=>o&&isPlT(o.drv)?o.drv:o&&isPlT(o.gnr)?o.gnr:null;
 // ---- the Options switch ----
@@ -33156,7 +33199,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   for(let sI=0;sI<nSub;sI++){
     if(netG){netGuestStep(sdt,sI===0);continue;}   // (a guest online: the host's game does the playing, see net/net-sync.js)
     if(sI>0)for(const p of players){const I=p.in;I.jumpPress=I.bitePress=I.lockPress=I.chargePress=I.dashPress=I.sprintPress=false;for(const k of CTX_PRESS)I[k]=false;}
-    for(const p of players){DBG_WHO='p';safe('player',()=>updatePlayer(p,sdt));DBG_WHO='n';}
+    for(const p of players){DBG_WHO='p';safe('player',()=>withHitBy(p,()=>updatePlayer(p,sdt)));DBG_WHO='n';}   // (a goblin killed in a player's turn is theirs, for the obituary and the points)
     safe('edge',worldEdgeTick);
     safe('goblins',()=>updateGoblins(sdt));safe('fireballs',()=>{updateFireballs(sdt);updateShots(sdt);updateMines(sdt);gobPickups(sdt);});safe('cars',()=>updateCars(sdt));safe('stations',()=>updateStations(sdt));safe('services',()=>updateServices(sdt));
     safe('traffic',()=>updateTraffic(sdt));safe('farmlift',()=>farmLiftPost(sdt));safe('ships',shipCrossAll);for(const p of players)if(p.drv)safe('drive',()=>drvSeat(p));for(const p of players)if(p.vcl&&p.state==='climb')safe('vpin',()=>vRepin(p));safe('spikes',()=>updateSpikes(sdt));safe('weather',()=>updateWeather(sdt));safe('sky',()=>updateSky(sdt));

@@ -152,6 +152,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
   - propaudit: props per kind of structure (count and per thousand square blocks), to find bare ones
   - campfire: campfires only burn someone standing on the wood (Gus, goblins, cultists by the altar), and campsite motorhomes park and can be wrecked
   - obt: obituary preview
+  - obitt: the obituary's lines: every death cause with no killer, a player, an NPC with a job and the dead one themselves; real deaths for Gus, Gertie, Gnash and Grizzle (goblins they nuke or kill, their own grenade and nuke, a goblin's blade, a fall)
   - proft: the profiler: nothing timed while it's off, every system's names timed on, a slow frame caught with what was happening (a blast, a crater, the name that was slow), a frame's systems adding up to its CPU time, off again
   - chat: online chat and voice: a line typed by a guest reaches the host and back, typed keys never move the hippo, length, plain text, rate limits, the Options switches; with voice off no microphone, AudioContext or audio track; voice on at both ends, push to talk, My voice's volume, Others' voice off and on, a refused microphone, My voice off, voice off letting it all go
   - sndlist: the debug Sound list names each sound itself (tank fire, dry-fire click, reload, helicopter gun, rocket and rotor, blocks breaking), and no name sticks to the sounds after it
