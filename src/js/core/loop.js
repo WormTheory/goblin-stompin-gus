@@ -122,8 +122,9 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(TS.search)safe('tenv',tenvTick);
   readInputs(dt);
   safe('net',()=>netTick(now,dt));   // (online: a guest's controls into its seat on the host; a guest's own sent on)
-  // (online the city never stops for one player's menu: the others are still playing)
-  playing=!menuOpen&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
+  // (online the city never stops for one player's menu: the others are still playing; nor in split screen, where a
+  // menu is over its own half)
+  playing=(!menuOpen||menuHalfOn())&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
   const netG=netGuest()&&NET.joined;if(netG){safe('dress',()=>netGuestDress(dt));safe('net',()=>netGuestFrame(dt));}
   // game time: scaled by the debug speed (0 when paused, or one 60th of a second for a single step), and cut
   // into short steps so a fast setting doesn't make things tunnel through walls
@@ -183,7 +184,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
     fk.hidden=!(playing&&!p.drv);
     if(!fk.hidden){const txt=touchMode&&!p.pad?(p.gob?'BITE attacks  ·  STOMP throws a grenade  ·  JUMP  ·  tap DASH to dash, hold to sprint':'Hold STOMP  ·  BITE  ·  JUMP  ·  tap DASH to dash, hold to '+(abilOf(p).trample?'trample':'sprint')):bindHint(!!p.pad,p);if(fk._s!==txt){fk._s=txt;fk.innerHTML=keysHTML(txt);}}
   }
-  for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
+  for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':p.ui.ppause.classList.contains('wait')?`Your menu opens when ${charName(o)}'s closes.`:o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
   const pol=cars.some(c=>c.alive&&c.police&&c.hunter);
   updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));safe('prompts',promptsTick);
   // (the score, big, top left; under it the goblins slain, and a sticker for a police pursuit)

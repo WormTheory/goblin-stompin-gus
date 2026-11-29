@@ -112,7 +112,7 @@ addEventListener('keydown',e=>{
 }
 
 // ---- quick messages (a controller) ----
-// The quick chat button (D-pad up unless rebound) brings up a short list: up and down (the D-pad or the left stick) pick,
+// The quick chat button (none on a controller unless one's set in Controls: D-pad up is the map's) brings up a short list: up and down (the D-pad or the left stick) pick,
 // A sends, B or the button again puts it away. While it's up, that controller drives the list rather than the hippo.
 function chatPad(s){
   const pp=id=>BINDS[id].pad.some(k=>s.pr[k]);

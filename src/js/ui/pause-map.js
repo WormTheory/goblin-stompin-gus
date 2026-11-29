@@ -445,14 +445,14 @@ function renderMap(){
   cv.addEventListener('dblclick',()=>{clearTimeout(tapT);mapRecentre();});
   cv.addEventListener('wheel',e=>{e.preventDefault();mapZoom(e.deltaY<0?1.15:1/1.15);},{passive:false});
  }
- addEventListener('keydown',e=>{if(menuOpen&&curTab==='map'&&e.code==='KeyC'&&!e.repeat)mapRecentre();});
+ addEventListener('keydown',e=>{if(kbMenu()&&curTab==='map'&&e.code==='KeyC'&&!e.repeat)mapRecentre();});
  addEventListener('resize',()=>{if(menuOpen&&curTab==='map')mapDraw();});
 }
 const TABS=[['game','Game'],['test','Test'],['map','Map'],['obit','Obit'],['custom','Custom'],['controls','Controls'],['gameplay','Gameplay'],['perf','Perf'],['display','Display'],['multi','Multi'],['notes','Notes'],['dev','Dev']];let curTab='game';
 // (a tab whose button is hidden -- the Testing Environment's, outside it -- is passed over by next / previous tab)
 function showTab(which){
   if(typeof which==='number'){const d=which<tabIndex()?-1:1;for(let k=0;k<TABS.length;k++,which+=d){const T=TABS[(which%TABS.length+TABS.length)%TABS.length];if(!document.getElementById('tabBtn'+T[1]).hidden){which=T[0];break;}}}
-  curTab=which;
+  curTab=which;if(which!=='map')MAP_DIRECT=false;
   for(const [t,id] of TABS){const on=t===which;document.getElementById('tab'+id).hidden=!on;document.getElementById('tabBtn'+id).setAttribute('aria-selected',String(on));}
   if(which==='obit'){obitSel=0;renderObits();}if(which==='controls')renderControls();if(which==='map'){MAPV.cx=null;setTimeout(renderMap,0);}
   menuMode();

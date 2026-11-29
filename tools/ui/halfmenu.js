@@ -1,0 +1,51 @@
+// Split-screen pause menus on each player's own half, and the map's button (M, D-pad up), in the real page (stub 3D).
+// Start opens the whole menu over that player's half of the screen, and only they stop: the other plays on. Pausing
+// while the other's menu is up waits, and gets the menu once it's closed. M or D-pad up opens the Map straight away (as
+// whoever pressed it), and the button again or B goes back to the game. Two pretend controllers stand in for the players.
+// Usage (from tools/ui, after: python3 ../build_ui.py ../../game/index.html ui.html): node halfmenu.js [outDir]
+const {chromium}=require('playwright');const out=process.argv[2]||'shots';
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:900}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
+await p.addInitScript(()=>{window.GSG_TEST=true;const mk=i=>({index:i,id:'pad'+i,connected:true,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))});
+  window.__pads=[mk(0),mk(1)];navigator.getGamepads=()=>window.__pads;
+  window.__tap=async(i,btn)=>{const B=window.__pads[i].buttons[btn];B.pressed=true;B.value=1;await new Promise(r=>setTimeout(r,120));B.pressed=false;B.value=0;await new Promise(r=>setTimeout(r,120));};});
+await p.goto('file://'+process.cwd()+'/ui.html');await p.waitForTimeout(1500);
+const tap=(i,btn)=>p.evaluate(([i,btn])=>window.__tap(i,btn),[i,btn]);
+const st=()=>p.evaluate(()=>{const G=window.__gsg,pe=document.getElementById('pause'),r=pe.getBoundingClientRect(),wait=i=>{const e=window.__gsg('players')[i].ui.ppause;return e.hidden?'':e.classList.contains('wait')?'waiting':'panel';};
+  return {menu:!pe.hidden,half:pe.classList.contains('half'),rect:pe.hidden?'':[r.left,r.top,r.width,r.height].map(Math.round).join(','),who:G('menuBy')?G('charName(menuBy)'):'',
+    tab:G('curTab'),playing:G('playing'),p1:G('P1.paused')?'paused':'plays',p2:G('P2.paused')?'paused':'plays',p1panel:wait(0),p2panel:wait(1)};});
+const say=async(t)=>console.log(t.padEnd(44),JSON.stringify(await st()));
+let ok=true;const want=async(t,f)=>{const s=await st();const g=f(s);if(!g)ok=false;console.log((g?'ok   ':'FAIL ')+t.padEnd(40),JSON.stringify(s));};
+// (alone first: M and D-pad up)
+await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(500);
+await p.evaluate(()=>{const ok=document.getElementById('pause').hidden;if(!ok)window.__gsg('startPlay')('solo');});await p.waitForTimeout(300);
+await say('playing solo');
+await p.keyboard.down('KeyM');await p.waitForTimeout(80);await p.keyboard.up('KeyM');await p.waitForTimeout(300);await want('solo: M opens the map',s=>s.menu&&s.tab==='map'&&!s.half);
+await p.keyboard.down('KeyM');await p.waitForTimeout(80);await p.keyboard.up('KeyM');await p.waitForTimeout(300);await want('solo: M again, back to the game',s=>!s.menu);
+await tap(0,12);await p.waitForTimeout(300);await want('solo: D-pad up opens the map',s=>s.menu&&s.tab==='map');
+await tap(0,1);await p.waitForTimeout(300);await want('solo: B back to the game',s=>!s.menu);
+await tap(0,9);await p.waitForTimeout(300);await want('solo: Start opens the menu (whole screen)',s=>s.menu&&s.tab==='game'&&!s.half);
+await tap(0,9);await p.waitForTimeout(300);
+// (split screen)
+await p.evaluate(()=>window.__gsg('startPlay')('coop'));await p.waitForTimeout(500);await say('playing split screen');
+await tap(1,9);await p.waitForTimeout(300);await want('P2 Start: their menu on the right half',s=>s.menu&&s.half&&s.who==='Gertie'&&s.rect.startsWith('800,0,800')&&s.p1==='plays'&&s.playing);
+await p.screenshot({path:out+'/half-p2-menu.png'});
+await tap(0,0);await p.waitForTimeout(200);await want('P1 A: still plays (no menu change)',s=>s.who==='Gertie'&&s.p1==='plays');
+await tap(0,9);await p.waitForTimeout(300);await want('P1 Start: waits for Gertie\'s menu',s=>s.who==='Gertie'&&s.p1panel==='waiting'&&!s.playing);
+await p.screenshot({path:out+'/half-p1-waiting.png'});
+await tap(1,9);await p.waitForTimeout(300);await want('P2 Start: Gus gets the menu, left half',s=>s.who==='Gus'&&s.rect.startsWith('0,0,800')&&s.p2==='plays'&&!s.p1panel);
+await p.keyboard.down('KeyM');await p.waitForTimeout(80);await p.keyboard.up('KeyM');await p.waitForTimeout(200);await want('M while Gus is on the pad\'s menu: ignored',s=>s.who==='Gus'&&s.tab==='game');
+await tap(0,4);await p.waitForTimeout(300);await say('P1 LB (a screen)');
+await p.screenshot({path:out+'/half-p1-screen.png'});
+await tap(0,9);await p.waitForTimeout(300);await want('P1 Start: both play',s=>!s.menu&&s.p1==='plays'&&s.p2==='plays');
+await tap(1,12);await p.waitForTimeout(300);await want('P2 D-pad up: their map, right half',s=>s.menu&&s.tab==='map'&&s.who==='Gertie'&&s.half&&s.p1==='plays');
+await p.screenshot({path:out+'/half-p2-map.png'});
+await tap(0,12);await p.waitForTimeout(300);await want('P1 D-pad up: waits for the map',s=>s.who==='Gertie'&&s.p1panel==='waiting');
+await tap(1,12);await p.waitForTimeout(300);await want('P2 D-pad up: Gus\'s map next',s=>s.who==='Gus'&&s.tab==='map'&&s.p2==='plays');
+await tap(0,1);await p.waitForTimeout(300);await want('P1 B: back to the game',s=>!s.menu&&s.p1==='plays');
+await p.setViewportSize({width:900,height:1400});await p.waitForTimeout(300);
+await tap(1,9);await p.waitForTimeout(300);await want('portrait: P2 menu on the bottom half',s=>s.half&&s.rect.startsWith('0,700,900,700'));
+await p.screenshot({path:out+'/half-p2-tb.png'});
+await tap(1,9);await p.waitForTimeout(300);
+console.log(errs.join('\n')||'no errors');console.log(ok&&!errs.length?'halfmenu: passed':'halfmenu: FAILED');await b.close();process.exit(ok&&!errs.length?0:1);})();

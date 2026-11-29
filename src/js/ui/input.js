@@ -11,8 +11,8 @@ function onKeyDown(e){
   // Esc with the game paused carries on playing (in co-op, just your own hippo), or backs out of the new-world question
   // first. (Checked before the pausing below, so the Esc that pauses in full screen doesn't also resume.) Keys that
   // something else claims for Esc never get here: the chat box, choosing a new key on Controls, the expanded Dev preview.
-  if(e.code==='Escape'&&(menuOpen||kbP().paused)){if(!e.repeat&&performance.now()-pauseAt>300)escResume();return;}
-  if(menuOpen||kbP().paused)return;
+  if(e.code==='Escape'&&(kbMenu()||kbP().paused)){if(!e.repeat&&performance.now()-pauseAt>300)escResume();return;}
+  if(kbMenu()||kbP().paused)return;
   keys.add(e.code);
   // (Esc normally reaches the page only in drag mode, since the browser keeps it to let go of the mouse. In full
   // screen the game claims Esc (see kbLock), so a tap comes here and pauses, and holding it leaves full screen.)
@@ -36,18 +36,55 @@ function wantLock(){
 }
 function lockFailed(){if(!lockOk&&++lockFails>=3)dragMode=true;}
 // (playing on the mouse and keyboard, but the mouse isn't captured: a click on the game will capture it)
-const mouseNeedsClick=()=>playing&&!menuOpen&&!kbP().paused&&!DT.kbdOpen&&!dragMode&&!touchMode&&!locked()&&(inputKind!=='pad'||performance.now()-mouseMoveT<3000);
+const mouseNeedsClick=()=>playing&&!kbMenu()&&!kbP().paused&&!DT.kbdOpen&&!dragMode&&!touchMode&&!locked()&&(inputKind!=='pad'||performance.now()-mouseMoveT<3000);
 let hintTime=0;
 function startPlay(mode,fromPad){
+  if(menuHalfOn()&&(mode==null||mode==='coop')){menuClose(fromPad);return;}   // (one player's menu on their half: just they carry on)
   if(netOn()&&P2.net)mode='net';   // (online, player two's seat is someone else's: Play just carries on)
   if(mode==='coop'){coop=true;activateP2();}
   else if(mode==='solo'){coop=false;deactivateP2();}
-  menuOpen=false;atTitle=false;for(const p of players){p.paused=false;p.ui.ppause.hidden=true;}
-  pauseEl.hidden=true;playing=true;begun=true;hintTime=14;menuMode();
+  menuOpen=false;atTitle=false;MENU_HALF=false;MAP_DIRECT=false;for(const p of players){p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;}
+  pauseEl.hidden=true;pausePlace();playing=true;begun=true;hintTime=14;menuMode();
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audioWanted=true;if(!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
   if(!fromPad)wantLock();
 }
 let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the same press, e.g. the one that let the mouse go)
+// Split screen: a player's pause menu opens over their own half of the screen (MENU_HALF, placed by pausePlace), and
+// only they stop (p.paused): the city keeps going while the other plays on. There's the one menu, so a player who
+// pauses while the other's is up waits on their own half (their panel, .ppause.wait) and has it the moment it's closed
+// (menuClose). Player two in a window of their own (split 'win') still gets the old panel there, with Pause menu on it,
+// since the menu can't go into that window.
+var MENU_HALF=false;
+const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb');
+function menuHalfOn(){return MENU_HALF&&menuOpen&&!atTitle;}
+// (the menu has the keyboard: it's open, and not over the other player's half while the keyboard plays on)
+function kbMenu(){return menuOpen&&!(menuHalfOn()&&menuBy!==kbP());}
+function pausePlace(){
+  const h=menuHalfOn()&&menuBy&&menuBy.ui,st=pauseEl.style;
+  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');
+  if(h){const v=menuBy.ui.view.style;st.left=v.left;st.top=v.top;st.width=v.width;st.height=v.height;}else st.left=st.top=st.width=st.height='';
+}
+function menuClose(fromPad){
+  const p=menuBy;menuOpen=false;MENU_HALF=false;MAP_DIRECT=false;pauseEl.hidden=true;pausePlace();
+  if(p)p.paused=false;
+  const w=players.find(q=>q!==p&&q.active&&q.paused&&q.ui.ppause.classList.contains('wait'));   // (the other's turn)
+  if(w){if(w.waitMap)openMapFor(w);else pause(w);return;}
+  if(curTab!=='game')showTab('game');else menuMode();
+  if(p===kbP()&&!fromPad)wantLock();
+  try{if(audio&&!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
+}
+// The map's button (M, D-pad up): straight to the pause menu's Map, as whoever pressed it; the button again, Back or B
+// goes straight back to the game (MAP_DIRECT). (var: showTab, which lets it go, runs while the page loads)
+var MAP_DIRECT=false;
+function openMapFor(p){
+  if(atTitle||!begun||!p||!p.active)return;
+  if(menuOpen&&menuBy!==p){if(halfSplit()){p.waitMap=true;pausePlayer(p,true);}return;}
+  if(!menuOpen)pause(p);
+  p.waitMap=false;openSub('map','tabBtnMap');MAP_DIRECT=true;
+}
+// (a vehicle whose own controls use one of the map's keys or buttons keeps it: the map waits till you're out)
+function mapFree(p,dev){const cx=p&&p.drv&&!p.drv.jack&&drvCtx(p.drv);if(!cx)return true;const M=BINDS.map[dev];
+  return !ACTS.some(a=>a.ctx===cx&&BINDS[a.id][dev].some(v=>M.includes(v)));}
 // Whose pause menu it is (menuBy): in split-screen co-op either player can open the whole menu, from their own pause
 // panel. Player two's is just Resume, Map, Obituary, Character and Controls: it leaves out what changes the game for
 // both of you (Options, the Dev tab, the Testing Environment, Quit to title, the Game tab's new city, solo, online and
@@ -113,7 +150,7 @@ function menuMode(){
 // comes back, Gus stomping along again; Play carries on from there.
 function toTitle(){
   if(menuP2())return;
-  atTitle=true;for(const p of players){p.paused=false;p.ui.ppause.hidden=true;}
+  atTitle=true;MENU_HALF=false;MAP_DIRECT=false;for(const p of players){p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;}pausePlace();
   showTab('game');renderRampage();
   const pb=document.getElementById('play');if(inputKind==='pad')padFocus(pb);else pb.focus({preventScroll:true});
 }
@@ -122,6 +159,7 @@ function openSub(tab,from){SUB_FROM=from||null;showTab(tab);
   if(inputKind==='pad'){if(U.length)unitFocus(U[0]);else padFocus(document.getElementById('subBack'));}
   else{const b=document.getElementById('subBack');if(b&&b.offsetParent)b.focus({preventScroll:true});}}
 function backHome(){
+  if(MAP_DIRECT&&curTab==='map'&&!atTitle&&begun){startPlay(null,inputKind==='pad');return;}   // (the map opened by its own button: back to the game)
   const from=SUB_FROM&&document.getElementById(SUB_FROM);SUB_FROM=null;showTab('game');
   const el=from&&from.offsetParent?from:document.getElementById(!atTitle?'resumeBtn':players[1].active&&!players[1].net?'playCoop':'play');
   if(el){if(inputKind==='pad')padFocus(el);else el.focus({preventScroll:true});}
@@ -129,7 +167,7 @@ function backHome(){
 // (the screens in order, for LB / RB: the ones whose tab is there to be had)
 function subStep(d){
   // (in Settings, its own tabs; elsewhere the screens, with Settings as one of them)
-  const set=isSetTab(curTab);
+  const set=isSetTab(curTab);MAP_DIRECT=false;
   let L=TABS.filter(([t,id])=>t!=='game'&&!document.getElementById('tabBtn'+id).hidden&&isSetTab(t)===set).map(t=>t[0]);
   if(!set){const i=L.indexOf('notes');L.splice(i<0?L.length:i,0,setFirst());}
   if(!L.length)return;
@@ -170,10 +208,16 @@ function setDefaults(tab){
 }
 for(const b of document.querySelectorAll('[data-def]'))b.addEventListener('click',()=>{setDefaults(b.dataset.def);try{tone('triangle',660,0,0.06,0.03);}catch(e){}});
 document.getElementById('devLink').addEventListener('click',()=>openSub('dev','devLink'));
-addEventListener('keydown',e=>{if(!menuOpen||BIND_CAP||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox'||t.tagName==='TEXTAREA'))return;
+addEventListener('keydown',e=>{if(!kbMenu()||BIND_CAP||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox'||t.tagName==='TEXTAREA'))return;
+  if(curTab==='map'&&!atTitle&&begun&&BINDS.map.kb.includes(e.code)){e.preventDefault();startPlay(null);return;}   // (the map's key on the Map: back to the game)
   if(e.code==='KeyQ'||e.code==='KeyE'){e.preventDefault();subStep(e.code==='KeyE'?1:-1);}});
-function pause(by){menuBy=by&&by.ui?by:P1;pauseAt=performance.now();SUB_FROM=null;if(curTab!=='game')showTab('game');   // (the pause menu always opens on its own buttons)
-  if(TENV)tpShow(true);menuSeat();renderChar();menuOpen=true;playing=false;menuMode();keys.clear();mHeld.clear();pauseEl.hidden=false;renderObitCount();if(curTab==='obit'){obitSel=0;renderObits();}if(curTab==='controls')renderControls();if(curTab==='map'){MAPV.cx=null;saveExplored();setTimeout(renderMap,0);}renderRampage();unlockMouse();const pf=document.getElementById(curTab==='game'?'resumeBtn':'subBack');if(inputKind==='pad')padFocus(pf);else pf.focus();}
+// (the keyboard playing on beside the other player's menu: its keys mustn't press the menu's buttons, which have
+// the focus for that player's controller)
+for(const t of ['keydown','keyup'])addEventListener(t,e=>{if(menuHalfOn()&&menuBy!==kbP()&&!BIND_CAP&&pauseEl.contains(document.activeElement))e.preventDefault();},true);
+function pause(by){menuBy=by&&by.ui?by:P1;pauseAt=performance.now();SUB_FROM=null;MAP_DIRECT=false;if(curTab!=='game')showTab('game');   // (the pause menu always opens on its own buttons)
+  MENU_HALF=halfSplit()&&!atTitle;const kb=!MENU_HALF||menuBy===kbP();   // (split screen: over the opener's own half, and only they stop)
+  if(MENU_HALF){menuBy.paused=true;menuBy.waitMap=false;menuBy.ui.ppause.hidden=true;menuBy.ui.ppause.classList.remove('wait');}
+  if(TENV)tpShow(true);menuSeat();renderChar();menuOpen=true;if(!MENU_HALF)playing=false;menuMode();if(kb){keys.clear();mHeld.clear();}pauseEl.hidden=false;pausePlace();renderObitCount();if(curTab==='obit'){obitSel=0;renderObits();}if(curTab==='controls')renderControls();if(curTab==='map'){MAPV.cx=null;saveExplored();setTimeout(renderMap,0);}renderRampage();if(kb)unlockMouse();const pf=document.getElementById(curTab==='game'?'resumeBtn':'subBack');if(inputKind==='pad'||!kb)padFocus(pf);else pf.focus();}
 // the browser keeps Esc to let go of the mouse, so letting go is how Esc pauses. But the mouse is also let go when the
 // window loses focus (another window clicked, alt-tab) or the tab is hidden, and that mustn't pause: the game carries on
 // in the background (a host's tab hidden, say), and a click on it takes the mouse back. Alt-tab can let the mouse go
@@ -195,18 +239,20 @@ document.addEventListener('pointerlockchange',()=>{if(locked()){lockOk=true;lock
   lockLostT=setTimeout(()=>chk(false),LOCK_WAIT);});
 // in co-op each hippo pauses on their own; the city only stops once everyone has paused
 const inCoop=()=>coop&&P2.active;
-function requestPause(p){if(inCoop())pausePlayer(p);else pause();}
-function pausePlayer(p){
-  p.paused=true;p.ui.ppause.hidden=false;if(p===kbP())pauseAt=performance.now();
+function requestPause(p){if(!inCoop())return pause();if(!halfSplit())return pausePlayer(p);
+  if(menuOpen&&menuBy!==p)return pausePlayer(p,true);   // (the other's menu is up: theirs next)
+  pause(p);}
+function pausePlayer(p,wait){
+  p.paused=true;p.ui.ppause.hidden=false;p.ui.ppause.classList.toggle('wait',!!wait);if(p===kbP())pauseAt=performance.now();
   if(p===kbP()){keys.clear();mHeld.clear();unlockMouse();try{p.ui.pres.focus();}catch(e){}}
 }
 function resumePlayer(p,fromPad){
-  p.paused=false;p.ui.ppause.hidden=true;
+  p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;p.ui.ppause.classList.remove('wait');
   if(p===kbP()&&!fromPad)wantLock();
   try{if(audio&&!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
 }
 function escResume(){
-  if(menuOpen){
+  if(kbMenu()){
     const cf=document.getElementById('confirm');
     if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
     // (Esc closes a card popped out beside the title menu, the worlds or Play online; paused, they aren't shown)
@@ -238,7 +284,7 @@ function look(p,dx,dy,k){
   p.cam.pitch=camPitch(p.cam.pitch-dy*k,p);
 }
 function onCanvasDown(e){
-  if(menuOpen||kbP().paused||DT.kbdOpen)return;
+  if(kbMenu()||kbP().paused||DT.kbdOpen)return;
   const code='Mouse'+e.button;if(e.button===1)e.preventDefault();   // (middle click: no scrolling the page)
   if(e.button===2){mHeld.add(code);mTap.add(code);if(!locked()&&dragMode&&!touchMode)downAt={x:e.clientX,y:e.clientY,b:2,moved:false};return;}
   if(locked()){mHeld.add(code);mTap.add(code);}
@@ -246,10 +292,10 @@ function onCanvasDown(e){
   else wantLock();
 }
 // (the wheel's notches, up or down, are presses like a button's, for one frame: Gnash's previous and next weapon)
-function onWheel(e){if(menuOpen||kbP().paused||DT.kbdOpen||!e.deltaY)return;e.preventDefault();mTap.add(e.deltaY<0?'MouseWheelUp':'MouseWheelDown');}
-function onMouseUp(e){const code='Mouse'+e.button;mHeld.delete(code);if(e.button===2){downAt=null;return;}if(downAt&&!downAt.moved&&!menuOpen&&!kbP().paused)mTap.add(code);downAt=null;}
+function onWheel(e){if(kbMenu()||kbP().paused||DT.kbdOpen||!e.deltaY)return;e.preventDefault();mTap.add(e.deltaY<0?'MouseWheelUp':'MouseWheelDown');}
+function onMouseUp(e){const code='Mouse'+e.button;mHeld.delete(code);if(e.button===2){downAt=null;return;}if(downAt&&!downAt.moved&&!kbMenu()&&!kbP().paused)mTap.add(code);downAt=null;}
 function onMouseMove(e){
-  if(menuOpen||kbP().paused||DT.kbdOpen)return;
+  if(kbMenu()||kbP().paused||DT.kbdOpen)return;
   if(!locked()&&(e.movementX||e.movementY))mouseMoveT=performance.now();
   if(locked())look(kbP(),e.movementX,e.movementY,0.0024);
   else if(downAt){if(Math.abs(e.clientX-downAt.x)+Math.abs(e.clientY-downAt.y)>5)downAt.moved=true;if(downAt.moved)look(kbP(),e.movementX,e.movementY,0.005);}
@@ -304,17 +350,20 @@ function readInputs(dt){
   if(menuOpen&&BIND_CAP){if(performance.now()-BIND_CAP.t>200)for(const s of st){const i=s.pr.findIndex(Boolean);if(i<0)continue;
       if(BIND_CAP.dev==='pad'){if(PAD_RESERVED.has(i))bindCancel();else setBind(BIND_CAP.id,'pad',BIND_CAP.i,i);}else if(i===1||i===9)bindCancel();break;}
     mTap.clear();return;}
+  let mine=[];const half=menuHalfOn(),owner=menuBy;
   if(menuOpen){
     // (split screen: the menu answers only the controller of whoever opened it)
-    const mine=!inCoop()||!menuBy?st:st.filter(s=>menuBy===P2?S2.includes(s):!S2.includes(s)||!S2.length);
-    menuPad(mine,dt);mTap.clear();return;}
+    mine=!inCoop()||!menuBy?st:st.filter(s=>menuBy===P2?S2.includes(s):!S2.includes(s)||!S2.length);
+    // (on their own half, the other player plays on: their controllers carry on below, the menu's owner's don't)
+    menuPad(mine,dt);if(!half){mTap.clear();return;}
+    if(owner===P1)s1=null;else s2=null;}
   // the debug quick menu: Select on any controller opens it and Select (or B) closes it again; ~ does the same on the
   // keyboard. The game is paused meanwhile, and the controllers drive the menu instead of the hippos. It's one menu
   // however it was opened: either device moves about in it and either closes it. DT.selHeld says the controller was
   // the last used in it (its button prompts, and the right stick turning the camera), DT.kbdOpen the keyboard (the
   // mouse pointer let go, to click)
   if(!DT.quick)DT.selHeld=false;
-  else for(const s of st){const open=DT.selHeld||DT.kbdOpen;if(inCoop()&&S2.includes(s)&&!open)continue;   // (player two can't open the debug menu: it's player one's, as the Dev tab is)
+  else for(const s of st){const open=DT.selHeld||DT.kbdOpen;if(inCoop()&&S2.includes(s)&&!open||mine.includes(s))continue;   // (player two can't open the debug menu: it's player one's, as the Dev tab is)
     if(s.pr[8]){if(open)setKbdMenu(false);else DT.selHeld=true;}
     else if(open&&s.pr[1]){DT.selHeld=true;if(DT.edit){DT.edit=null;renderTime();}else if(DT.dd){DT.dd=null;renderTime();}else setKbdMenu(false);}}
   const wasOpen=DT.menu;DT.menu=DT.quick&&(DT.selHeld||DT.kbdOpen);if(!DT.menu){DT.dd=null;DT.edit=null;}
@@ -337,13 +386,13 @@ function readInputs(dt){
   if(DT.menu||wasOpen&&!DT.menu){s1=null;s2=null;}   // (the press that closes it doesn't also jump or trample)
   if(s1&&s1.b[8])s1=null;if(s2&&s2.b[8])s2=null;   // Select itself never plays
   // a paused player's controller drives their own pause panel
-  const skip=new Set();
+  const skip=new Set();if(half)skip.add(owner);
   for(const [p,s] of [[P1,s1],[P2,s2]]){
     if(!p.active||!p.paused||!s)continue;
     if(s.pr[0]||s.pr[9]){resumePlayer(p,true);skip.add(p);}
-    else if(s.pr[3]){pause(p);break;}
+    else if(s.pr[3]&&!p.ui.ppause.classList.contains('wait')){pause(p);break;}
   }
-  if(menuOpen){mTap.clear();return;}
+  if(menuOpen&&!menuHalfOn()){mTap.clear();return;}
   if(!P2.active&&!netOn()&&s2&&(s2.pr[9]||s2.pr[0])){coop=true;activateP2();P2.pad=s2.p;skip.add(P2);}
   const KP=kbP(),I=KP.in;
   if(!KP.paused){
@@ -351,6 +400,7 @@ function readInputs(dt){
     I.z+=(A.back?1:0)-(A.fwd?1:0);I.x+=(A.right?1:0)-(A.left?1:0);
     I.kbd=!KP.pad;   // (flying on the keyboard: a plane is flown WASD-style, see drvPlane; the same rule as the hints' p.pad)
     I.charge=A.dashSprint;I.chargePress=A.dashSprintP;I.dash=A.dash;I.dashPress=A.dashP;I.sprint=A.sprint;I.sprintPress=A.sprintP;
+    if(A.mapP&&mapFree(KP,'kb'))openMapFor(KP);
     I.stomp=A.stomp;I.jumpPress=A.jumpP;I.jump=A.jump;I.lockPress=A.lockP;I.climb=A.climb;I.bite=A.bite;I.bitePress=A.biteP;I.use=A.use;I.weapon=A.weapon;I.weaponPrev=A.weaponPrev;I.reload=A.reload;I.talk=A.talk;
     for(const k of CTX_IDS){I[k]=A[k];I[k+'P']=A[k+'P'];}
   }else for(const a of ACTS)kbPrevA[a.id]=false;
@@ -358,6 +408,7 @@ function readInputs(dt){
   const apply=(p,s)=>{
     if(!s||p.paused||skip.has(p))return;const ax=s.p.axes,b=s.b,pr=s.pr,i=p.in;
     if(pr[9]){requestPause(p);return;}
+    if(BINDS.map.pad.some(k=>pr[k])&&mapFree(p,'pad')){openMapFor(p);return;}
     if(!i.x&&!i.z){i.x=dead(ax[0]||0);i.z=dead(ax[1]||0);}
     const rx=dead(ax[2]||0),ry=dead(ax[3]||0);
     if((!p.lockT||p.drv)&&!(DT.freecam&&p===P1)){const zk=scopeK(p);p.cam.yaw-=rx*2.8*dt*zk;p.cam.pitch=camPitch(p.cam.pitch-ry*1.8*dt*zk,p);}
