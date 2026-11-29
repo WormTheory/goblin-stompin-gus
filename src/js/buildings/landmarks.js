@@ -637,7 +637,8 @@ function routeColumn(a,lx,lz,x,z,n,HY){
     return true;}
   for(let y=HY+1;y<HY+7&&y<H;y++)put(y,AIR);   // (headroom: through anything built up there)
   if(bar){put(HY,CONCRETE);put(HY+1,CONCRETE);
-    const m=mod(along,CELL);if(m===PL0+2||m===PL1-2){let y=HY-1;while(y>0&&(a[li(lx,y,lz)]===AIR||a[li(lx,y,lz)]===WATER))y--;const b=a[li(lx,y,lz)];
+    const m=mod(along,CELL);if((m===PL0+2||m===PL1-2)&&railNear(x,z)>3){let y=HY-1;while(y>0&&(a[li(lx,y,lz)]===AIR||a[li(lx,y,lz)]===WATER))y--;const b=a[li(lx,y,lz)];
+      // (no pillar on a railway passing underneath)
       if(!ROADISH.has(b))for(let yy=HY-1;yy>y;yy--)put(yy,CONCRETE);}
     return true;}
   put(HY-1,CONCRETE);put(HY,surf);return true;

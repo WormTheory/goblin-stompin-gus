@@ -117,6 +117,11 @@ function railPass(a,x0,z0){
     // where a road's already through)
     const tun=!town&&at(G+12)!==AIR&&!ROADTOP.has(at(G));
     if(tun&&ac>2.5&&ac<=3.5){for(let y=G+1;y<=G+10;y++)set(y,CONCRETE);continue;}
+    // (a highway's crash barrier where the line crosses it, one block of concrete on its footing: opened, out to where the
+    // crossing's own barrier posts stand, so the train never runs through a wall. A pillar holding up a motorway deck
+    // overhead goes on up, so it isn't one, and stays; the deck itself, its barriers and all, is well above the train.)
+    const lowWall=at(G+1)===CONCRETE&&at(G+2)!==CONCRETE;
+    if(lowWall&&ac<=4.5)set(G+1,AIR);
     if(ac<=2.5){
       // the track bed: cut through whatever was there (but not the motorways' pillars)
       for(let y=G+1;y<=G+9;y++)if(at(y)!==CONCRETE)set(y,AIR);

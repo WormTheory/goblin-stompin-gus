@@ -118,6 +118,7 @@
 - The sea is shallow over the continental shelf near the coast and deep out in the open ocean.
 - Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.
 - You now always start on a continent, never on an island off one.
+- Where a railway crosses a highway, the highway's crash barriers now open for the track, so trains no longer pass straight through them, and no motorway pillar stands on a line running underneath.
 - The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.
 - The World Generator has Land & sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.
 - This makes a new world, so a saved city starts afresh.
