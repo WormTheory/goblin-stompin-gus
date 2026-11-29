@@ -90,5 +90,27 @@ const s3=await seed();r=await panel();
 const e3=await p.evaluate(()=>window.__gsg('chunkEdits').size);
 check('a new world in its place, nothing of the old one',s3!==12345&&r.length===1&&r[0].cur&&e3===0,{seed:s3,r,e3});
 check('the deleted world is gone from storage',await p.evaluate(()=>window.__gsg("svKv('worlds')").then(L=>L.length===1&&L[0].seed!==12345)));
+// ---- New world: no New file buttons; a name typed, kept in site data
+check('no New file buttons on the card',await p.evaluate(()=>!document.getElementById('saveNewCopy')&&!document.getElementById('saveNewFresh')));
+await p.click('#newWorld');await p.waitForTimeout(300);
+check('New world: name box, Site data chosen',await p.evaluate(()=>{const n=document.getElementById('nwName');return !!n&&n.value===''&&/^World \d/.test(n.placeholder)&&!document.getElementById('nwWhere').hidden&&document.getElementById('nwSite').getAttribute('aria-checked')==='true';}));
+await p.fill('#nwName','Kiwi Town');await p.fill('#nwSeed','77');
+await p.screenshot({path:out+'/worlds-6-new.png'});
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);await p.waitForTimeout(3500);
+check('named world made: its seed',await seed()===77,await seed());
+r=await panel();check('listed by the name typed, in this browser, playing',r[0]&&r[0].name==='Kiwi Town'&&r[0].cur,r);
+// ---- New world in a local file (the picker stood in for by a file in the browser's private file system)
+await p.evaluate(()=>{window.__pick=null;window.showSaveFilePicker=async o=>{window.__pick=o;const root=await navigator.storage.getDirectory();return root.getFileHandle('picked.json',{create:true});};});
+await p.click('#newWorld');await p.waitForTimeout(300);
+await p.fill('#nwName','Mango: Bay');await p.fill('#nwSeed','4242');await p.click('#nwLocal');
+check('Local file chosen',await p.evaluate(()=>document.getElementById('nwLocal').getAttribute('aria-checked')==='true'&&document.getElementById('nwSite').getAttribute('aria-checked')==='false'));
+await p.screenshot({path:out+'/worlds-7-local.png'});
+const picked=p.evaluate(()=>new Promise(res=>{const t=setInterval(()=>{if(window.__pick){clearInterval(t);res(window.__pick.suggestedName);}},20);}));
+await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#confirmYes')]);
+const sug=await picked.catch(()=>null);await p.waitForTimeout(4500);
+check('the picker suggests the name typed',sug==='Mango Bay.json',sug);
+check('the file world played: its seed',await seed()===4242,await seed());
+r=await panel();check('the file listed, playing; Kiwi Town kept',r.some(x=>x.name==='picked.json'&&x.cur&&/^Playing/.test(x.info))&&r.some(x=>x.name==='Kiwi Town'&&!x.cur),r);
+check('the file holds the new world',await p.evaluate(async k=>{const root=await navigator.storage.getDirectory(),h=await root.getFileHandle('picked.json'),t=await (await h.getFile()).text();const o=JSON.parse(t);const d=o.data||o;return JSON.parse(d[k]).seed;},SAVE_KEY)===4242);
 console.log(errs.join('\n')||'no page errors');
 console.log(bad?'FAILED '+bad:'all ok');await b.close();process.exit(bad?1:0);})();

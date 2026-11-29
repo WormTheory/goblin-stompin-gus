@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:8aa0f15db5513a6aded21a4eb663c613b84efdd7a06b80f3ae91f9330063dd8c -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:54b8d0f27f744b6e99ae6082ace1d51f5d2839f6862a9c439065e34cf760a574 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -823,6 +823,13 @@ body.attitle #hud{visibility:hidden}
 .confirm .nwseed input{flex:1;min-width:0;font:600 14px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
 .confirm .nwseed input.padfocus,.confirm .nwseed input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 /* New world's world code: pasted from the World Generator's Copy settings */
+/* New world's Site data / Local file choice: two halves of one pill, the one chosen in full colour */
+.confirm .nwwhere{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--ink);border-radius:9px;overflow:hidden}
+.confirm .nwwhere[hidden]{display:none}
+.tmenu .confirm .nwwhere button{border:0;border-radius:0;box-shadow:none;font-size:16px;padding:6px 8px 5px;background:var(--biscuit)}
+.tmenu .confirm .nwwhere button+button{border-left:3px solid var(--ink)}
+.tmenu .confirm .nwwhere button[aria-checked="false"]{background:#cdc3bd;color:rgba(43,27,46,.5)}
+.tmenu .confirm .nwwhere button.padfocus,.tmenu .confirm .nwwhere button:focus-visible{outline:3px dashed var(--ink);outline-offset:-6px}
 .confirm .nwcode{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
 .confirm .nwcode input{flex:1;min-width:0;font:600 13px var(--f-body);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:7px;padding:4px 8px}
 .confirm .nwcode input.padfocus,.confirm .nwcode input:focus-visible,.tmenu .confirm .nwcode button.padfocus{outline:3px solid var(--ink);outline-offset:2px}
@@ -1477,7 +1484,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
           <div class="sv-btns"><button type="button" class="on-b" id="newWorld">New world</button></div>
-          <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b" id="saveNewCopy">New file: this world</button><button type="button" class="on-b" id="saveNewFresh">New file: new world</button><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
+          <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
           <div class="sv-btns sv-xfer"><button type="button" class="on-b" id="saveExport">Export this world</button><button type="button" class="on-b sv-open" id="saveImport">Import a save file</button><input type="file" id="saveImportFile" accept=".json,application/json" hidden></div>
           <div class="sv-ask" id="saveAsk" hidden><span id="saveAskTxt"></span><button type="button" class="on-b" id="saveAskYes">Load it</button><button type="button" class="on-b sv-open" id="saveAskNo">Cancel</button></div>
           <div class="note on-st" id="saveStatus" role="status"></div>
@@ -1485,6 +1492,8 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <button type="button" class="ck set tfull" id="fullBtn">Full screen</button>
         <div class="confirm" id="confirm" hidden>
         <span id="nwHead">New world</span>
+        <label class="nwseed" for="nwName">Name<input type="text" id="nwName" tabindex="0" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <div class="nwwhere" id="nwWhere" role="radiogroup" aria-label="Saved as"><button type="button" role="radio" id="nwSite" aria-checked="true">Site data</button><button type="button" role="radio" id="nwLocal" aria-checked="false">Local file</button></div>
         <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
         <button class="yes" id="confirmYes">Create</button>
         <button id="confirmNo">Cancel</button>
@@ -1700,7 +1709,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Button prompts</h3>
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
-<ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
+<ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -2456,7 +2465,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='8ec538d09dbd';
+const GAME_VER='0.5.1',GAME_BUILD='ad746c911ec4';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -36260,14 +36269,19 @@ async function svUseBrowser(w){
   SV.mode='browser';SV.cur=null;SV.b=w.id;SV.t=0;svSaveMode();svReload();
 }
 // a new browser world (New world's settings: cfg, seed sd, spawn sp; txt the seed as typed), the one played kept in the list
-async function svNewWorld(cfg,sd,sp,txt){
+async function svNewWorld(cfg,sd,sp,txt,name){
   await svLeave();
-  const w={id:svNewId(),name:svName(txt),seed:sd,t:Date.now(),size:0};
+  const w={id:svNewId(),name:String(name||'').trim().slice(0,40)||svName(txt),seed:sd,t:Date.now(),size:0};
   SV.worlds.push(w);await svWorldsPut();
   for(const k of SV_KEYS())localStorage.removeItem(k);
   SV.mode='browser';SV.cur=null;SV.b=w.id;SV.t=0;svSaveMode();
   if(!freshWorld([],undefined,cfg,sd,sp))throw new Error("This browser hasn't room for a new world.");
 }
+// a new world in a file: the browser's picker, opened straight from the click (it won't open later), named for it
+function svNewWorldFile(cfg,sd,sp,name){
+  const base=String(name||'').trim().replace(/[\\/:*?"<>|]+/g,'').slice(0,40)||'gus-world';
+  const p=window.showSaveFilePicker({suggestedName:base+'.json',types:SV_TYPES,id:'gsg-saves'});
+  return (async()=>{const h=await p,r=await svRec(h);r.name=h.name;const d={};d[SAVE_KEY]=JSON.stringify(freshSave([],undefined,cfg,sd,sp));await svUseLocal(r,d);})();}
 // a browser world gone for good (asked first)
 async function svDelete(w){const cur=SV.mode==='browser'&&SV.b===w.id;if(cur)svGone();
   await svKv('bw:'+w.id,null);SV.worlds=SV.worlds.filter(x=>x.id!==w.id);await svWorldsPut();SV.ok='Deleted '+w.name+'.';
@@ -36300,7 +36314,6 @@ async function svNext(){
 async function svRec(h){for(const r of SV.files){try{if(await r.handle.isSameEntry(h))return r;}catch(e){}}
   return {id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),name:h.name,handle:h,t:Date.now()};}
 const SV_TYPES=[{description:"Goblin-Stompin' Gus save",accept:{'application/json':['.json']}}];
-function svNewName(){const used=new Set(SV.files.map(r=>r.name));let n=1,s='gus-world.json';while(used.has(s))s='gus-world-'+(++n)+'.json';return s;}
 // ---- the menu: View Worlds, the card that pops out beside it listing every world, in this browser and in files ----
 const svEl=id=>document.getElementById(id);
 function svWhen(t){if(!t)return '';const d=new Date(t),n=new Date();
@@ -36322,7 +36335,7 @@ function svLink(txt,title,fn){const b=document.createElement('button');b.type='b
 function svUi(){
   const L=svEl('saveList');if(!L)return;
   svEl('saveIntro').textContent=SV.can?'':SV.why;
-  for(const id of ['saveNewCopy','saveNewFresh','saveOpen']){const e=svEl(id);e.hidden=!SV.can;e.disabled=SV.busy;}
+  {const e=svEl('saveOpen');e.hidden=!SV.can;e.disabled=SV.busy;}
   // (export works everywhere; import is for browsers without Local save, since Open a save file does the same there)
   svEl('saveFileBtns').hidden=!SV.can;svEl('saveExport').disabled=SV.busy;svEl('saveImport').hidden=SV.can;svEl('saveImport').disabled=SV.busy;svEl('newWorld').disabled=SV.busy;
   // every world: the one being played first, then the last played
@@ -36360,11 +36373,7 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
       if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
-  // (the pickers must open straight from the click, before anything's waited for)
-  const newFile=fresh=>{if(!SV.can||SV.busy)return;const p=window.showSaveFilePicker({suggestedName:svNewName(),types:SV_TYPES,id:'gsg-saves'});
-    svGo(async()=>{const h=await p,r=await svRec(h);r.name=h.name;svFlush();await svUseLocal(r,fresh?{}:svData());});};
-  svEl('saveNewCopy').addEventListener('click',()=>newFile(false));
-  svEl('saveNewFresh').addEventListener('click',()=>newFile(true));
+  // (the picker must open straight from the click, before anything's waited for)
   svEl('saveOpen').addEventListener('click',()=>{if(!SV.can||SV.busy)return;const p=window.showOpenFilePicker({types:SV_TYPES,id:'gsg-saves'});
     svGo(async()=>{const [h]=await p,r=await svRec(h);if(SV.mode==='local'&&r.id===SV.cur)return;await svUseLocal(r,null);});});
 }
@@ -36687,8 +36696,16 @@ document.getElementById('nwPaste').addEventListener('click',()=>{
   const box=()=>{nwMsg('Paste it in the box',true);nwCodeEl.focus();};
   try{const c=navigator.clipboard;if(!c||!c.readText)return box();
     c.readText().then(t=>{if(!String(t||'').trim())return box();nwCodeEl.value=String(t).trim();nwPaste(nwCodeEl.value);},box);}catch(e){box();}});
+// (its name, and where it's kept: in this browser's site data, or in a file on this computer where the browser can, SV.can)
+const nwNameEl=document.getElementById('nwName');
+nwNameEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();document.getElementById('confirmYes').click();}
+  else if(e.key==='Escape'){e.preventDefault();padFocus(document.getElementById('confirmNo'));}});
+let nwLocal=false;
+function nwWhere(local){nwLocal=!!local;document.getElementById('nwSite').setAttribute('aria-checked',String(!nwLocal));document.getElementById('nwLocal').setAttribute('aria-checked',String(nwLocal));}
+document.getElementById('nwSite').addEventListener('click',()=>nwWhere(false));
+document.getElementById('nwLocal').addEventListener('click',()=>nwWhere(true));
 // (each time it's opened: the defaults again, the groups closed)
-function nwOpen(){nwSeedEl.value='';nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
+function nwOpen(){nwSeedEl.value='';nwNameEl.value='';nwNameEl.placeholder=svName('');nwWhere(false);document.getElementById('nwWhere').hidden=!SV.can||!window.indexedDB;nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
 // (New world is in View Worlds' card: its settings pop out in place of the card, and Cancel goes back to it)
 document.getElementById('newWorld').addEventListener('click',()=>{nwOpen();titlePop('confirm');document.getElementById('confirmNo').focus();});
 document.getElementById('confirmNo').addEventListener('click',()=>{if(!confirmEl.hidden)titlePop('savePanel');});
@@ -36696,7 +36713,8 @@ document.getElementById('confirmYes').addEventListener('click',()=>{
   // (the settings chosen, if it was opened from New world; the Testing Environment's and anything else's get the defaults)
   const cfg=confirmEl.hidden?undefined:nwChosen(),sd=confirmEl.hidden?null:seedFromText(nwSeedEl.value),sp=confirmEl.hidden?null:NW.spawn;
   // (from New world: a world of its own, the one being played kept in the list beside it. See svNewWorld)
-  if(!confirmEl.hidden&&window.indexedDB&&!TENV){svGo(()=>svNewWorld(cfg,sd,sp,nwSeedEl.value)).then(()=>{if(SV.status)titlePop('savePanel');});return;}
+  if(!confirmEl.hidden&&window.indexedDB&&!TENV){const nm=nwNameEl.value.trim();
+    svGo(()=>nwLocal&&SV.can?svNewWorldFile(cfg,sd,sp,nm):svNewWorld(cfg,sd,sp,nwSeedEl.value,nm)).then(()=>{if(SV.status)titlePop('savePanel');});return;}
   if(freshWorld([],undefined,cfg,sd,sp))return;   // (a reload: everything worked out afresh for the new seed)
   confirmEl.hidden=true;TEST_OFF=new Set();seed=sd!=null?sd:(Math.random()*1e9)|0;worldCfgSet(cfg);spawnAt=sp||null;noteQ.length=0;collapses={};craters=[];BB.jobs.length=0;BB.armed.length=0;wrecked={};destroyed={};destroyVer++;setDCache.clear();downFix.clear();falling.clear();chunkEdits.clear();clearBodies();clearWorld();
   for(const d of decals)d.visible=false;decalsDirty=true;for(const p of players)p.pool.visible=false;for(const s of scorches)s.visible=false;
@@ -37103,8 +37121,11 @@ function tpShow(on){
 }
 // a fresh world (a new seed, nothing smashed, no saved position or obituary), built under the given switches: saved,
 // then the page reloads so everything's worked out from scratch
-function freshWorld(off,tenv,cfg,sd,sp){   // (cfg: New world's settings, WORLD_CFG's way, only what isn't a default; sd its seed, or random; sp where it starts you, or the usual start)
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({seed:sd!=null?sd:(Math.random()*1e9)|0,gen:WORLD_GEN,cfg,spawn:sp||undefined,edits:{},coll:{},down:[],dest:{},test:[...off],tenv}));
+// (a new world's save: cfg New world's settings, WORLD_CFG's way, only what isn't a default; sd its seed, or random; sp where
+// it starts you, or the usual start)
+const freshSave=(off,tenv,cfg,sd,sp)=>({seed:sd!=null?sd:(Math.random()*1e9)|0,gen:WORLD_GEN,cfg,spawn:sp||undefined,edits:{},coll:{},down:[],dest:{},test:[...off],tenv});
+function freshWorld(off,tenv,cfg,sd,sp){
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify(freshSave(off,tenv,cfg,sd,sp)));
     localStorage.removeItem(POS_KEY);localStorage.removeItem(OBIT_KEY);localStorage.removeItem(PLAY_KEY);
     if(localStorage.getItem(SAVE_KEY)){clearTimeout(saveTimer);saveBlocked=true;location.reload();return true;}}catch(e){}
   return false;

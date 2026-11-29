@@ -201,14 +201,19 @@ async function svUseBrowser(w){
   SV.mode='browser';SV.cur=null;SV.b=w.id;SV.t=0;svSaveMode();svReload();
 }
 // a new browser world (New world's settings: cfg, seed sd, spawn sp; txt the seed as typed), the one played kept in the list
-async function svNewWorld(cfg,sd,sp,txt){
+async function svNewWorld(cfg,sd,sp,txt,name){
   await svLeave();
-  const w={id:svNewId(),name:svName(txt),seed:sd,t:Date.now(),size:0};
+  const w={id:svNewId(),name:String(name||'').trim().slice(0,40)||svName(txt),seed:sd,t:Date.now(),size:0};
   SV.worlds.push(w);await svWorldsPut();
   for(const k of SV_KEYS())localStorage.removeItem(k);
   SV.mode='browser';SV.cur=null;SV.b=w.id;SV.t=0;svSaveMode();
   if(!freshWorld([],undefined,cfg,sd,sp))throw new Error("This browser hasn't room for a new world.");
 }
+// a new world in a file: the browser's picker, opened straight from the click (it won't open later), named for it
+function svNewWorldFile(cfg,sd,sp,name){
+  const base=String(name||'').trim().replace(/[\\/:*?"<>|]+/g,'').slice(0,40)||'gus-world';
+  const p=window.showSaveFilePicker({suggestedName:base+'.json',types:SV_TYPES,id:'gsg-saves'});
+  return (async()=>{const h=await p,r=await svRec(h);r.name=h.name;const d={};d[SAVE_KEY]=JSON.stringify(freshSave([],undefined,cfg,sd,sp));await svUseLocal(r,d);})();}
 // a browser world gone for good (asked first)
 async function svDelete(w){const cur=SV.mode==='browser'&&SV.b===w.id;if(cur)svGone();
   await svKv('bw:'+w.id,null);SV.worlds=SV.worlds.filter(x=>x.id!==w.id);await svWorldsPut();SV.ok='Deleted '+w.name+'.';
@@ -241,7 +246,6 @@ async function svNext(){
 async function svRec(h){for(const r of SV.files){try{if(await r.handle.isSameEntry(h))return r;}catch(e){}}
   return {id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),name:h.name,handle:h,t:Date.now()};}
 const SV_TYPES=[{description:"Goblin-Stompin' Gus save",accept:{'application/json':['.json']}}];
-function svNewName(){const used=new Set(SV.files.map(r=>r.name));let n=1,s='gus-world.json';while(used.has(s))s='gus-world-'+(++n)+'.json';return s;}
 // ---- the menu: View Worlds, the card that pops out beside it listing every world, in this browser and in files ----
 const svEl=id=>document.getElementById(id);
 function svWhen(t){if(!t)return '';const d=new Date(t),n=new Date();
@@ -263,7 +267,7 @@ function svLink(txt,title,fn){const b=document.createElement('button');b.type='b
 function svUi(){
   const L=svEl('saveList');if(!L)return;
   svEl('saveIntro').textContent=SV.can?'':SV.why;
-  for(const id of ['saveNewCopy','saveNewFresh','saveOpen']){const e=svEl(id);e.hidden=!SV.can;e.disabled=SV.busy;}
+  {const e=svEl('saveOpen');e.hidden=!SV.can;e.disabled=SV.busy;}
   // (export works everywhere; import is for browsers without Local save, since Open a save file does the same there)
   svEl('saveFileBtns').hidden=!SV.can;svEl('saveExport').disabled=SV.busy;svEl('saveImport').hidden=SV.can;svEl('saveImport').disabled=SV.busy;svEl('newWorld').disabled=SV.busy;
   // every world: the one being played first, then the last played
@@ -301,11 +305,7 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
       if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
-  // (the pickers must open straight from the click, before anything's waited for)
-  const newFile=fresh=>{if(!SV.can||SV.busy)return;const p=window.showSaveFilePicker({suggestedName:svNewName(),types:SV_TYPES,id:'gsg-saves'});
-    svGo(async()=>{const h=await p,r=await svRec(h);r.name=h.name;svFlush();await svUseLocal(r,fresh?{}:svData());});};
-  svEl('saveNewCopy').addEventListener('click',()=>newFile(false));
-  svEl('saveNewFresh').addEventListener('click',()=>newFile(true));
+  // (the picker must open straight from the click, before anything's waited for)
   svEl('saveOpen').addEventListener('click',()=>{if(!SV.can||SV.busy)return;const p=window.showOpenFilePicker({types:SV_TYPES,id:'gsg-saves'});
     svGo(async()=>{const [h]=await p,r=await svRec(h);if(SV.mode==='local'&&r.id===SV.cur)return;await svUseLocal(r,null);});});
 }
