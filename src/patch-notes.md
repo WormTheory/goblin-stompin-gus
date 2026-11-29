@@ -404,6 +404,11 @@
 - The minimap's arrow now shows which way you're facing while you're in a vehicle.
 - The airliners have their windows and coloured stripe back.
 - Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.
+- Stadiums can be destroyed now. Smash their stands, the walls and roof behind them and the floodlight masts; the pitch doesn't count.
+- Sports arenas count as destroyed once their walls, dome and stands are down, without having to dig up the floor as well.
+- Aquariums no longer count their tanks' water, which can't be knocked out, so they no longer need most of their floor torn up before they count as destroyed.
+- On the biggest universities, the library no longer runs into the gym and the science block, which left a corner of each cut off and half the science block's dome missing, so neither could ever count as destroyed.
+- Where one building overlaps another (an armory's corner turrets over its drill hall), the hidden part no longer counts towards how much of the building is left.
 
 ### Lighting
 

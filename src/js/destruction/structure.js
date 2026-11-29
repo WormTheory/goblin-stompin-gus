@@ -62,12 +62,12 @@ function noteRemoved(x,y,z){
   if(editAt(x,y,z)!==undefined)return;   // (not as built: it's been changed before)
   const v=rawGet(x,y,z);if(v===AIR)return;
   if(noteFor){noteQ.push(x,y,z,v,noteFor);return;}
-  noteBlock(x,y,z,v,bldgAt(x,z));
+  noteBlock(x,y,z,v,bldgAt(x,z)||stadAtXZ(x,z));
 }
 function noteBlock(x,y,z,v,B){
   if(!B)return;const b=B.b,rx=x-B.px*CELL,rz=z-B.pz*CELL;
   if(y>colTop(b,rx,rz))return;
-  const sv=STRUCT;const o=blockAt(b,rx,rz,y,B.px,B.pz);STRUCT=sv;if(o!==v)return;
+  const sv=STRUCT;const o=planAt(b,rx,rz,y,B.px,B.pz),st=STRUCT;STRUCT=sv;if(o!==v||!bCounts(b,y,o,st))return;
   destroyed[B.key]=(destroyed[B.key]||0)+1;
   destroyVer++;
 }
@@ -90,20 +90,63 @@ const bSolidJob=new Map();
 function bldgSolidPart(b,px,pz,key,until){
   let n=bSolidC.get(key);if(n!==undefined)return n;
   let J=bSolidJob.get(key);if(!J){J={c:0,sum:0};bSolidJob.set(key,J);}
-  const W=b.x1-b.x0,A=W*(b.z1-b.z0),sv=STRUCT;
+  const W=b.x1-b.x0,A=W*(b.z1-b.z0),sv=STRUCT,L=b.style==='stadium'?null:plotInfo(px,pz).b;
   while(J.c<A){const rx=b.x0+J.c%W,rz=b.z0+Math.floor(J.c/W),t=colTop(b,rx,rz);
-    for(let y=G+1;y<=t&&y<H;y++)if(blockAt(b,rx,rz,y,px,pz)!==AIR)J.sum++;
+    // (only the columns that are its: where two buildings' plans overlap, the world has the first one's, as bldgAt does,
+    // so the other's blocks there were never built and could never be knocked out -- an armory's drill hall under its
+    // corner turrets. Counting them, it could be left needing more knocked out than there was)
+    const o=L&&L.find(q=>rx>=q.x0&&rx<q.x1&&rz>=q.z0&&rz<q.z1);
+    if(o&&o!==b&&(o.x0!==b.x0||o.x1!==b.x1||o.z0!==b.z0||o.z1!==b.z1)){J.c++;continue;}
+    for(let y=G+1;y<=t&&y<H;y++){const v=planAt(b,rx,rz,y,px,pz);if(v!==AIR&&bCounts(b,y,v,STRUCT))J.sum++;}
     J.c++;if(!(J.c&15)&&performance.now()>until)break;}
   STRUCT=sv;if(J.c<A)return undefined;
   bSolidJob.delete(key);n=J.sum;bSolidC.set(key,n);return n;   // (0: nothing there to knock down, see bldgLeft)
 }
 function bldgSolid(b,px,pz,key){return bldgSolidPart(b,px,pz,key,Infinity);}
+// what of a building's plan counts towards how much of it is left. Not water (an aquarium's tanks, a pool): nothing
+// knocks water out, it only runs off, so it could never be counted gone, and a third of an aquarium was its tanks. Not an
+// arena's floor, or the solid concrete under its seats either: the outer wall, the dome and the stands are the arena, and
+// you used to have to dig up the court and the concourse floor as well before it counted as destroyed.
+function bCounts(b,y,v,st){
+  if(WET[v])return false;
+  if(b.style==='arena'&&(y===G+1||v===CONCRETE&&!st))return false;
+  return true;
+}
+// the plan of a building, or of a stadium (below)
+function planAt(b,rx,rz,y,px,pz){return b.style==='stadium'?stadPlan(b,rx,rz,y):blockAt(b,rx,rz,y,px,pz);}
+// ---- a stadium counts as one structure: its stands, the back wall and the roof over them, and the floodlight masts ----
+// It hasn't a building of its own (the stands are drawn as its ground, stadiumCol), so nothing of it was ever counted, and
+// however much of it was smashed it never came down. The pitch doesn't count, and nor does the solid concrete under the
+// seats: it's what you can see of it. A stand-in building for the counting only (never in the plan's list of buildings),
+// kept on the site, its key 'st:x,z' so nothing that reads a building's key as x,z,i takes it for one.
+function stadRec(S){
+  if(S._dr)return S._dr;const W=(S.w-1)*CELL+PL1-PL0,L=(S.h-1)*CELL+PL1-PL0;
+  return S._dr={style:'stadium',kind:'stadium',W,L,x0:PL0,x1:PL0+W,z0:PL0,z1:PL0+L,top:G+36,thresh:0.4,col:-1,c:new Uint8Array(40)};
+}
+const stadEntry=S=>({b:stadRec(S),px:S.ax,pz:S.az,key:'st:'+S.ax+','+S.az});
+// (a column at a time, as the count goes up it)
+function stadPlan(R,rx,rz,y){
+  if(y<=G||y>R.top)return AIR;
+  const u=rx-PL0,v=rz-PL0,k=u*65536+v;
+  if(R.col!==k){R.col=k;const c=R.c;c.fill(0);stadiumCol((yy,b)=>{const i=yy-G;if(i>0&&i<c.length)c[i]=b;},u,v,R.W,R.L,0,0);
+    const F=stadiumField(R.W,R.L),fx1=F.fx0+F.fw,fz1=F.fz0+F.fh;
+    const d=Math.max(u<F.fx0?F.fx0-u:u>=fx1?u-fx1+1:0,v<F.fz0?F.fz0-v:v>=fz1?v-fz1+1:0);
+    if(d===0)c.fill(0);else if(d<=STAND)for(let i=1;i<d;i++)if(c[i]===CONCRETE)c[i]=0;}
+  return R.c[y-G];
+}
+function stadAtXZ(x,z){
+  if(x>=SHIP_X0)return null;const S=superOf(Math.floor(x/CELL),Math.floor(z/CELL));if(!S||S.kind!=='stadium')return null;
+  const R=stadRec(S),rx=x-S.ax*CELL,rz=z-S.az*CELL;if(rx<R.x0||rx>=R.x1||rz<R.z0||rz>=R.z1)return null;
+  return stadEntry(S);
+}
+function stadRuined(S){const E=stadEntry(S);return !!destroyed[E.key]&&!bldgStanding(E.b,E.px,E.pz,E.key);}
 // what's left of a building, 0..1
 function bldgLeft(b,px,pz,key){const N=bldgSolid(b,px,pz,key);return N?Math.max(0,1-(destroyed[key]||0)/N):0;}   // (nothing to it: nothing left of it)
 // how little of it has to be left for it to count as destroyed, by its size: a one- or two-storey place is gone once
 // half of it is; the taller it is the less of it can be left (what's left of a tower is still a lot of building), down
 // to a tenth at a dozen storeys or more. A very big footprint lowers it a little more (half a superstore still stands).
 function bldgThresh(b){
+  if(b.thresh)return b.thresh;
   const st=Math.max(1,Math.round((b.top-G)/FH)),A=(b.x1-b.x0)*(b.z1-b.z0);
   const big=Math.max(0,Math.min(1,Math.log10(Math.max(1,A/150))/Math.log10(20)));
   return Math.max(0.08,Math.min(0.5,1.2/st))*(1-0.3*big);
@@ -115,7 +158,8 @@ function setBuildings(S){
   for(let px=S.cx-R;px<=S.cx+R;px++)for(let pz=S.cz-R;pz<=S.cz+R;pz++){
     if(settlementAt(px,pz)!==S)continue;let qx=px,qz=pz;const SB=superOf(px,pz);if(SB){qx=SB.ax;qz=SB.az;}
     const k0=qx+','+qz;if(seen.has(k0))continue;seen.add(k0);
-    plotInfo(qx,qz).b.forEach((b,i)=>out.push({b,px:qx,pz:qz,key:k0+','+i}));}
+    plotInfo(qx,qz).b.forEach((b,i)=>out.push({b,px:qx,pz:qz,key:k0+','+i}));
+    if(SB&&SB.kind==='stadium')out.push(stadEntry(SB));}
   return out;
 }
 // how destroyed a place is, 0..1 -- or null while its total is still being worked out (a little each frame, so
@@ -159,7 +203,7 @@ const ptGone=(x,z)=>goneAt(Math.floor(x/CELL),Math.floor(z/CELL));
 // scattered bits. Once a whole place is wiped out, all of it counts (rivers through it stay rivers), and so does every
 // stretch of plains between its pieces, however wide.
 const deadMemo={ver:-1,sv:-1,m:new Map()};
-const hasBldgs=(px,pz)=>{const SB=superOf(px,pz);return plotInfo(SB?SB.ax:px,SB?SB.az:pz).b.length>0;};
+const hasBldgs=(px,pz)=>{const SB=superOf(px,pz);return SB&&SB.kind==='stadium'||plotInfo(SB?SB.ax:px,SB?SB.az:pz).b.length>0;};
 function mapDead(px,pz){
   // (worked out afresh whenever anything's knocked out -- or a place's figure catches up with it, which can come a
   // moment later: that's what flips a place to wiped out)

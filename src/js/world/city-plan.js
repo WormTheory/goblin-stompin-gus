@@ -559,7 +559,9 @@ function plotInfo(px,pz){
         // a university: round a central quad of lawns and paths -- the library under its dome at the head, lecture halls
         // down the sides, the dormitories at the foot, the bell tower at a corner of the quad
         const SW=W+PW,SD=D+PW,X1=PL0+SW-1,Z1=PL0+SD-1;
-        const lib=base({x0:PL0+14,x1:X1-14,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
+        // (on the big campus the gym and the science block stand at the two ends of the head of the quad, so the library
+        // stops short of them: it used to run on through both, which cut a corner off each, and half the science block's dome)
+        const lw=S.w>=6?28:14,lib=base({x0:PL0+lw,x1:X1-lw,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
         lib.doorSpec={w:1,h:4,k:'wood'};lib.dome={r:Math.min(9,((lib.x1-lib.x0)>>1)-1)};lib.roof=lib.dome.r+2;lib.detailTop=lib.top-1;brandOn(lib,'campus',r(140));p.b.push(lib);
         for(const [x0,x1,dr] of [[PL0+1,PL0+13,1],[X1-12,X1,0]]){const h=base({x0,x1,z0:PL0+18,z1:Z1-16,top:G+3*FH,wall:BRICK,win:WIN_WARM,band:MOSSSTONE,kind:'school',ground:'lecture',floor:PLANKS,door:dr});h.doorSpec={w:1,h:4,k:'wood'};h.detailTop=h.top-1;p.b.push(h);}
         for(const [x0,x1] of [[PL0+4,PL0+18],[X1-17,X1-3]]){const d=base({x0,x1,z0:Z1-12,z1:Z1,top:G+5*FH,wall:BRICK,win:WIN_WARM,kind:'apartment',ground:'apartment',floor:PLANKS,door:2});d.doorSpec={w:0,h:3,k:'wood'};d.detailTop=d.top-1;p.b.push(d);}

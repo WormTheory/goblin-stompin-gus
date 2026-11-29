@@ -95,6 +95,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
   - wfperf: what a big leak costs: an aquarium-sized tank holed in a closed hall, timed frame by frame for 25 s in spring and in winter, with the water's own time, the depths shown changing (per 5 s) and the chunk rebuilds it asked for. Measurements only
   - floatdebris: rubble lying on a building that then collapses under it is gone from the edits too, so a chunk made afresh has none of it floating (every line should say `made afresh 0`)
   - desolate: a town wiped out (every building destroyed) is left empty: from its middle, no traffic, parked cars, police, services, goblins, townsfolk or staff; out on a road into it, no route car heading in (`KIND=` picks the kind of place)
+  - destcount: what counts towards a building being destroyed: an arena and an aquarium knocked down to their floors count as destroyed and half down don't, a stadium the same (and shows ruined on the map), and the big university's buildings don't overlap (always seed 4)
   - falldir: which way a collapsing building falls, from its outer walls (`SC=stairs` should all drop straight, `SC=east` and `SC=eastwall` all tip 1.00,0.00)
   - bob: rocket pose
   - rollt / rollw / lockroll: roll

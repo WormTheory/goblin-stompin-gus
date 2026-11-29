@@ -50,7 +50,7 @@ function ruinPat(x,px){   // px: stripe repeat in canvas pixels (the minimap dra
 // a building shows as a ruin on the maps only once it's actually destroyed (90% of it gone) -- a topple that leaves
 // most of it standing doesn't count. Untouched buildings are answered straight away, without working anything out.
 function ruinedB(ax,az,i){const key=ax+','+az+','+i;if(!destroyed[key])return false;return !bldgStanding(plotInfo(ax,az).b[i],ax,az,key);}
-function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;}const P=plotInfo(ax,az);if(!P.b.length)return false;
+function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;if(S.kind==='stadium')return stadRuined(S);}const P=plotInfo(ax,az);if(!P.b.length)return false;
   for(let i=0;i<P.b.length;i++)if(!ruinedB(ax,az,i))return false;return true;}
 // the wasteland: fully destroyed blocks, joined across the streets between them (and the junctions in the middle of four),
 // as fill rectangles plus the outline round the outside, in world coordinates. On a grid of half-cells: for each block,

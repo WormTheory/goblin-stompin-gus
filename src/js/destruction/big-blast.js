@@ -214,7 +214,10 @@ function bbPlots(J,host){
       if(far*1.07<K.rf){J.vap.add(key);
         if(!(collapses[key]<=L)){collapses[key]=Math.min(collapses[key]??1e9,L);try{if(netGuest())NET_COLL.set(key,collapses[key]);}catch(e){}}
         if(host){J.nVap++;rampBldg(key);J.dq.push({b,px:ax,pz:az,key});}}
-      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});}
+      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});
+    // (a stadium has no building to bring down: wholly inside the flattened zone, it's counted gone)
+    if(S&&S.kind==='stadium'&&host){const E=stadEntry(S),b=E.b,x0=X0+b.x0,x1=X0+b.x1,z0=Z0+b.z0,z1=Z0+b.z1;
+      if(Math.max(Math.hypot(x0-C.x,z0-C.z),Math.hypot(x1-C.x,z0-C.z),Math.hypot(x0-C.x,z1-C.z),Math.hypot(x1-C.x,z1-C.z))*1.07<K.rf){rampBldg(E.key);J.dq.push(E);}}}
 }
 // the damaged buildings, once the ring's past them, each checked once for collapse (only where it's loaded: elsewhere what's left
 // stands on what's under it)

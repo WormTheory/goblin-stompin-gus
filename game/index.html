@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:c7da32c61977f2c3c03292e76cecdfa032b0e56527ef79bbd5ffc2dc0ea5e670 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:3caddec2240fdefd3a79a8e699729102ff12a7a6e3838943853ee591c1c9c067 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1811,7 +1811,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Mobile Gear assault boost</h3>
 <ul><li>The assault boost no longer gets stuck in buildings and trees. Going through them at an angle it used to catch on the corners of the hole it made and stop dead; now it smashes straight on through. Boosting upward into a ceiling smashes through that too.</li><li>During an assault boost, hold jump (Space) to climb and boost (C) to dive. Aiming down into a dive works properly now too, rather than sinking slowly.</li><li>When an assault boost ends, the Mobile Gear keeps its speed and slows down over a second or so, rather than stopping almost at once.</li><li>Skating flat out into a solid wall or building now smashes through it, as it was meant to, rather than stopping at it.</li><li>The shoulder cannon no longer swings round to where it last fired when you press its button. It points where you're aiming while it braces.</li></ul>
 <h3>Fixes</h3>
-<ul><li>The game opens on a loading screen until the title screen is ready, so the pause menu, a blank background or the wrong font no longer flash up first.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
+<ul><li>The game opens on a loading screen until the title screen is ready, so the pause menu, a blank background or the wrong font no longer flash up first.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li><li>Stadiums can be destroyed now. Smash their stands, the walls and roof behind them and the floodlight masts; the pitch doesn't count.</li><li>Sports arenas count as destroyed once their walls, dome and stands are down, without having to dig up the floor as well.</li><li>Aquariums no longer count their tanks' water, which can't be knocked out, so they no longer need most of their floor torn up before they count as destroyed.</li><li>On the biggest universities, the library no longer runs into the gym and the science block, which left a corner of each cut off and half the science block's dome missing, so neither could ever count as destroyed.</li><li>Where one building overlaps another (an armory's corner turrets over its drill hall), the hidden part no longer counts towards how much of the building is left.</li></ul>
 <h3>Lighting</h3>
 <ul><li>At night, lights now light up what's around them. Street lamps pool light on the pavement, neon signs throw their own colours across the street, lit windows glow on the walls and rooms beside them, and lamps, TVs and screens light the rooms they're in. Walls block the light, so it stays in the room or the street it's in. Smash a lamp or a sign and its light goes out.</li><li>It's switched on or off with Advanced lighting in Settings' Performance tab. Off, the game looks and runs exactly as before.</li><li>A building that's been destroyed or brought down goes dark: its windows, neon and signs stop glowing, and the pieces of it falling don't glow either.</li><li>In fog, rain and snow at night, lit windows, neon, lamps and the light they cast now show through the murk as a soft glow, some way past where the buildings themselves disappear.</li><li>In thick fog the sky and clouds are now lost in the fog too, so far-off towers no longer stand out as dark shapes against a clear sky.</li><li>The debug menu has a Fog light slider for how strongly lights show through fog.</li><li>Fires and campfires now light up the ground and walls around them at night, dimming as they die down.</li><li>In fog at night, street lamps, lamps, fires and traffic lights now have a soft halo of light in the air around them, as real fog scatters light. The Halos slider in the debug menu sets how strong they are.</li><li>Traffic lights now light the junction under them at night in red, amber or green, changing with the lights.</li><li>Lit windows and neon signs now have a fainter halo in fog too, one for each patch of them rather than every window.</li><li>Everything else that glows gets a halo in fog as well: vehicles' headlights, tail lights, indicators, hazard lights and the flashing light bars on police cars, fire engines and ambulances (the halos flash with them), lit signs, billboards and cinema marquees, level crossing lights, spell orbs, fireballs, explosions, lightning and the flames of jets and balloons.</li><li>Moving cars' headlights now light up the road ahead of them at night.</li><li>Lit signs, billboards, marquees and other glowing things that stay put now light up the ground and walls around them at night, as lamps do.</li><li>Halos no longer show through walls: a lamp, screen or sign indoors, or windows round the far side of a building, get no halo unless you can see them.</li><li>Skyscrapers' lit windows now get halos in fog, a long way off, and bigger patches of windows get brighter halos.</li><li>Smoke and explosion flashes now fade into fog like everything else, instead of showing in front of it.</li><li>Halos now fade in and out smoothly instead of flickering on and off as you look around. The Halo fade slider in the debug menu sets how long they take.</li><li>A car's headlights no longer light the underside of an overpass it's driving over, or the road below it.</li><li>Street lamps and lamps wiped out by a nuke no longer keep lighting the ground or glowing in the fog.</li><li>Falling snow and rain now darken with the time of day instead of staying bright white at night.</li><li>Halos no longer flicker as you turn the camera.</li><li>Every debug menu setting is now remembered from one session to the next, including Stop time, the pause switches, Free cam (and where it was), the Rendering switches and the Interface switches. Turning on a hitbox switch no longer resets the other debug settings.</li><li>The last few halos that still switched off abruptly (a light going dark, or many fading at once) now fade like the rest.</li><li>Lamps and screens just behind a wall no longer get a halo poking through it.</li><li>Cars' headlights now stay on when they stop, at the lights or in traffic, and only parked cars' are off.</li><li>Lights now show through fog twice as strongly by default (Fog light 2×), with fainter halos (Halos 0.25×) that fade over a quarter of a second.</li><li>Fireballs, explosions' flashes and other moving glowing things now light up the ground and walls around them as they go.</li><li>Parked cars' headlights and tail lights now stay dark.</li><li>The debug menu has on/off switches for Fog light and Halos.</li></ul>
 <h3>Trees and water in the distance</h3>
@@ -2511,8 +2511,8 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='bf4f4e0bad05';
-let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v113'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
+const GAME_VER='0.5.1',GAME_BUILD='6a5a1a859ed7';
+let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v114'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
 // one city block: road, sidewalk, the plot (buildings, parks), sidewalk again; building floors every FH blocks
@@ -7802,7 +7802,9 @@ function plotInfo(px,pz){
         // a university: round a central quad of lawns and paths -- the library under its dome at the head, lecture halls
         // down the sides, the dormitories at the foot, the bell tower at a corner of the quad
         const SW=W+PW,SD=D+PW,X1=PL0+SW-1,Z1=PL0+SD-1;
-        const lib=base({x0:PL0+14,x1:X1-14,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
+        // (on the big campus the gym and the science block stand at the two ends of the head of the quad, so the library
+        // stops short of them: it used to run on through both, which cut a corner off each, and half the science block's dome)
+        const lw=S.w>=6?28:14,lib=base({x0:PL0+lw,x1:X1-lw,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
         lib.doorSpec={w:1,h:4,k:'wood'};lib.dome={r:Math.min(9,((lib.x1-lib.x0)>>1)-1)};lib.roof=lib.dome.r+2;lib.detailTop=lib.top-1;brandOn(lib,'campus',r(140));p.b.push(lib);
         for(const [x0,x1,dr] of [[PL0+1,PL0+13,1],[X1-12,X1,0]]){const h=base({x0,x1,z0:PL0+18,z1:Z1-16,top:G+3*FH,wall:BRICK,win:WIN_WARM,band:MOSSSTONE,kind:'school',ground:'lecture',floor:PLANKS,door:dr});h.doorSpec={w:1,h:4,k:'wood'};h.detailTop=h.top-1;p.b.push(h);}
         for(const [x0,x1] of [[PL0+4,PL0+18],[X1-17,X1-3]]){const d=base({x0,x1,z0:Z1-12,z1:Z1,top:G+5*FH,wall:BRICK,win:WIN_WARM,kind:'apartment',ground:'apartment',floor:PLANKS,door:2});d.doorSpec={w:0,h:3,k:'wood'};d.detailTop=d.top-1;p.b.push(d);}
@@ -13703,12 +13705,12 @@ function noteRemoved(x,y,z){
   if(editAt(x,y,z)!==undefined)return;   // (not as built: it's been changed before)
   const v=rawGet(x,y,z);if(v===AIR)return;
   if(noteFor){noteQ.push(x,y,z,v,noteFor);return;}
-  noteBlock(x,y,z,v,bldgAt(x,z));
+  noteBlock(x,y,z,v,bldgAt(x,z)||stadAtXZ(x,z));
 }
 function noteBlock(x,y,z,v,B){
   if(!B)return;const b=B.b,rx=x-B.px*CELL,rz=z-B.pz*CELL;
   if(y>colTop(b,rx,rz))return;
-  const sv=STRUCT;const o=blockAt(b,rx,rz,y,B.px,B.pz);STRUCT=sv;if(o!==v)return;
+  const sv=STRUCT;const o=planAt(b,rx,rz,y,B.px,B.pz),st=STRUCT;STRUCT=sv;if(o!==v||!bCounts(b,y,o,st))return;
   destroyed[B.key]=(destroyed[B.key]||0)+1;
   destroyVer++;
 }
@@ -13731,20 +13733,63 @@ const bSolidJob=new Map();
 function bldgSolidPart(b,px,pz,key,until){
   let n=bSolidC.get(key);if(n!==undefined)return n;
   let J=bSolidJob.get(key);if(!J){J={c:0,sum:0};bSolidJob.set(key,J);}
-  const W=b.x1-b.x0,A=W*(b.z1-b.z0),sv=STRUCT;
+  const W=b.x1-b.x0,A=W*(b.z1-b.z0),sv=STRUCT,L=b.style==='stadium'?null:plotInfo(px,pz).b;
   while(J.c<A){const rx=b.x0+J.c%W,rz=b.z0+Math.floor(J.c/W),t=colTop(b,rx,rz);
-    for(let y=G+1;y<=t&&y<H;y++)if(blockAt(b,rx,rz,y,px,pz)!==AIR)J.sum++;
+    // (only the columns that are its: where two buildings' plans overlap, the world has the first one's, as bldgAt does,
+    // so the other's blocks there were never built and could never be knocked out -- an armory's drill hall under its
+    // corner turrets. Counting them, it could be left needing more knocked out than there was)
+    const o=L&&L.find(q=>rx>=q.x0&&rx<q.x1&&rz>=q.z0&&rz<q.z1);
+    if(o&&o!==b&&(o.x0!==b.x0||o.x1!==b.x1||o.z0!==b.z0||o.z1!==b.z1)){J.c++;continue;}
+    for(let y=G+1;y<=t&&y<H;y++){const v=planAt(b,rx,rz,y,px,pz);if(v!==AIR&&bCounts(b,y,v,STRUCT))J.sum++;}
     J.c++;if(!(J.c&15)&&performance.now()>until)break;}
   STRUCT=sv;if(J.c<A)return undefined;
   bSolidJob.delete(key);n=J.sum;bSolidC.set(key,n);return n;   // (0: nothing there to knock down, see bldgLeft)
 }
 function bldgSolid(b,px,pz,key){return bldgSolidPart(b,px,pz,key,Infinity);}
+// what of a building's plan counts towards how much of it is left. Not water (an aquarium's tanks, a pool): nothing
+// knocks water out, it only runs off, so it could never be counted gone, and a third of an aquarium was its tanks. Not an
+// arena's floor, or the solid concrete under its seats either: the outer wall, the dome and the stands are the arena, and
+// you used to have to dig up the court and the concourse floor as well before it counted as destroyed.
+function bCounts(b,y,v,st){
+  if(WET[v])return false;
+  if(b.style==='arena'&&(y===G+1||v===CONCRETE&&!st))return false;
+  return true;
+}
+// the plan of a building, or of a stadium (below)
+function planAt(b,rx,rz,y,px,pz){return b.style==='stadium'?stadPlan(b,rx,rz,y):blockAt(b,rx,rz,y,px,pz);}
+// ---- a stadium counts as one structure: its stands, the back wall and the roof over them, and the floodlight masts ----
+// It hasn't a building of its own (the stands are drawn as its ground, stadiumCol), so nothing of it was ever counted, and
+// however much of it was smashed it never came down. The pitch doesn't count, and nor does the solid concrete under the
+// seats: it's what you can see of it. A stand-in building for the counting only (never in the plan's list of buildings),
+// kept on the site, its key 'st:x,z' so nothing that reads a building's key as x,z,i takes it for one.
+function stadRec(S){
+  if(S._dr)return S._dr;const W=(S.w-1)*CELL+PL1-PL0,L=(S.h-1)*CELL+PL1-PL0;
+  return S._dr={style:'stadium',kind:'stadium',W,L,x0:PL0,x1:PL0+W,z0:PL0,z1:PL0+L,top:G+36,thresh:0.4,col:-1,c:new Uint8Array(40)};
+}
+const stadEntry=S=>({b:stadRec(S),px:S.ax,pz:S.az,key:'st:'+S.ax+','+S.az});
+// (a column at a time, as the count goes up it)
+function stadPlan(R,rx,rz,y){
+  if(y<=G||y>R.top)return AIR;
+  const u=rx-PL0,v=rz-PL0,k=u*65536+v;
+  if(R.col!==k){R.col=k;const c=R.c;c.fill(0);stadiumCol((yy,b)=>{const i=yy-G;if(i>0&&i<c.length)c[i]=b;},u,v,R.W,R.L,0,0);
+    const F=stadiumField(R.W,R.L),fx1=F.fx0+F.fw,fz1=F.fz0+F.fh;
+    const d=Math.max(u<F.fx0?F.fx0-u:u>=fx1?u-fx1+1:0,v<F.fz0?F.fz0-v:v>=fz1?v-fz1+1:0);
+    if(d===0)c.fill(0);else if(d<=STAND)for(let i=1;i<d;i++)if(c[i]===CONCRETE)c[i]=0;}
+  return R.c[y-G];
+}
+function stadAtXZ(x,z){
+  if(x>=SHIP_X0)return null;const S=superOf(Math.floor(x/CELL),Math.floor(z/CELL));if(!S||S.kind!=='stadium')return null;
+  const R=stadRec(S),rx=x-S.ax*CELL,rz=z-S.az*CELL;if(rx<R.x0||rx>=R.x1||rz<R.z0||rz>=R.z1)return null;
+  return stadEntry(S);
+}
+function stadRuined(S){const E=stadEntry(S);return !!destroyed[E.key]&&!bldgStanding(E.b,E.px,E.pz,E.key);}
 // what's left of a building, 0..1
 function bldgLeft(b,px,pz,key){const N=bldgSolid(b,px,pz,key);return N?Math.max(0,1-(destroyed[key]||0)/N):0;}   // (nothing to it: nothing left of it)
 // how little of it has to be left for it to count as destroyed, by its size: a one- or two-storey place is gone once
 // half of it is; the taller it is the less of it can be left (what's left of a tower is still a lot of building), down
 // to a tenth at a dozen storeys or more. A very big footprint lowers it a little more (half a superstore still stands).
 function bldgThresh(b){
+  if(b.thresh)return b.thresh;
   const st=Math.max(1,Math.round((b.top-G)/FH)),A=(b.x1-b.x0)*(b.z1-b.z0);
   const big=Math.max(0,Math.min(1,Math.log10(Math.max(1,A/150))/Math.log10(20)));
   return Math.max(0.08,Math.min(0.5,1.2/st))*(1-0.3*big);
@@ -13756,7 +13801,8 @@ function setBuildings(S){
   for(let px=S.cx-R;px<=S.cx+R;px++)for(let pz=S.cz-R;pz<=S.cz+R;pz++){
     if(settlementAt(px,pz)!==S)continue;let qx=px,qz=pz;const SB=superOf(px,pz);if(SB){qx=SB.ax;qz=SB.az;}
     const k0=qx+','+qz;if(seen.has(k0))continue;seen.add(k0);
-    plotInfo(qx,qz).b.forEach((b,i)=>out.push({b,px:qx,pz:qz,key:k0+','+i}));}
+    plotInfo(qx,qz).b.forEach((b,i)=>out.push({b,px:qx,pz:qz,key:k0+','+i}));
+    if(SB&&SB.kind==='stadium')out.push(stadEntry(SB));}
   return out;
 }
 // how destroyed a place is, 0..1 -- or null while its total is still being worked out (a little each frame, so
@@ -13800,7 +13846,7 @@ const ptGone=(x,z)=>goneAt(Math.floor(x/CELL),Math.floor(z/CELL));
 // scattered bits. Once a whole place is wiped out, all of it counts (rivers through it stay rivers), and so does every
 // stretch of plains between its pieces, however wide.
 const deadMemo={ver:-1,sv:-1,m:new Map()};
-const hasBldgs=(px,pz)=>{const SB=superOf(px,pz);return plotInfo(SB?SB.ax:px,SB?SB.az:pz).b.length>0;};
+const hasBldgs=(px,pz)=>{const SB=superOf(px,pz);return SB&&SB.kind==='stadium'||plotInfo(SB?SB.ax:px,SB?SB.az:pz).b.length>0;};
 function mapDead(px,pz){
   // (worked out afresh whenever anything's knocked out -- or a place's figure catches up with it, which can come a
   // moment later: that's what flips a place to wiped out)
@@ -20613,7 +20659,7 @@ function ruinPat(x,px){   // px: stripe repeat in canvas pixels (the minimap dra
 // a building shows as a ruin on the maps only once it's actually destroyed (90% of it gone) -- a topple that leaves
 // most of it standing doesn't count. Untouched buildings are answered straight away, without working anything out.
 function ruinedB(ax,az,i){const key=ax+','+az+','+i;if(!destroyed[key])return false;return !bldgStanding(plotInfo(ax,az).b[i],ax,az,key);}
-function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;}const P=plotInfo(ax,az);if(!P.b.length)return false;
+function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;if(S.kind==='stadium')return stadRuined(S);}const P=plotInfo(ax,az);if(!P.b.length)return false;
   for(let i=0;i<P.b.length;i++)if(!ruinedB(ax,az,i))return false;return true;}
 // the wasteland: fully destroyed blocks, joined across the streets between them (and the junctions in the middle of four),
 // as fill rectangles plus the outline round the outside, in world coordinates. On a grid of half-cells: for each block,
@@ -25615,7 +25661,10 @@ function bbPlots(J,host){
       if(far*1.07<K.rf){J.vap.add(key);
         if(!(collapses[key]<=L)){collapses[key]=Math.min(collapses[key]??1e9,L);try{if(netGuest())NET_COLL.set(key,collapses[key]);}catch(e){}}
         if(host){J.nVap++;rampBldg(key);J.dq.push({b,px:ax,pz:az,key});}}
-      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});}
+      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});
+    // (a stadium has no building to bring down: wholly inside the flattened zone, it's counted gone)
+    if(S&&S.kind==='stadium'&&host){const E=stadEntry(S),b=E.b,x0=X0+b.x0,x1=X0+b.x1,z0=Z0+b.z0,z1=Z0+b.z1;
+      if(Math.max(Math.hypot(x0-C.x,z0-C.z),Math.hypot(x1-C.x,z0-C.z),Math.hypot(x0-C.x,z1-C.z),Math.hypot(x1-C.x,z1-C.z))*1.07<K.rf){rampBldg(E.key);J.dq.push(E);}}}
 }
 // the damaged buildings, once the ring's past them, each checked once for collapse (only where it's loaded: elsewhere what's left
 // stands on what's under it)
