@@ -771,7 +771,7 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title.home #tabGame>*{margin:0!important}
 /* the ground along the bottom, with the button prompts on it */
 .pause.title.home::after{content:"";position:fixed;left:0;right:0;bottom:0;height:92px;background-color:#c98a4e;background-image:repeating-conic-gradient(rgba(43,27,46,.16) 0 25%,transparent 0 50%);background-size:8px 8px;border-top:4px solid var(--ink);z-index:-1;pointer-events:none}
-.pause.title.home #menuPrompts{position:fixed;left:0;right:0;bottom:26px;justify-content:center;gap:10px 30px;font-size:20px}
+.pause.title.home #menuPrompts{display:none}   /* (the title screen is kept bare along the bottom: no button prompts, controller note or seed line) */
 .pause.title .prompts .pl{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink)}
 /* the logo, top left: GOBLIN-STOMPIN' over a big wiggling GUS */
 .tlogo{display:none}
@@ -846,7 +846,7 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title.home .gamefoot .pnlatest{align-self:flex-end;margin:0 8px 0 0!important}
 /* (the controller and city seed notes go down on the ground, bottom right, clear of the prompts in the middle) */
 .pause.title.home .gamefoot .note{position:fixed;right:max(16px,3vw);max-width:calc(50vw - 230px);z-index:1}
-.pause.title.home .gamefoot #padNote{bottom:50px}.pause.title.home .gamefoot #seedNote{bottom:22px}
+.pause.title.home .gamefoot #padNote,.pause.title.home .gamefoot #seedNote{display:none!important}
 @media (max-width:1100px){.pause.title.home .gamefoot .note{display:none}}
 .vertag{display:none}
 .pause.title.home .vertag{display:block;position:fixed;left:22px;bottom:30px;font:400 18px var(--f-px);color:var(--paper)}
