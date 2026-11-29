@@ -107,6 +107,11 @@
 
 - The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.
 
+### Combos and shouts are gone
+
+- The combo system is gone: no combo counter or score multiplier, no milestone names, and no Best combo in the pause menu. Every kill and smash is worth its own points.
+- Shouts are gone too, along with their switch in Options: no more SPLAT!, CHOMP! and friends over flattened goblins, and a fully charged stomp just says FULL.
+
 ### Obituary
 
 - The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.

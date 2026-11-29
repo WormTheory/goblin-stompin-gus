@@ -33,7 +33,7 @@ const A=E('P1');
 const near=(a,b,e=0.01)=>Math.abs(a-b)<=e;
 if(PHASE==='save'){
   if(C!=='old'){
-    E("score=4321;kills=57;RAMP.cars=6;RAMP.best=9;RAMP.bldgs.add('b1');RAMP.bldgs.add('b2');RAMP.bldgs.add('b3');RAMP.razed.add('1,2');RAMP.pre.add('3,4');RAMP.seen.add('1,2');RAMP.seen.add('3,4');RAMP.nB=3;RAMP.nR=1;playTime=777");
+    E("score=4321;kills=57;RAMP.cars=6;RAMP.bldgs.add('b1');RAMP.bldgs.add('b2');RAMP.bldgs.add('b3');RAMP.razed.add('1,2');RAMP.pre.add('3,4');RAMP.seen.add('1,2');RAMP.seen.add('3,4');RAMP.nB=3;RAMP.nR=1;playTime=777");
     // (day 95: winter, snowing, in the evening)
     E("tod=0.71;dayN=95;wxSet('snow',true);WX.until=gameDays()+0.5;WX.snowCover=0.6;WX.snowClock=3.5;WX.wet=0.2");
     A.hp=C==='dead'?0:13;A.stam=40;if(C==='dead'){E("P1.deadT=4;P1.state='dead'");}
@@ -69,7 +69,7 @@ run(0.5);
 const fresh=C==='old'||C==='newcity';
 chk('score',E('score'),fresh?0:4321);chk('kills',E('kills'),fresh?0:57);
 chk('hud',/57 goblins slain/.test(E('readoutH'))||fresh,true);
-chk('cars',E('RAMP.cars'),fresh?0:6);chk('best',E('RAMP.best'),fresh?0:9);chk('bldgs',E('RAMP.nB'),fresh?0:3);chk('razed',E('RAMP.nR'),fresh?0:1);
+chk('cars',E('RAMP.cars'),fresh?0:6);chk('bldgs',E('RAMP.nB'),fresh?0:3);chk('razed',E('RAMP.nR'),fresh?0:1);
 chk('pre',E('RAMP.pre.size'),fresh?0:1);chk('seen',E('RAMP.seen.size'),fresh?0:2);
 chk('day',E('dayN'),fresh?1:95);chk('tod',E('tod'),0,fresh?E('tod')<0.2:near(E('tod'),0.71,0.02));
 chk('season',E('seasonOf()'),fresh?0:3);chk('weather',E('WX.type'),fresh?'clear':'snow');chk('frozen',E('!!WX.frozen'),!fresh);

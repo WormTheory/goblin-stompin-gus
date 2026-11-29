@@ -247,7 +247,7 @@ const SET_DEFS={
   tabGameplay:[['r','#hostMain',3],['r','#daySpeed',3]],
   tabPerf:[['r','#viewDist',112],['r','#detailDist',112],['r','#propDist',64],['r','#loadSpd',1],['r','#rScale',100],['b','#aaSeg [data-aa="0"]'],['b','#texSmSeg [data-tsm="1"]'],['r','#crowdDist',1],['r','#trafficDist',1],['r','#fireDur',2],['r','#fireCap',5],
     ['b','#pathSeg [data-path="0"]'],['t','#blkTog',true],['t','#trkTog',true],['t','#dbgMenuTog .tog',false]],
-  tabDisplay:[['r','#sndVol',100],['r','#brightness',100],['t','#scorePopTog',false],['t','#dmgPopTog',false],['t','#shoutTog',false],['t','#hpBarTog',false],
+  tabDisplay:[['r','#sndVol',100],['r','#brightness',100],['t','#scorePopTog',false],['t','#dmgPopTog',false],['t','#hpBarTog',false],
     ['t','#bloodTog',false],['t','#keysTog',false],['t','#calmTog',false]],
   tabMulti:[['f',()=>{const a=document.getElementById('seatAuto');if(a&&!a.hidden)a.click();}],['b','#scrSeg [data-scr="split"]'],['b','#pvpSeg [data-pvp="0"]'],
     ['t','#chatShowTog',true],['t','#vcPttTog',true],['t','#vcMicTog',true],['t','#vcHearTog',true],['r','#vcMicVol',100],['r','#vcVol',100],['t','#vcTog',false]],

@@ -333,7 +333,7 @@ function netOwnShot(e){if(e[4]!==NET.seat)return false;return NETP.shotAt!==unde
   if(NET_MUTE)return;
   if(NET.mode===1&&NET.guests.size){const seat=who?players.indexOf(who):-1;if(seat!==0)netEmit(['f','flashLabel',[s,seat>0?{$p:seat}:null]]);}
   return fl(s,who&&who.net&&NET.mode===1?null:who);};}
-// (pop-ups and shouts the same way: only for the player they're for, so each sees their own hits)
+// (pop-ups the same way: only for the player they're for, so each sees their own hits)
 {const hp=hudPop;NET_FX.hudPop=hp;hudPop=function hudPop(x,y,z,t,k,who){
   if(NET_MUTE)return;
   if(NET.mode===1&&NET.guests.size){const seat=who?players.indexOf(who):-1;if(seat!==0)netEmit(['f','hudPop',[x,y,z,t,k,seat>0?{$p:seat}:null]]);}
@@ -443,11 +443,10 @@ function netWorldBits(N){
 // the clock and the weather as they stand: sent to guests (netClock) and kept in the save (ui/play-save.js), the same fields both ways
 function clockState(){return{tod,dayN,clockT,tc:trafficClock,wc:wxClock,wx:{type:WX.type,until:WX.until,k:Object.assign({},WX.k),wet:WX.wet,snowCover:WX.snowCover,snowB:[WX.snowP,WX.snowC,WX.snowW],snowClock:WX.snowClock,frozen:!!WX.frozen}};}
 function clockApply(k){tod=k.tod;dayN=k.dayN;clockT=k.clockT;trafficClock=k.tc;wxClock=k.wc;if(k.wx){const w=k.wx;WX.type=WX_TYPES[w.type]?w.type:'partly';WX.until=w.until;Object.assign(WX.k,w.k);WX.wet=w.wet;WX.snowCover=w.snowCover;if(w.snowB){WX.snowP=w.snowB[0];WX.snowC=w.snowB[1];WX.snowW=w.snowB[2];}WX.snowClock=w.snowClock;WX.frozen=w.frozen;}}
-function netClock(){return Object.assign(clockState(),{host:Math.max(0,DT.host-1),hostV:DT.host,combo:DT.combo,pvp:DT.pvp,todStop:!!DT.todStop,wxStop:!!DT.wxStop});}
+function netClock(){return Object.assign(clockState(),{host:Math.max(0,DT.host-1),hostV:DT.host,pvp:DT.pvp,todStop:!!DT.todStop,wxStop:!!DT.wxStop});}
 function netClockSet(k){if(!k)return;clockApply(k);
   {const h=k.hostV!==undefined?k.hostV:k.host!==undefined?k.host+1:undefined;if(h!==undefined&&h!==DT.host){DT.host=h;try{syncHost();}catch(e){}}}   // (hostV: the four steps; a host on an older version sends only host, its three, which start at Passive)
   if(k.pvp!==undefined&&!!k.pvp!==NET_PVP){NET_PVP=!!k.pvp;try{syncPvp();}catch(e){}}   // (PvP is the host's to say, as hostility is)
-  if(k.combo!==undefined&&k.combo!==DT.combo){DT.combo=!!k.combo;try{comboUiSync();}catch(e){}}   // (the host's Combo system switch: whether there's a combo to show at all)
   if(k.todStop!==undefined){DT.todStop=!!k.todStop;DT.wxStop=!!k.wxStop;}}   // (the host's Pause time of day and Pause weather, so a guest's clock doesn't run on between snapshots)
 
 // ---- host: one guest's snapshot ----
@@ -459,7 +458,7 @@ function netSendSnap(p){   // (and the goblins' places are kept each frame, belo
   const m={t:'s',n:++N.seq,tt:NET.now,p:[],g:[],gl:{},c:[],cl:{},e:take<N.out.length?N.out.slice(0,take):N.out};N.out=take<N.out.length?N.out.slice(take):[];
   N.eLag=N.out.length?(N.eLag||0)+1:0;
   for(let s=0;s<players.length;s++){const q=players[s];if(q.active)m.p.push(netPlayerState(q,s,N));}
-  netGoblins(p,N,m.g,m.gl);netCars(p,N,m.c,m.cl);m.v=[];netVenues(p,N,m.v);m.mg=netMechs();m.sh=netShips();m.vh=netVenueHP(N);m.fa=netFalls();m.so=netShots();m.sc=[score,kills,RAMP.cars,RAMP.best,RAMP.nB,RAMP.nR];
+  netGoblins(p,N,m.g,m.gl);netCars(p,N,m.c,m.cl);m.v=[];netVenues(p,N,m.v);m.mg=netMechs();m.sh=netShips();m.vh=netVenueHP(N);m.fa=netFalls();m.so=netShots();m.sc=[score,kills,RAMP.cars,RAMP.nB,RAMP.nR];
   N.wT=(N.wT||0)-1;if(N.wT<=0&&(!N.eLag||N.eLag>60)){N.wT=NET_SNAP_HZ;m.w=netWorldBits(N);m.k=netClock();N.vhsent=null;}   // (and the venues' health all again next time, for a venue the guest has only just made)
   try{NET.tr.send(m,N.peer);}catch(e){}
 }
@@ -472,7 +471,7 @@ function netSendSnap(p){   // (and the goblins' places are kept each frame, belo
 // has drifted, and he's eased back by that much over the next few frames, so a correction is a nudge, never a jump.
 // Anything the guest can't guess (riding or driving something, dying, a big knock) and it shows the host's own.
 const NET_PREDICT=true;
-const NET_AUTH=['wpns','gren','mines','ammoN','spareN','relT','hp','deadT','hurtFx','regenT','hurt','stam','exhausted','lastHit','killer','score','cbN','cbT'];   // (what's always the host's to say, guessing or not. The combo too: only the host's kills build one, and the guest's own clock runs it down between snapshots, so without it the bar sat still)
+const NET_AUTH=['wpns','gren','mines','ammoN','spareN','relT','hp','deadT','hurtFx','regenT','hurt','stam','exhausted','lastHit','killer','score'];   // (what's always the host's to say, guessing or not)
 const NETP={on:false,hist:[],sent:new Map(),corr:new V3(),snap:false,fr:null};   // (fr: the ship whose frame this guest's own player is in, or null out in the world)
 // (the guest's controls going out: when each went, so its history can be matched up)
 function netPredSent(n){if(NETP.sent.size>200)NETP.sent.clear();NETP.sent.set(n,NET.now);}
@@ -607,7 +606,7 @@ function netCommit(m){
   if(m.mg)netMechSet(m.mg);
   if(m.v)netVenueCommit(m.v,NET.rt!==null?NET.rt:NET.now-NET.off-NET.dly);
   if(m.vh)netVenueHPSet(m.vh);
-  if(m.sc){score=m.sc[0];kills=m.sc[1];RAMP.cars=m.sc[2]||0;RAMP.best=m.sc[3]||0;RAMP.nB=m.sc[4]||0;RAMP.nR=m.sc[5]||0;}
+  if(m.sc){score=m.sc[0];kills=m.sc[1];RAMP.cars=m.sc[2]||0;RAMP.nB=m.sc[3]||0;RAMP.nR=m.sc[4]||0;}
   if(m.w)netWorld(m.w);
   if(m.k)netClockSet(m.k);
   if(NET.cur&&NET.cur.tt<m.tt)NET.prev=NET.cur;NET.cur=m;
