@@ -128,6 +128,6 @@ const sug=await picked.catch(()=>null);await p.waitForTimeout(4500);
 check('the picker suggests the name typed',sug==='Mango Bay.json',sug);
 check('the file world played: its seed',await seed()===4242,await seed());check('and started',await inGame());await toTitle();
 r=await panel();check('the file listed, playing; Kiwi Town kept',r.some(x=>x.name==='picked.json'&&x.cur&&/^Playing/.test(x.info))&&r.some(x=>x.name==='Kiwi Town'&&!x.cur),r);
-check('the file holds the new world',await p.evaluate(async k=>{const root=await navigator.storage.getDirectory(),h=await root.getFileHandle('picked.json'),t=await (await h.getFile()).text();const o=JSON.parse(t);const d=o.data||o;return JSON.parse(d[k]).seed;},SAVE_KEY)===4242);
+check('the file holds the new world',await p.evaluate(async k=>{const root=await navigator.storage.getDirectory(),h=await root.getFileHandle('picked.json'),t=await window.__gsg('svFileText')(await h.getFile());const o=JSON.parse(t);const d=o.data||o;return JSON.parse(d[k]).seed;},SAVE_KEY)===4242);
 console.log(errs.join('\n')||'no page errors');
 console.log(bad?'FAILED '+bad:'all ok');await b.close();process.exit(bad?1:0);})();
