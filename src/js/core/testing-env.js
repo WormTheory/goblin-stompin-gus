@@ -407,7 +407,9 @@ for(const b of document.querySelectorAll('#tpN [data-n]'))b.addEventListener('cl
 // it's played (worldStart, core/new-city.js), except where it's been chosen already: the Testing Environment, a tab
 // joining someone online (it was reloaded to build their world), or a page that can't draw the title screen's own
 // backdrop (no WebGL, or the tests' stand-in), whose title shows the city instead. ----
-if(!load())seed=(Math.random()*1e9)|0;
+// (no world saved yet: a new one, and its record saved straight away, so a reload before anything's changed is still
+// the same world rather than another seed. Not a guest's online, saveBlocked, whose world is the host's)
+if(!load()){seed=(Math.random()*1e9)|0;if(!saveBlocked)try{localStorage.setItem(SAVE_KEY,saveText());}catch(e){}}
 playLoad();   // (the score, this rampage, the clock and weather as they were: ui/play-save.js)
 if(TENV)trInstall();
 resize();

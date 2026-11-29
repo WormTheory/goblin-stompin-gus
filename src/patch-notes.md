@@ -79,6 +79,7 @@
 - Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).
 - The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).
 - The game opens straight onto the title screen without building a world first, so it starts quicker. A world is only built when you press its Play (or New world's Play), behind a loading screen.
+- A brand-new world is saved as soon as it's made, so reloading the game before you've smashed anything brings back the same world instead of a different one.
 - This replaces the menu's New world button and the Browser save / Local save switch.
 - Save now is gone from the pause menu: the game keeps saving by itself as you play.
 - Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.
