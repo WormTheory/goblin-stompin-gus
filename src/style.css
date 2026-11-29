@@ -888,6 +888,12 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 /* the foot of the screen: the version on the title screen, bottom left; paused, at the start of the seed line */
 .pause.title .sn-ver{display:none}
 .updbtn[hidden]{display:none!important}
+/* the hardware acceleration warning, under What's new (ui/gpu-warn.js) */
+.gpuwarn{position:relative;box-sizing:border-box;width:min(340px,44vw);display:flex;flex-direction:column;gap:4px;background:#ffe1d8;color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);padding:9px 30px 9px 12px;font:600 13px/1.35 var(--f-body);text-align:left;transform:rotate(-1.5deg)}
+.gpuwarn[hidden],.pause:not(.title) .gpuwarn{display:none}
+.gpuwarn b{font:400 17px/1.1 var(--f-px);text-transform:uppercase;letter-spacing:.4px}
+.gpuwarn-x{position:absolute;top:3px;right:5px;background:none;border:0;padding:0 4px;font:700 20px/1 var(--f-body);color:var(--ink);cursor:pointer}
+.gpuwarn-x:hover,.gpuwarn-x.padfocus{color:#a3241a}
 .gamepane .updbtn.sticker{border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);background:var(--gus);color:var(--ink);font:400 20px/1 var(--f-px);letter-spacing:.5px;padding:9px 14px;cursor:pointer;text-transform:uppercase;transform:rotate(-3deg)}
 .pause.title.home .updbtn{position:fixed;left:18px;bottom:62px;z-index:2}
 .pause:not(.title) .updbtn{align-self:flex-start;font-size:16px!important;padding:6px 10px!important;transform:none!important}

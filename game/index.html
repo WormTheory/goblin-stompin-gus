@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:54b8d0f27f744b6e99ae6082ace1d51f5d2839f6862a9c439065e34cf760a574 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:876b92f7fe7649fc689856199b4b3aecf3588f588f628c74abffe458a3ed4203 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -905,6 +905,12 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 /* the foot of the screen: the version on the title screen, bottom left; paused, at the start of the seed line */
 .pause.title .sn-ver{display:none}
 .updbtn[hidden]{display:none!important}
+/* the hardware acceleration warning, under What's new (ui/gpu-warn.js) */
+.gpuwarn{position:relative;box-sizing:border-box;width:min(340px,44vw);display:flex;flex-direction:column;gap:4px;background:#ffe1d8;color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);padding:9px 30px 9px 12px;font:600 13px/1.35 var(--f-body);text-align:left;transform:rotate(-1.5deg)}
+.gpuwarn[hidden],.pause:not(.title) .gpuwarn{display:none}
+.gpuwarn b{font:400 17px/1.1 var(--f-px);text-transform:uppercase;letter-spacing:.4px}
+.gpuwarn-x{position:absolute;top:3px;right:5px;background:none;border:0;padding:0 4px;font:700 20px/1 var(--f-body);color:var(--ink);cursor:pointer}
+.gpuwarn-x:hover,.gpuwarn-x.padfocus{color:#a3241a}
 .gamepane .updbtn.sticker{border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);background:var(--gus);color:var(--ink);font:400 20px/1 var(--f-px);letter-spacing:.5px;padding:9px 14px;cursor:pointer;text-transform:uppercase;transform:rotate(-3deg)}
 .pause.title.home .updbtn{position:fixed;left:18px;bottom:62px;z-index:2}
 .pause:not(.title) .updbtn{align-self:flex-start;font-size:16px!important;padding:6px 10px!important;transform:none!important}
@@ -1515,6 +1521,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
       </section>
       <div class="gamefoot">
         <button type="button" class="pnlatest sticker px" id="pnLatest">What's new: Version 0.5.1 <span aria-hidden="true">›</span></button>
+        <div class="gpuwarn" id="gpuWarn" role="alert" hidden><button type="button" class="gpuwarn-x" id="gpuWarnX" aria-label="Dismiss">×</button><b>Hardware acceleration is off</b><span>The game will run slowly. <span id="gpuWarnHow"></span></span></div>
         <div class="note" id="padNote">No controller found</div>
         <div class="note" id="seedNote"></div>
         <div class="vertag px" id="verTag" aria-hidden="true"></div>
@@ -1710,6 +1717,8 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
 <ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
+<h3>Hardware acceleration</h3>
+<ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -1741,7 +1750,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Water</h3>
 <ul><li>Water now pours into holes. Knock out a block under water, or the wall holding it back, and the water flows in and fills the space below, up to its own level. Dig down through the sea bed or a river and the hole floods. It keeps pouring until the space is full, however far the tunnels or caves run, though a small pool only spills what it holds. The sea and rivers never drain.</li><li>Water now has a set amount. Break open an aquarium tank and it drains down to the bottom of the hole while the water runs out across the floor, spreading thin and settling, instead of flooding everything around it up to the tank's waterline.</li><li>Water can be shallow now, from an eighth of a block up, so floods spread out in sheets and puddles rather than solid blocks.</li><li>The sea, rivers and big lakes still never run dry. Dig into a tunnel or cave from the sea bed and it fills right up.</li><li>There's no longer a limit on how much water can pour out of one place.</li><li>Doors swing open to let water through.</li><li>The sides of water show now: shallow water beside deeper water, water at the edge of a spill and water behind glass all draw properly.</li><li>You can swim in spilled water that's deep enough, not just in the sea and rivers.</li><li>Wading through water slows you and goblins down, more the deeper it is.</li><li>Cars slow down in shallow water and get stuck in deep water. Drive into a lake or the sea and the car floats for a few seconds, then sinks nose first to the bottom.</li><li>Spilled water freezes over in winter, even a thin puddle, and thaws again in spring. You can walk on the ice, thin sheets too.</li><li>When winter comes, the ice creeps over the water nearby over the best part of a minute instead of appearing all at once, and the game no longer stalls while it does. Spring melts it the same way.</li><li>Water that's still pouring down doesn't freeze where it hangs in the air: it lands first. Spilled water only freezes once it's settled, a little at a time over half a minute or so, and ice whose water drains away from under it melts and runs off rather than being left hanging.</li><li>Water left lying deep down or high up, like the floor of a crater or a flood up a hill, freezes in winter too, as long as it's open to the sky.</li><li>Bullets break ice, thin sheets too, and grenades bounce off it rather than dropping through.</li><li>No more long stall when winter arrives: the trees losing their leaves, and the ice, are redrawn a little at a time, and each redraw in autumn and winter is about twice as quick again.</li><li>A nuke's ring of rubble buries a thin sheet of water or ice on the ground instead of floating above it, and water beside its crater pours in.</li><li>Water puts out a fire: flood one and it hisses out in a puff of steam.</li><li>Water pouring out from high up shows as a stream all the way down, rather than vanishing and appearing at the bottom.</li><li>Water no longer flickers where it meets weed in an aquarium, glass or a fence.</li><li>Shallow water with a block right over it shows its surface properly.</li><li>The underwater view comes on whenever your eyes are below the water's surface, in shallow water too, and not when they're just above it.</li><li>Dust, smoke, blood, dust devils and shockwave rings under the water look it: the water covers them when you look down at them, and from under the water anything above the surface shows through it.</li><li>Standing in a room as it floods, you float up and swim once it's deep enough, instead of walking along the bottom.</li><li>Goblins caught in a flood swim at the top with their heads out, or wade more slowly where it's shallower, instead of standing underwater.</li><li>A big flood costs far less to draw while it spreads, and the game no longer slows right down in autumn and winter when things are being smashed or water is moving.</li></ul>
 <h3>Nukes</h3>
-<ul><li>A nuke looks the part now: a blinding flash, a fireball that cools from white to red and rolls up into a mushroom cloud on a stem of dust, a ring of dust racing out along the ground, a white dome round the fireball for a moment and a collar round the stem.</li><li>A nuke fired a long way no longer goes off early in mid-air: it flies on until it hits something.</li><li>The cloud drifts off with the wind and thins away over a minute or so. It's mottled in lighter and darker shades rather than one flat colour.</li><li>The fireball swells and rolls over into the mushroom's ring in one smooth movement, rather than sliding from a ball into a ring.</li><li>The mushroom cloud is see-through at its edges like other smoke, its stem flares out into the cap and turns only slowly, the collar round the stem is mottled, and the ring of dust along the ground keeps billowing out, climbing and drifting rather than sitting still. Dust hangs over the whole blast area too, drifting outward, faster the further out it is. The dust settles on the ground under it, down in the crater too, rather than hanging at one height.</li><li>Water, smoke and dust behind the mushroom cloud and the white dome no longer show through in front of them.</li><li>Smoke from fires shows through the nuke's dust, and the dust through the smoke.</li><li>The smoke rising round the edge of the blast fans out, bends over and drifts away rather than standing in columns.</li><li>All smoke now blows with the wind: burning buildings, campfires and wrecked vehicles too.</li><li>The boom and the shaking reach you at the speed of sound, so from far off you see it well before you hear it.</li><li>At night it lights the whole sky and the ground round it orange.</li><li>The mushroom cloud no longer draws over water it's behind: dust down in a flooded crater stays under the water, and from under the water the cloud shows through its surface.</li><li>The nuke's ring of dust rides over shallow water rather than sinking to the bottom, and water behind it shows through it properly.</li></ul>
+<ul><li>A nuke looks the part now: a blinding flash, a fireball that cools from white to red and rolls up into a mushroom cloud on a stem of dust, a ring of dust racing out along the ground, a white dome round the fireball for a moment and a collar round the stem.</li><li>A nuke fired a long way no longer goes off early in mid-air: it flies on until it hits something.</li><li>The cloud drifts off with the wind and thins away over a minute or so. It's mottled in lighter and darker shades rather than one flat colour.</li><li>The fireball swells and rolls over into the mushroom's ring in one smooth movement, rather than sliding from a ball into a ring.</li><li>The mushroom cloud is see-through at its edges like other smoke, its stem flares out into the cap and turns only slowly, the collar round the stem is mottled, and the ring of dust along the ground keeps billowing out, climbing and drifting rather than sitting still. Dust hangs over the whole blast area too, drifting outward, faster the further out it is. The dust settles on the ground under it, down in the crater too, rather than hanging at one height.</li><li>Water, smoke and dust behind the mushroom cloud and the white dome no longer show through in front of them.</li><li>Smoke from fires shows through the nuke's dust, and the dust through the smoke.</li><li>The smoke rising round the edge of the blast fans out, bends over and drifts away rather than standing in columns.</li><li>All smoke now blows with the wind: burning buildings, campfires and wrecked vehicles too.</li><li>The boom and the shaking reach you at the speed of sound, so from far off you see it well before you hear it.</li><li>At night it lights the whole sky and the ground round it orange.</li><li>The mushroom cloud no longer draws over water it's behind: dust down in a flooded crater stays under the water, and from under the water the cloud shows through its surface.</li><li>The nuke's ring of dust rides over shallow water rather than sinking to the bottom, and water behind it shows through it properly.</li><li>The dust in the mushroom cloud's stem climbs into the cap much more slowly.</li></ul>
 <h3>Screen layout</h3>
 <ul><li>The Mobile Gear's weapon readouts are narrower and sit just left of the speedometer, rather than stacked above it.</li><li>How much of a settlement you've razed is now a bar curved round the top of the minimap, with the place's name and how much of it is down curved along it (on two lines when the name's long), so the speedometer no longer jumps up to make room for a card. It stays up for 5 seconds after you leave a place, then fades away, unless you walk into another place, which takes over at once.</li><li>Your controls on foot are now listed down the left of the screen, one to a line, where a vehicle's go, and they stay there rather than fading away. In a vehicle its own controls take their place.</li><li>Next and previous weapon are one line in the controls list now, "switch weapon", shown as the scroll wheel or the D-pad's left and right.</li><li>Settings' Display tab has a Hide controls switch, which hides the controls list down the left, on foot and in vehicles.</li><li>The time of day is gone from the card beside the clock, which now shows just the day and season. It's in the debug menu's Info pane instead, as a clock time (and whether time's paused) beside the time of day.</li></ul>
 <h3>Profiler</h3>
@@ -2465,7 +2474,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='ad746c911ec4';
+const GAME_VER='0.5.1',GAME_BUILD='de575ef1e4a3';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -25735,7 +25744,7 @@ function bbFxTick(dt){
         lit(bbVar(_bbc,a,b,d,0.16)).lerp(bbHeat(Tm,_bbc2),1-sk);put(x,y,z,sz*(1+0.4*k),_bbc,(0.85-0.35*(rr-0.55)/0.45*k)*(1-bbSm(55,100,T)));}}
     // ---- the stem: dust drawn up from the ground into the cap, leaning with it ----
     const gro=bbSm(1.2,5,T),top=capH-rt*0.7;
-    for(let j=0;j<700&&nc<BBF_N;j++){const o=(2000+j)*4,a=sd[o],b=sd[o+1],c=sd[o+2],d=sd[o+3],hf=(a+T*0.08)%1;if(hf>gro)continue;
+    for(let j=0;j<700&&nc<BBF_N;j++){const o=(2000+j)*4,a=sd[o],b=sd[o+1],c=sd[o+2],d=sd[o+3],hf=(a+T*0.02)%1;if(hf>gro)continue;   // (the dust climbs slowly, a fiftieth of the way up a second, as a real stem does)
       const sz=cube*(0.9+0.5*d)*1.2*(1-bbSm(45+30*d,80+20*d,T));if(sz<0.05)continue;
       // (flaring out at the top into the underside of the ring, loose and thinning there)
       const fl=bbSm(0.74,1,hf),y=CL.y+hf*(top-CL.y)+fl*rt*0.45*(d-0.35),wid=R*0.045*(1+(1-hf)*(1-hf)*1.6)*(0.4+0.6*Math.sqrt(c))+fl*fl*(Rt*k*0.6+rt*0.25)*(0.3+0.7*c),ang=2*Math.PI*b+T*0.04*(1-0.6*fl),lean=k*hf*hf;
@@ -36600,6 +36609,47 @@ document.getElementById('updBtn').addEventListener('click',async()=>{
 updCheck();
 // (and again now and then, for a game left open: every half hour)
 {const iv=setInterval(updCheck,30*60*1000);if(iv&&iv.unref)iv.unref();}
+// ---------- Hardware acceleration is off ----------
+// With the browser's graphics acceleration turned off (or the graphics card blocked by it), WebGL still works but is
+// drawn by the processor instead (SwiftShader in Chrome and Edge, llvmpipe on Linux, Microsoft Basic Render Driver on
+// Windows), at a few frames a second. The game can't turn it back on, so the title screen says how, until it's
+// dismissed. Two signs, either one enough: the renderer's name, and the browser refusing a context that asks to fail
+// on a big performance hit (the one sign left where a browser hides the renderer's name).
+const GPUW={key:'gsg-gpuwarn-off'};
+function gpuSoftName(){
+  try{const gl=renderer.getContext();if(!gl||!gl.getParameter)return '';
+    const ext=gl.getExtension&&gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'');}catch(e){return '';}
+}
+function gpuIsSoft(name){
+  if(/swiftshader|llvmpipe|softpipe|lavapipe|basic render|software/i.test(name))return true;
+  // (a context of its own for the second sign, let go of straight away so it doesn't count against the browser's limit)
+  try{const c=document.createElement('canvas');if(!c.getContext)return false;
+    if(!c.getContext('webgl',{failIfMajorPerformanceCaveat:true})){
+      const plain=c.getContext('webgl');if(!plain)return false;
+      const l=plain.getExtension&&plain.getExtension('WEBGL_lose_context');if(l)l.loseContext();return true;}
+  }catch(e){}
+  return false;
+}
+// (where the switch is, by browser: Edge says "Edg/", and Chrome's path does for the rest of Chromium)
+function gpuHowTo(){
+  const ua=navigator.userAgent||'';
+  if(/Firefox\//.test(ua))return 'In Settings › General › Performance, untick Use recommended performance settings, tick Use hardware acceleration, then restart Firefox.';
+  if(/Edg\//.test(ua))return 'Turn on Use graphics acceleration in Settings › System and performance, then restart Edge.';
+  return 'Turn on Use graphics acceleration in Settings › System, then restart your browser.';
+}
+function gpuWarnInit(){
+  const box=document.getElementById('gpuWarn');if(!box||typeof navigator==='undefined')return;
+  const name=gpuSoftName();
+  let off='';try{off=localStorage.getItem(GPUW.key)||'';}catch(e){}
+  if(off&&off===(name||'?'))return;   // (dismissed on this same renderer: a new one asks again)
+  if(!gpuIsSoft(name))return;
+  document.getElementById('gpuWarnHow').textContent=gpuHowTo();
+  box.hidden=false;
+}
+document.getElementById('gpuWarnX').addEventListener('click',()=>{document.getElementById('gpuWarn').hidden=true;
+  try{localStorage.setItem(GPUW.key,gpuSoftName()||'?');}catch(e){}});
+gpuWarnInit();
 // ---- A world's settings as one line of text: the seed, every World Generator setting and where you start, so a world
 // made in the World Generator can be copied and pasted into New world. 'GSG-WG1:' then the JSON in base64url (letters,
 // digits, - and _ only, so chat apps and mail can't curl its quotes or break it in two). The World Generator uses this

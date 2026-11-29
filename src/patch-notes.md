@@ -84,6 +84,10 @@
 - New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.
 - View Worlds replaces the menu's New world button and the Browser save / Local save switch.
 
+### Hardware acceleration
+
+- If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.
@@ -283,6 +287,7 @@
 - At night it lights the whole sky and the ground round it orange.
 - The mushroom cloud no longer draws over water it's behind: dust down in a flooded crater stays under the water, and from under the water the cloud shows through its surface.
 - The nuke's ring of dust rides over shallow water rather than sinking to the bottom, and water behind it shows through it properly.
+- The dust in the mushroom cloud's stem climbs into the cap much more slowly.
 
 ### Screen layout
 
