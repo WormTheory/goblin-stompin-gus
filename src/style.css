@@ -1403,5 +1403,5 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
   .cs-row{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-card{min-height:0}
 }
 @container pmenu (max-width:780px){.card{grid-template-columns:1fr;padding:20px}}
-/* waiting on the other player's menu: their panel says so, with no Pause menu button */
-.ppause.wait .pmenu{display:none}
+/* the other player's menu, still, while this one's live (menuSnap) */
+.pause.msnap{z-index:5}

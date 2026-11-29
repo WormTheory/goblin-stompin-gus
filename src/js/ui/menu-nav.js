@@ -229,6 +229,5 @@ function promptTick(dt){
   // a paused co-op player's own panel: their controller (or, for Gus, the mouse)
   for(const p of players){if(!p.active||!p.paused||!p.ui.pprompts)continue;
     const pad=p.idx===1||inputKind==='pad';
-    const wait=p.ui.ppause.classList.contains('wait');   // (waiting for the other's menu: no Pause menu button to press)
-    setPrompts(p.ui.pprompts,pad?(wait?[[['A'],'Resume']]:[[['A'],'Resume'],[['Y'],'Pause menu']]):wait?[[['KEY:Esc'],'Resume']]:[[['LMB'],'Select'],[['KEY:Enter'],'Resume']]);}
+    setPrompts(p.ui.pprompts,pad?[[['A'],'Resume'],[['Y'],'Pause menu']]:[[['LMB'],'Select'],[['KEY:Enter'],'Resume']]);}
 }

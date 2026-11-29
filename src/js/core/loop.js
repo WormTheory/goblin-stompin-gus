@@ -184,7 +184,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
     fk.hidden=!(playing&&!p.drv);
     if(!fk.hidden){const txt=touchMode&&!p.pad?(p.gob?'BITE attacks  ·  STOMP throws a grenade  ·  JUMP  ·  tap DASH to dash, hold to sprint':'Hold STOMP  ·  BITE  ·  JUMP  ·  tap DASH to dash, hold to '+(abilOf(p).trample?'trample':'sprint')):bindHint(!!p.pad,p);if(fk._s!==txt){fk._s=txt;fk.innerHTML=keysHTML(txt);}}
   }
-  for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':p.ui.ppause.classList.contains('wait')?`Your menu opens when ${charName(o)}'s closes.`:o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
+  for(const p of act){if(!p.paused)continue;const o=act.find(q=>q!==p);const txt=!o?'':o.paused?'Both paused. The city is frozen.':`The city keeps going while ${charName(o)} plays.`;if(p.ui.pstatus.textContent!==txt)p.ui.pstatus.textContent=txt;}
   const pol=cars.some(c=>c.alive&&c.police&&c.hunter);
   updateSiren(dt);promptTick(dt);safe('pops',()=>popTick(dt));safe('prompts',promptsTick);
   // (the score, big, top left; under it the goblins slain, and a sticker for a police pursuit)

@@ -87,7 +87,7 @@
 - M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.
 - The online quick chat no longer has D-pad up: give it a button in Controls if you use it.
 - In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.
-- If you pause while the other player's menu is open, your menu opens as soon as theirs closes.
+- Both players can be in their menus at once, and only then does the game pause.
 
 ### Hardware acceleration
 

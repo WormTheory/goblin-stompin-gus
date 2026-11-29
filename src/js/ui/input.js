@@ -43,33 +43,69 @@ function startPlay(mode,fromPad){
   if(netOn()&&P2.net)mode='net';   // (online, player two's seat is someone else's: Play just carries on)
   if(mode==='coop'){coop=true;activateP2();}
   else if(mode==='solo'){coop=false;deactivateP2();}
-  menuOpen=false;atTitle=false;MENU_HALF=false;MAP_DIRECT=false;for(const p of players){p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;}
+  menuOpen=false;atTitle=false;MENU_HALF=false;MAP_DIRECT=false;menuSnapsClear();for(const p of players){p.paused=false;p.ui.ppause.hidden=true;}
   pauseEl.hidden=true;pausePlace();playing=true;begun=true;hintTime=14;menuMode();
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audioWanted=true;if(!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
   if(!fromPad)wantLock();
 }
 let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the same press, e.g. the one that let the mouse go)
 // Split screen: a player's pause menu opens over their own half of the screen (MENU_HALF, placed by pausePlace), and
-// only they stop (p.paused): the city keeps going while the other plays on. There's the one menu, so a player who
-// pauses while the other's is up waits on their own half (their panel, .ppause.wait) and has it the moment it's closed
-// (menuClose). Player two in a window of their own (split 'win') still gets the old panel there, with Pause menu on it,
-// since the menu can't go into that window.
+// only they stop (p.paused): the city keeps going while the other plays on, and stops once both are in their menus.
+// The page has the one menu, so with both open it's live for one player (menuBy) and the other's half shows a still
+// copy of theirs (p.msnap, made by menuSnap, with what it was showing kept in p.mst). The moment that player does
+// anything in it (their controller, or the keyboard and mouse if they're theirs) the live menu moves over to them
+// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') still gets
+// the old panel there, with Pause menu on it, since the menu can't go into that window.
 var MENU_HALF=false;
 const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb');
 function menuHalfOn(){return MENU_HALF&&menuOpen&&!atTitle;}
+// (in a menu on their half: the live one, or a still copy)
+function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
 // (the menu has the keyboard: it's open, and not over the other player's half while the keyboard plays on)
-function kbMenu(){return menuOpen&&!(menuHalfOn()&&menuBy!==kbP());}
+function kbMenu(){return menuOpen&&(!menuHalfOn()||menuBy===kbP()||!!kbP().mst);}
 function pausePlace(){
   const h=menuHalfOn()&&menuBy&&menuBy.ui,st=pauseEl.style;
   pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');
   if(h){const v=menuBy.ui.view.style;st.left=v.left;st.top=v.top;st.width=v.width;st.height=v.height;}else st.left=st.top=st.width=st.height='';
+  for(const q of players)if(q.msnap){const v=q.ui.view.style,s=q.msnap.style;s.left=v.left;s.top=v.top;s.width=v.width;s.height=v.height;}
+}
+// (an element's place in the menu, child by child, to find its twin in the other copy)
+function elPath(el,root){if(!el||!root.contains(el)||el===root)return null;const P=[];while(el&&el!==root){P.unshift([...el.parentNode.children].indexOf(el));el=el.parentNode;}return P;}
+function elAt(P,root){if(!P)return null;let el=root;for(const i of P)el=el&&el.children[i];return el||null;}
+function menuSave(){const pane=document.querySelector('.main .tabpane:not([hidden])');
+  return {tab:curTab,from:SUB_FROM,setLast,map:MAP_DIRECT,focus:elPath(document.activeElement,pauseEl),scroll:pane?pane.scrollTop:0,mapv:Object.assign({},MAPV)};}
+// The still copy: the menu cloned as it is, ids and all (the live one comes first in the page, so it's still the one
+// getElementById and the styles find), its pictures copied over, nothing in it focusable. A click on it, by whoever has
+// the mouse and it's theirs, moves the live menu there and clicks the same thing in it.
+function menuSnap(p){
+  const s=pauseEl.cloneNode(true);s.classList.add('msnap');s.setAttribute('aria-hidden','true');
+  const a=pauseEl.querySelectorAll('canvas'),b=s.querySelectorAll('canvas');a.forEach((c,i)=>{try{if(c.width&&c.height)b[i].getContext('2d').drawImage(c,0,0);}catch(e){}});
+  for(const e of s.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
+  s.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(p!==kbP()||!p.mst)return;const P=elPath(e.target,s);menuLive(p);const el=elAt(P,pauseEl);if(el&&el!==pauseEl&&el.click)el.click();},true);
+  s.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();},true);
+  pauseEl.after(s);return s;
+}
+function menuSnapsClear(){for(const q of players){if(q.msnap)q.msnap.remove();q.msnap=null;q.mst=null;}}
+// (p's menu, still till now, becomes the live one; the live one's owner's is left as a still copy)
+function menuLive(p){
+  if(!menuHalfOn()||p===menuBy||!p.mst)return;
+  const o=menuBy,st=menuSave();o.msnap=menuSnap(o);o.mst=st;
+  const s=p.mst;p.mst=null;if(p.msnap){p.msnap.remove();p.msnap=null;}
+  menuRestore(p,s);
+}
+function menuRestore(p,s){
+  menuBy=p;menuSeat();renderChar();showTab(s.tab);SUB_FROM=s.from;setLast=s.setLast;MAP_DIRECT=s.map;
+  if(s.tab==='map'&&s.mapv)Object.assign(MAPV,s.mapv);   // (showTab re-centres the map: back where they'd left it)
+  renderRampage();menuMode();pausePlace();
+  const pane=document.querySelector('.main .tabpane:not([hidden])');if(pane)pane.scrollTop=s.scroll;
+  const el=elAt(s.focus,pauseEl),f=el&&el.offsetParent!==null?el:document.getElementById(curTab==='game'?'resumeBtn':'subBack');
+  if(f){if(p===kbP()&&inputKind!=='pad')f.focus({preventScroll:true});else padFocus(f);}
 }
 function menuClose(fromPad){
-  const p=menuBy;menuOpen=false;MENU_HALF=false;MAP_DIRECT=false;pauseEl.hidden=true;pausePlace();
-  if(p)p.paused=false;
-  const w=players.find(q=>q!==p&&q.active&&q.paused&&q.ui.ppause.classList.contains('wait'));   // (the other's turn)
-  if(w){if(w.waitMap)openMapFor(w);else pause(w);return;}
-  if(curTab!=='game')showTab('game');else menuMode();
+  const p=menuBy;if(p)p.paused=false;MAP_DIRECT=false;
+  const o=players.find(q=>q!==p&&q.mst);   // (the other's menu is still up: theirs becomes the live one)
+  if(o){const s=o.mst;o.mst=null;if(o.msnap){o.msnap.remove();o.msnap=null;}menuRestore(o,s);}
+  else{menuOpen=false;MENU_HALF=false;pauseEl.hidden=true;pausePlace();if(curTab!=='game')showTab('game');else menuMode();}
   if(p===kbP()&&!fromPad)wantLock();
   try{if(audio&&!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
 }
@@ -78,11 +114,14 @@ function menuClose(fromPad){
 var MAP_DIRECT=false;
 function openMapFor(p){
   if(atTitle||!begun||!p||!p.active)return;
-  if(menuOpen&&menuBy!==p){if(halfSplit()){p.waitMap=true;pausePlayer(p,true);}return;}
-  if(!menuOpen)pause(p);
-  p.waitMap=false;openSub('map','tabBtnMap');MAP_DIRECT=true;
+  if(menuOpen&&menuBy!==p&&!(menuHalfOn()&&halfSplit()))return;   // (the whole screen's menu is someone else's)
+  if(p.mst)menuLive(p);else if(!menuOpen||menuBy!==p)pause(p);
+  openSub('map','tabBtnMap');MAP_DIRECT=true;
 }
 // (a vehicle whose own controls use one of the map's keys or buttons keeps it: the map waits till you're out)
+// (a controller just did something: a button pressed, or a stick newly pushed. PAD_WOKE: each controller's stick last time)
+const PAD_WOKE=new Map();
+function padWoke(s){const ax=s.p.axes,d=ax.some(a=>Math.abs(a||0)>0.55),was=PAD_WOKE.get(s.p.index);PAD_WOKE.set(s.p.index,d);return s.pr.some(Boolean)||d&&!was;}
 function mapFree(p,dev){const cx=p&&p.drv&&!p.drv.jack&&drvCtx(p.drv);if(!cx)return true;const M=BINDS.map[dev];
   return !ACTS.some(a=>a.ctx===cx&&BINDS[a.id][dev].some(v=>M.includes(v)));}
 // Whose pause menu it is (menuBy): in split-screen co-op either player can open the whole menu, from their own pause
@@ -150,7 +189,7 @@ function menuMode(){
 // comes back, Gus stomping along again; Play carries on from there.
 function toTitle(){
   if(menuP2())return;
-  atTitle=true;MENU_HALF=false;MAP_DIRECT=false;for(const p of players){p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;}pausePlace();
+  atTitle=true;MENU_HALF=false;MAP_DIRECT=false;menuSnapsClear();for(const p of players){p.paused=false;p.ui.ppause.hidden=true;}pausePlace();
   showTab('game');renderRampage();
   const pb=document.getElementById('play');if(inputKind==='pad')padFocus(pb);else pb.focus({preventScroll:true});
 }
@@ -211,12 +250,21 @@ document.getElementById('devLink').addEventListener('click',()=>openSub('dev','d
 addEventListener('keydown',e=>{if(!kbMenu()||BIND_CAP||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'&&t.type!=='checkbox'||t.tagName==='TEXTAREA'))return;
   if(curTab==='map'&&!atTitle&&begun&&BINDS.map.kb.includes(e.code)){e.preventDefault();startPlay(null);return;}   // (the map's key on the Map: back to the game)
   if(e.code==='KeyQ'||e.code==='KeyE'){e.preventDefault();subStep(e.code==='KeyE'?1:-1);}});
-// (the keyboard playing on beside the other player's menu: its keys mustn't press the menu's buttons, which have
-// the focus for that player's controller)
-for(const t of ['keydown','keyup'])addEventListener(t,e=>{if(menuHalfOn()&&menuBy!==kbP()&&!BIND_CAP&&pauseEl.contains(document.activeElement))e.preventDefault();},true);
-function pause(by){menuBy=by&&by.ui?by:P1;pauseAt=performance.now();SUB_FROM=null;MAP_DIRECT=false;if(curTab!=='game')showTab('game');   // (the pause menu always opens on its own buttons)
+// Split screen, the keyboard's player in a menu of their own: a key moves the live menu to them first (a key that
+// would press a button only does that, as what's highlighted has just changed under it). The keyboard playing on
+// beside the other player's menu: its keys mustn't press that menu's buttons, which have the focus for their controller.
+for(const t of ['keydown','keyup'])addEventListener(t,e=>{if(!menuHalfOn()||BIND_CAP)return;const k=kbP();
+  if(k.mst){if(t==='keydown'){menuLive(k);if(['Enter','NumpadEnter','Space'].includes(e.code))e.preventDefault();}return;}
+  if(menuBy!==k&&pauseEl.contains(document.activeElement))e.preventDefault();},true);
+// (and the mouse, which is the keyboard's player's, doesn't work the other player's menu)
+for(const t of ['pointerdown','click'])pauseEl.addEventListener(t,e=>{if(e.isTrusted&&menuHalfOn()&&menuBy!==kbP()&&!touchMode){e.preventDefault();e.stopPropagation();}},true);
+function pause(by){by=by&&by.ui?by:P1;
+  if(by.mst){menuLive(by);return;}
+  // (split screen, the other player's menu up: it stays up on their half, still, while this player's opens on theirs)
+  if(menuHalfOn()&&menuBy&&menuBy!==by&&halfSplit()){const o=menuBy;o.mst=menuSave();o.msnap=menuSnap(o);}
+  menuBy=by;pauseAt=performance.now();SUB_FROM=null;MAP_DIRECT=false;if(curTab!=='game')showTab('game');   // (the pause menu always opens on its own buttons)
   MENU_HALF=halfSplit()&&!atTitle;const kb=!MENU_HALF||menuBy===kbP();   // (split screen: over the opener's own half, and only they stop)
-  if(MENU_HALF){menuBy.paused=true;menuBy.waitMap=false;menuBy.ui.ppause.hidden=true;menuBy.ui.ppause.classList.remove('wait');}
+  if(MENU_HALF){menuBy.paused=true;menuBy.ui.ppause.hidden=true;}
   if(TENV)tpShow(true);menuSeat();renderChar();menuOpen=true;if(!MENU_HALF)playing=false;menuMode();if(kb){keys.clear();mHeld.clear();}pauseEl.hidden=false;pausePlace();renderObitCount();if(curTab==='obit'){obitSel=0;renderObits();}if(curTab==='controls')renderControls();if(curTab==='map'){MAPV.cx=null;saveExplored();setTimeout(renderMap,0);}renderRampage();if(kb)unlockMouse();const pf=document.getElementById(curTab==='game'?'resumeBtn':'subBack');if(inputKind==='pad'||!kb)padFocus(pf);else pf.focus();}
 // the browser keeps Esc to let go of the mouse, so letting go is how Esc pauses. But the mouse is also let go when the
 // window loses focus (another window clicked, alt-tab) or the tab is hidden, and that mustn't pause: the game carries on
@@ -239,15 +287,13 @@ document.addEventListener('pointerlockchange',()=>{if(locked()){lockOk=true;lock
   lockLostT=setTimeout(()=>chk(false),LOCK_WAIT);});
 // in co-op each hippo pauses on their own; the city only stops once everyone has paused
 const inCoop=()=>coop&&P2.active;
-function requestPause(p){if(!inCoop())return pause();if(!halfSplit())return pausePlayer(p);
-  if(menuOpen&&menuBy!==p)return pausePlayer(p,true);   // (the other's menu is up: theirs next)
-  pause(p);}
-function pausePlayer(p,wait){
-  p.paused=true;p.ui.ppause.hidden=false;p.ui.ppause.classList.toggle('wait',!!wait);if(p===kbP())pauseAt=performance.now();
+function requestPause(p){if(!inCoop())return pause();if(!halfSplit())return pausePlayer(p);pause(p);}
+function pausePlayer(p){
+  p.paused=true;p.ui.ppause.hidden=false;if(p===kbP())pauseAt=performance.now();
   if(p===kbP()){keys.clear();mHeld.clear();unlockMouse();try{p.ui.pres.focus();}catch(e){}}
 }
 function resumePlayer(p,fromPad){
-  p.paused=false;p.waitMap=false;p.ui.ppause.hidden=true;p.ui.ppause.classList.remove('wait');
+  p.paused=false;p.ui.ppause.hidden=true;
   if(p===kbP()&&!fromPad)wantLock();
   try{if(audio&&!(DT.paused||SPEEDS[DT.speedI]===0))audio.resume();}catch(e){}
 }
@@ -350,13 +396,16 @@ function readInputs(dt){
   if(menuOpen&&BIND_CAP){if(performance.now()-BIND_CAP.t>200)for(const s of st){const i=s.pr.findIndex(Boolean);if(i<0)continue;
       if(BIND_CAP.dev==='pad'){if(PAD_RESERVED.has(i))bindCancel();else setBind(BIND_CAP.id,'pad',BIND_CAP.i,i);}else if(i===1||i===9)bindCancel();break;}
     mTap.clear();return;}
-  let mine=[];const half=menuHalfOn(),owner=menuBy;
+  let mine=[];const half=menuHalfOn(),inM=players.filter(inMenu);
   if(menuOpen){
     // (split screen: the menu answers only the controller of whoever opened it)
-    mine=!inCoop()||!menuBy?st:st.filter(s=>menuBy===P2?S2.includes(s):!S2.includes(s)||!S2.length);
-    // (on their own half, the other player plays on: their controllers carry on below, the menu's owner's don't)
-    menuPad(mine,dt);if(!half){mTap.clear();return;}
-    if(owner===P1)s1=null;else s2=null;}
+    const padsOf=q=>!inCoop()||!q?st:st.filter(s=>q===P2?S2.includes(s):!S2.includes(s)||!S2.length);
+    // (both in their menus: a controller doing something in the still one moves the live menu over to it)
+    const o=half&&players.find(q=>q.mst);if(o&&padsOf(o).some(padWoke))menuLive(o);
+    menuPad(padsOf(menuBy),dt);if(!half){mTap.clear();return;}
+    // (on their own half, a player not in a menu plays on: their controllers carry on below, those in menus' don't)
+    mine=inM.flatMap(padsOf);if(inM.includes(P1))s1=null;if(inM.includes(P2))s2=null;}
+  for(const s of st)padWoke(s);   // (kept up to date for every controller)
   // the debug quick menu: Select on any controller opens it and Select (or B) closes it again; ~ does the same on the
   // keyboard. The game is paused meanwhile, and the controllers drive the menu instead of the hippos. It's one menu
   // however it was opened: either device moves about in it and either closes it. DT.selHeld says the controller was
@@ -386,11 +435,11 @@ function readInputs(dt){
   if(DT.menu||wasOpen&&!DT.menu){s1=null;s2=null;}   // (the press that closes it doesn't also jump or trample)
   if(s1&&s1.b[8])s1=null;if(s2&&s2.b[8])s2=null;   // Select itself never plays
   // a paused player's controller drives their own pause panel
-  const skip=new Set();if(half)skip.add(owner);
+  const skip=new Set(inM);
   for(const [p,s] of [[P1,s1],[P2,s2]]){
     if(!p.active||!p.paused||!s)continue;
     if(s.pr[0]||s.pr[9]){resumePlayer(p,true);skip.add(p);}
-    else if(s.pr[3]&&!p.ui.ppause.classList.contains('wait')){pause(p);break;}
+    else if(s.pr[3]){pause(p);break;}
   }
   if(menuOpen&&!menuHalfOn()){mTap.clear();return;}
   if(!P2.active&&!netOn()&&s2&&(s2.pr[9]||s2.pr[0])){coop=true;activateP2();P2.pad=s2.p;skip.add(P2);}
