@@ -15,7 +15,7 @@ await p.click('#tabBtnCustom');await p.click('#charSel2 .cs-card[data-c="gnash"]
 console.log('title:',await p.evaluate(()=>[...document.querySelectorAll('#charSel2 .cs-card')].map(b=>b.dataset.c+(b.getAttribute('aria-checked')==='true'?' *':'')).join(' / ')+'  |  '+document.getElementById('charNote').textContent),
   ' saved',await p.evaluate(()=>localStorage.getItem('goblin-stompin-gus-character2')));
 await (await p.$('#charSel')).screenshot({path:out+'/mix-title.png'});
-await p.evaluate(()=>document.getElementById('playCoop').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('playCoop').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 const G=()=>window.__G;
 console.log('players:',await p.evaluate(()=>window.__G.players.map(q=>(q.gob?'goblin':'hippo')+' active '+q.active).join(', ')));
 // stand them 5 apart on open ground, facing each other

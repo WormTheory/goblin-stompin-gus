@@ -114,16 +114,16 @@ function menuPad(st,dt){
       if(!cf.hidden&&atTitle)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
       else if(curTab!=='game')backHome();
       else{const op=document.getElementById('onlinePanel'),sp=document.getElementById('savePanel');if(op&&!op.hidden&&op.contains(document.activeElement)){document.getElementById('onlineBtn').click();padFocus(document.getElementById('onlineBtn'));}
-        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById('play'));}
+        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById(SV.coop?'playCoop':'play'));}
         else if(!atTitle&&begun){startPlay(null,true);return;}}   // (B on the pause menu itself: back to the game)
     }
-    if(s.pr[9]){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
+    if(s.pr[9]&&!atTitle){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
     if(s.pr[0]){
       const el=document.activeElement;
       if(!el||!menuCard.contains(el)||el===menuCard){const pb=document.getElementById(!atTitle?'resumeBtn':players[1].active?'playCoop':'play'),fs=menuFocusables();padFocus(fs.includes(pb)?pb:fs[0]);continue;}
       if(el.id==='resumeBtn'){startPlay(null,true);return;}
       if(el.id==='play'&&!svPlayList()){startPlay('solo',true);return;}
-      if(el.id==='playCoop'){startPlay('coop',true);return;}
+      if(el.id==='playCoop'&&!svPlayList()){startPlay('coop',true);return;}
       if(el.matches('input[type=range]'))continue;
       // (A on a character card: that's who you are, and back to the menu: "Ready!")
       if(el.closest('#charRow')){el.click();backHome();continue;}

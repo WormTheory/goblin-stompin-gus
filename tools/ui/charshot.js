@@ -21,7 +21,7 @@ await p.keyboard.press('ArrowDown');await p.waitForTimeout(100);console.log('arr
 await p.keyboard.press('ArrowUp');await p.waitForTimeout(100);console.log('arrow up',JSON.stringify(await state()));
 await p.click('#charSel [data-seat="0"] .cs-card[data-c="gnash"]');
 await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('tabBtnCustom').click());console.log('after a reload',JSON.stringify(await state()));
-await p.click('#subBack');await p.click('#playCoop');await p.waitForTimeout(600);
+await p.click('#subBack');await p.click('#playCoop');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(600);
 console.log('playing co-op, HUD names',await p.evaluate(()=>[...document.querySelectorAll('.view .who')].map(e=>e.textContent+(e.classList.contains('p2')?'(p2)':'')).join(' ')));
 await p.setViewportSize({width:390,height:800});await p.keyboard.press('Escape');await p.evaluate(()=>{document.getElementById('pause').hidden=false;});await p.waitForTimeout(300);
 await p.screenshot({path:out+'/char-phone.png'});

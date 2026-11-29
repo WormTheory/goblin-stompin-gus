@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:fb79f64192ff4203bd756e24addd41f2c62010657b8a07136a52b2d0d31c1d3f -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:f33b88216375d31f641ed77ca3ba53f5a6e9ba3186c17de164f6d0e1f1ae2608 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1706,7 +1706,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Button prompts</h3>
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
-<ul><li>Play on the title screen now shows every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
+<ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
@@ -2464,7 +2464,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='b69ac8519f65';
+const GAME_VER='0.5.1',GAME_BUILD='2714f26908ba';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -21557,16 +21557,16 @@ function menuPad(st,dt){
       if(!cf.hidden&&atTitle)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
       else if(curTab!=='game')backHome();
       else{const op=document.getElementById('onlinePanel'),sp=document.getElementById('savePanel');if(op&&!op.hidden&&op.contains(document.activeElement)){document.getElementById('onlineBtn').click();padFocus(document.getElementById('onlineBtn'));}
-        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById('play'));}
+        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById(SV.coop?'playCoop':'play'));}
         else if(!atTitle&&begun){startPlay(null,true);return;}}   // (B on the pause menu itself: back to the game)
     }
-    if(s.pr[9]){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
+    if(s.pr[9]&&!atTitle){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
     if(s.pr[0]){
       const el=document.activeElement;
       if(!el||!menuCard.contains(el)||el===menuCard){const pb=document.getElementById(!atTitle?'resumeBtn':players[1].active?'playCoop':'play'),fs=menuFocusables();padFocus(fs.includes(pb)?pb:fs[0]);continue;}
       if(el.id==='resumeBtn'){startPlay(null,true);return;}
       if(el.id==='play'&&!svPlayList()){startPlay('solo',true);return;}
-      if(el.id==='playCoop'){startPlay('coop',true);return;}
+      if(el.id==='playCoop'&&!svPlayList()){startPlay('coop',true);return;}
       if(el.matches('input[type=range]'))continue;
       // (A on a character card: that's who you are, and back to the menu: "Ready!")
       if(el.closest('#charRow')){el.click();backHome();continue;}
@@ -32229,7 +32229,7 @@ function escResume(){
     const cf=document.getElementById('confirm');
     if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
     // (Esc closes a card popped out beside the title menu, the worlds or Play online; paused, they aren't shown)
-    for(const [pid,bid] of [['savePanel','play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
+    for(const [pid,bid] of [['savePanel',SV.coop?'playCoop':'play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
       if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
@@ -32240,8 +32240,9 @@ function escResume(){
 }
 for(const p of players){p.ui.pres.addEventListener('click',()=>resumePlayer(p,false));p.ui.pmenu.addEventListener('click',()=>pause(p));}
 document.addEventListener('pointerlockerror',lockFailed);
-document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle();else startPlay('solo');});   // (the title screen's Play: the worlds first, ui/saves.js)
-document.getElementById('playCoop').addEventListener('click',()=>startPlay('coop'));
+// (the title screen's Play and Split screen: the worlds first, ui/saves.js)
+document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle(false);else startPlay('solo');});
+document.getElementById('playCoop').addEventListener('click',()=>{if(svPlayList())svListToggle(true);else startPlay('coop');});
 function look(p,dx,dy,k){
   if(DT.freecam&&p===P1){FC.yaw-=dx*k;FC.pitch=Math.max(-1.5,Math.min(1.5,FC.pitch-dy*k));return;}
   // locked on: sideways mouse flicks switch targets instead of turning the camera
@@ -36389,26 +36390,28 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
   const where=SV.mode==='local'&&SV.rec?(SV.perm==='granted'&&!SV.block?' · saving to '+SV.rec.name:' · saving in this browser until '+SV.rec.name+' can be reached'):'';   // (a browser save goes without saying)
   const t=TENV?`Testing Environment · ${TENV.boxes.length} structure${TENV.boxes.length===1?'':'s'} spawned · seed ${seed}`:`World seed ${seed}${worldCfgSent()?' · custom':''} · endless${where}`;
   sn.textContent='';const v=document.createElement('span');v.className='sn-ver';v.textContent='Version '+GAME_VER+' · ';sn.append(v,t);}
-// ---- The title screen's Play: the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
+// ---- The title screen's Play and Split screen (SV.coop): the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
 // starts it: the one loaded just starts, another is brought in (a reload) and started as the page comes back (SV_GO).
 // Online, in the Testing Environment, or with no list to keep (no IndexedDB), Play just starts ----
 const svPlayList=()=>atTitle&&!!window.indexedDB&&!TENV&&!netOn();
-function svListToggle(){
-  if(!svEl('savePanel').hidden){titlePop(null);return;}
-  svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
+function svListToggle(coop){
+  if(!svEl('savePanel').hidden&&SV.coop===!!coop){titlePop(null);return;}
+  SV.coop=!!coop;svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
   if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
   svPlayFocus();}
 function svPlayFocus(){const b=svEl('saveList').querySelector('.sv-play');if(!b)return;if(inputKind==='pad')padFocus(b);else b.focus({preventScroll:true});}
 function svPlay(x){
-  if(x.cur){const go=()=>{titlePop(null);startPlay('solo',inputKind==='pad');};
+  if(x.cur){const go=()=>{titlePop(null);startPlay(SV.coop?'coop':'solo',inputKind==='pad');};
     if(x.r&&SV.perm!=='granted'){svGo(()=>svConnect(true)).then(go);return;}
     go();return;}
   svGoOn();svGo(()=>x.w?svUseBrowser(x.w):svUseLocal(x.r,null));}
 // (a world chosen, or a new one made, reloads the page: it's started as the page comes back, if that's within a minute)
 const SV_GO='gsg-play-on-load';
-function svGoOn(){try{sessionStorage.setItem(SV_GO,String(Date.now()));}catch(e){}}
-{let t=0;try{t=+sessionStorage.getItem(SV_GO)||0;sessionStorage.removeItem(SV_GO);}catch(e){}
-  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay('solo');},0);}
+// (with how: Split screen's in co-op)
+function svGoOn(){try{sessionStorage.setItem(SV_GO,Date.now()+(SV.coop?' coop':''));}catch(e){}}
+{let v='';try{v=sessionStorage.getItem(SV_GO)||'';sessionStorage.removeItem(SV_GO);}catch(e){}
+  const t=parseInt(v,10)||0;
+  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay(/coop$/.test(v)?'coop':'solo');},0);}
 {
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
@@ -36795,7 +36798,7 @@ document.getElementById('confirmYes').addEventListener('click',()=>{
   for(const p of players)if(p.active)p.hp=20;
   try{localStorage.removeItem(POS_KEY);}catch(e){}playReset();
   boot();save();
-  if(fromNw)startPlay(null);   // (the same players as before: a co-op game carries on in co-op)
+  if(fromNw)startPlay(SV.coop?'coop':null);   // (from Split screen's list in co-op; otherwise the same players as before)
 });
 // ---- every kind of structure the world builds, in groups (the Structures preview and the Testing Environment list them) ----
 const TEST_GROUPS=[

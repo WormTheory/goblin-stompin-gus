@@ -98,7 +98,7 @@ document.getElementById('confirmYes').addEventListener('click',()=>{
   for(const p of players)if(p.active)p.hp=20;
   try{localStorage.removeItem(POS_KEY);}catch(e){}playReset();
   boot();save();
-  if(fromNw)startPlay(null);   // (the same players as before: a co-op game carries on in co-op)
+  if(fromNw)startPlay(SV.coop?'coop':null);   // (from Split screen's list in co-op; otherwise the same players as before)
 });
 // ---- every kind of structure the world builds, in groups (the Structures preview and the Testing Environment list them) ----
 const TEST_GROUPS=[

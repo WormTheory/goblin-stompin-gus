@@ -37,7 +37,7 @@ await p.click('#abilList .tog[data-k="chargePound"]');await p.waitForTimeout(150
 await p.click('#abilList .tog[data-k="pound"]');await p.waitForTimeout(150);
 console.log('saved after player one\'s clicks',await saved());
 // split screen: player two switches theirs in their own menu
-await p.click('#subBack');await p.click('#playCoop');await p.waitForTimeout(500);
+await p.click('#subBack');await p.click('#playCoop');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(500);
 await tap(1,9);await p.waitForTimeout(200);await tap(1,3);await p.waitForTimeout(300);
 await p.click('#tabBtnCustom',{force:true});await p.waitForTimeout(300);
 console.log('player two\'s menu',await shown());

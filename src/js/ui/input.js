@@ -210,7 +210,7 @@ function escResume(){
     const cf=document.getElementById('confirm');
     if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
     // (Esc closes a card popped out beside the title menu, the worlds or Play online; paused, they aren't shown)
-    for(const [pid,bid] of [['savePanel','play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
+    for(const [pid,bid] of [['savePanel',SV.coop?'playCoop':'play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
       if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
@@ -221,8 +221,9 @@ function escResume(){
 }
 for(const p of players){p.ui.pres.addEventListener('click',()=>resumePlayer(p,false));p.ui.pmenu.addEventListener('click',()=>pause(p));}
 document.addEventListener('pointerlockerror',lockFailed);
-document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle();else startPlay('solo');});   // (the title screen's Play: the worlds first, ui/saves.js)
-document.getElementById('playCoop').addEventListener('click',()=>startPlay('coop'));
+// (the title screen's Play and Split screen: the worlds first, ui/saves.js)
+document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle(false);else startPlay('solo');});
+document.getElementById('playCoop').addEventListener('click',()=>{if(svPlayList())svListToggle(true);else startPlay('coop');});
 function look(p,dx,dy,k){
   if(DT.freecam&&p===P1){FC.yaw-=dx*k;FC.pitch=Math.max(-1.5,Math.min(1.5,FC.pitch-dy*k));return;}
   // locked on: sideways mouse flicks switch targets instead of turning the camera

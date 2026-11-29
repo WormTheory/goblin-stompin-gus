@@ -33,6 +33,12 @@ await p.screenshot({path:out+'/worlds-1.png'});
 // the world loaded, its Play: started with no reload
 await p.evaluate(()=>window.__noReload=1);await p.click('#saveList .sv-row.sel .sv-play');await p.waitForTimeout(500);
 check('Play on the world loaded: started, no reload',await inGame()&&await p.evaluate(()=>window.__noReload===1));await toTitle();
+// Split screen: the list too, and its Play starts the world in co-op
+await p.evaluate(()=>document.getElementById('playCoop').click());await p.waitForTimeout(500);
+check('Split screen opens the list',await p.evaluate(()=>!document.getElementById('savePanel').hidden&&!!document.querySelector('#saveList .sv-row.sel .sv-play')));
+await p.click('#saveList .sv-row.sel .sv-play');await p.waitForTimeout(500);
+check('its Play: started in split screen',await inGame()&&await p.evaluate(()=>window.__gsg('players[1].active')));
+await p.evaluate(()=>window.__gsg('deactivateP2')());await toTitle();
 // smash something, so switching back can be checked
 await p.evaluate(()=>{const G=window.__gsg,P=G('P1');G('crush')(P.pos.x+20,G('G')+1,P.pos.z+20,4,-4,6);G('save')();});await p.waitForTimeout(6000);
 const ed1=await p.evaluate(()=>window.__gsg('chunkEdits').size);

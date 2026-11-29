@@ -322,26 +322,28 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
   const where=SV.mode==='local'&&SV.rec?(SV.perm==='granted'&&!SV.block?' · saving to '+SV.rec.name:' · saving in this browser until '+SV.rec.name+' can be reached'):'';   // (a browser save goes without saying)
   const t=TENV?`Testing Environment · ${TENV.boxes.length} structure${TENV.boxes.length===1?'':'s'} spawned · seed ${seed}`:`World seed ${seed}${worldCfgSent()?' · custom':''} · endless${where}`;
   sn.textContent='';const v=document.createElement('span');v.className='sn-ver';v.textContent='Version '+GAME_VER+' · ';sn.append(v,t);}
-// ---- The title screen's Play: the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
+// ---- The title screen's Play and Split screen (SV.coop): the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
 // starts it: the one loaded just starts, another is brought in (a reload) and started as the page comes back (SV_GO).
 // Online, in the Testing Environment, or with no list to keep (no IndexedDB), Play just starts ----
 const svPlayList=()=>atTitle&&!!window.indexedDB&&!TENV&&!netOn();
-function svListToggle(){
-  if(!svEl('savePanel').hidden){titlePop(null);return;}
-  svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
+function svListToggle(coop){
+  if(!svEl('savePanel').hidden&&SV.coop===!!coop){titlePop(null);return;}
+  SV.coop=!!coop;svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
   if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
   svPlayFocus();}
 function svPlayFocus(){const b=svEl('saveList').querySelector('.sv-play');if(!b)return;if(inputKind==='pad')padFocus(b);else b.focus({preventScroll:true});}
 function svPlay(x){
-  if(x.cur){const go=()=>{titlePop(null);startPlay('solo',inputKind==='pad');};
+  if(x.cur){const go=()=>{titlePop(null);startPlay(SV.coop?'coop':'solo',inputKind==='pad');};
     if(x.r&&SV.perm!=='granted'){svGo(()=>svConnect(true)).then(go);return;}
     go();return;}
   svGoOn();svGo(()=>x.w?svUseBrowser(x.w):svUseLocal(x.r,null));}
 // (a world chosen, or a new one made, reloads the page: it's started as the page comes back, if that's within a minute)
 const SV_GO='gsg-play-on-load';
-function svGoOn(){try{sessionStorage.setItem(SV_GO,String(Date.now()));}catch(e){}}
-{let t=0;try{t=+sessionStorage.getItem(SV_GO)||0;sessionStorage.removeItem(SV_GO);}catch(e){}
-  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay('solo');},0);}
+// (with how: Split screen's in co-op)
+function svGoOn(){try{sessionStorage.setItem(SV_GO,Date.now()+(SV.coop?' coop':''));}catch(e){}}
+{let v='';try{v=sessionStorage.getItem(SV_GO)||'';sessionStorage.removeItem(SV_GO);}catch(e){}
+  const t=parseInt(v,10)||0;
+  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay(/coop$/.test(v)?'coop':'solo');},0);}
 {
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
