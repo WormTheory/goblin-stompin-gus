@@ -22,7 +22,13 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'  ok   ':'  BAD  ')+t);};
     return [...n.values()].filter(v=>v>=4).length;});p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(m.text());});
   const settle=async()=>{await p.waitForFunction(()=>document.getElementById('msg').hidden,null,{timeout:300000,polling:50});
     for(;;){await p.waitForTimeout(150);if(await p.evaluate(()=>document.getElementById('busy').hidden)){await p.waitForTimeout(500);if(await p.evaluate(()=>document.getElementById('busy').hidden))return;}}};
-  const tipAt=async(x,y)=>{await p.mouse.move(x,y);await p.mouse.move(x+1,y);await p.waitForTimeout(600);return p.evaluate(()=>document.getElementById('tip').innerText.replace(/\n/g,' | '));};
+  // (the ground's line comes from the worker, which may first have to work the place out again: zoomed far out, it lets
+  // go of what it's kept every so many tiles, so it doesn't run out of memory. So it's waited for, up to 8 s)
+  const TER_RE=/Kingdom|Principality|Duchy|Republic|Free State|Nation|Empire|Commonwealth|Confederacy|Federation|Theocracy|Tribal|Khanate|Chiefdom|Dominion|Horde/;
+  const tipAt=async(x,y)=>{await p.mouse.move(x,y);await p.mouse.move(x+1,y);await p.waitForTimeout(600);const t0=Date.now();
+    await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('tip').innerText),TER_RE.source,{timeout:8000,polling:50}).catch(()=>{});
+    if(Date.now()-t0>100)console.log('  (hover answered '+(Date.now()-t0+600)+' ms after the pointer stopped)');
+    return p.evaluate(()=>document.getElementById('tip').innerText.replace(/\n/g,' | '));};
   let t0=Date.now();await p.goto(base);await p.waitForTimeout(1500);
   if(stale){ok(false,'the page asked for the plain worker address, which a cache may answer with an old copy');await b.close();srv.kill();console.log('1 BAD');process.exit(1);}
   await settle();console.log('map settled in',Date.now()-t0,'ms');
@@ -32,7 +38,7 @@ let bad=0;const ok=(c,t)=>{if(!c)bad++;console.log((c?'  ok   ':'  BAD  ')+t);};
   // (zoomed out a little so several territories show)
   await p.evaluate(()=>{for(let i=0;i<3;i++)document.getElementById('zout').click();});t0=Date.now();await settle();console.log('zoomed out, settled in',Date.now()-t0,'ms');
   if(out)await p.screenshot({path:out+'/wg_territories.png'});
-  const tip=await tipAt(900,450);console.log('  hover:',tip);ok(/Kingdom|Principality|Duchy|Republic|Free State|Nation|Empire|Commonwealth|Confederacy|Federation|Theocracy|Tribal|Khanate|Chiefdom|Dominion|Horde/.test(tip),'hover names a territory');
+  const tip=await tipAt(900,450);console.log('  hover:',tip);ok(TER_RE.test(tip),'hover names a territory');
   // (the sliders: Size 2, no new game loaded)
   const w0=await p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>/index\.html/.test(e.name)).length);
   await p.evaluate(()=>{document.getElementById('terbox').open=true;const i=document.getElementById('sea_ter');i.value=2;i.dispatchEvent(new Event('input'));i.dispatchEvent(new Event('change'));});

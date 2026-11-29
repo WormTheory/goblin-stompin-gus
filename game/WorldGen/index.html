@@ -150,7 +150,7 @@ function call(m,w){return new Promise((a,b)=>{m.id=++wid;P.set(wid,[a,b]);(w||W)
 const WK_URL='gen-worker.js?t='+Date.now().toString(36);
 function worker(){const w=new Worker(WK_URL);w.onmessage=e=>{const p=P.get(e.data.id);if(!p)return;P.delete(e.data.id);e.data.err!==undefined?p[1](e.data.err):p[0](e.data.ok);};return w;}
 // ---- what's been worked out so far, by tile ----
-let LANDT=new Map(),CLIMT=new Map(),SITET=new Map(),DET=new Map(),setsAll=new Map(),bases=[],navy=[],cvs=[],rivers=[];
+let sitesSorted=true,LANDT=new Map(),CLIMT=new Map(),SITET=new Map(),DET=new Map(),setsAll=new Map(),bases=[],navy=[],cvs=[],rivers=[],RIVK=new Set();
 // (the territories, by tile: each its picture and borders, from the worker's ter op; TERI each territory's name, colour,
 // capital and where its land's middle is, so far as its tiles have come in)
 let TERT=new Map(),TERI=new Map(),terTT=0;
@@ -163,7 +163,7 @@ async function start(seed){
   const keep=W&&W.ok&&!W.pend&&(!LW||LW===W||!LW.pend);
   if(!keep){if(W)W.terminate();if(LW&&LW!==W)LW.terminate();W=null;LW=null;}
   const g=++gen;ready=false;P.forEach(p=>p[1]('stopped'));P=new Map();
-  LANDT=new Map();CLIMT=new Map();SITET=new Map();DET=new Map();setsAll=new Map();terReset();bases=[];navy=[];cvs=[];rivers=[];selected=null;placeEl.hidden=true;busy=0;lbusy=0;
+  LANDT=new Map();CLIMT=new Map();SITET=new Map();DET=new Map();setsAll=new Map();terReset();bases=[];navy=[];cvs=[];rivers=[];RIVK=new Set();INFL.clear();selected=null;placeEl.hidden=true;busy=0;lbusy=0;
   msg.textContent='Loading the game…';msg.hidden=false;draw();
   // (the Noise view: one worker, and nothing built worked out; the map's land worker, if there is one, kept idle meanwhile)
   if(!W)W=worker();if(!NZ.on&&!LW)LW=worker();const lite=NZ.on;W.full=!lite;W.dirty=false;W.cfgS=JSON.stringify(seaSent()||{});NZ.layers=[];NZ.bio=null;
@@ -250,8 +250,13 @@ const LMAX=6,landLv=()=>Math.max(0,Math.min(LMAX,Math.floor(Math.log2(1/(2*sc)))
 function home(){const off=vw>760?350:0;sc=Math.min(1.1,Math.max(0.35,Math.min(vw-off,vh)/900));cx=-(off/2)/sc;cz=0;}
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);draw();pump();}
 const sx=x=>(x-cx)*sc+vw/2,sy=z=>(z-cz)*sc+vh/2,wx=X=>(X-vw/2)/sc+cx,wz=Y=>(Y-vh/2)/sc+cz;
-function viewTiles(T,m){const a=Math.floor(wx(-m)/T),b=Math.floor(wx(vw+m)/T),c=Math.floor(wz(-m)/T),d=Math.floor(wz(vh+m)/T),out=[];
-  for(let i=a;i<=b;i++)for(let j=c;j<=d;j++)out.push([i,j]);const mx=cx/T,mz=cz/T;out.sort((p,q)=>Math.hypot(p[0]+.5-mx,p[1]+.5-mz)-Math.hypot(q[0]+.5-mx,q[1]+.5-mz));return out;}
+// (how many tiles T plots across the view holds, without listing them: zoomed far out a small tile's view can hold
+// hundreds of thousands, and listing and sorting them every frame was what made it crawl and run out of memory)
+function viewN(T,m){return (Math.floor(wx(vw+m)/T)-Math.floor(wx(-m)/T)+1)*(Math.floor(wz(vh+m)/T)-Math.floor(wz(-m)/T)+1);}
+// (the tiles in view, nearest the middle first; none at all past max, when given)
+function viewTiles(T,m,max){if(max!==undefined&&viewN(T,m)>max)return [];
+  const a=Math.floor(wx(-m)/T),b=Math.floor(wx(vw+m)/T),c=Math.floor(wz(-m)/T),d=Math.floor(wz(vh+m)/T),out=[],mx=cx/T-.5,mz=cz/T-.5;
+  for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const p=[i,j];p.d=(i-mx)*(i-mx)+(j-mz)*(j-mz);out.push(p);}out.sort((p,q)=>p.d-q.d);return out;}
 
 // ---- asking for what's in view: the land everywhere first, then what's on it, then the detail ----
 let busy=0,lbusy=0;const busyEl=document.getElementById('busy');
@@ -259,9 +264,13 @@ const landKey=(L,i,j)=>L+'|'+i+','+j;
 // (the climate's tiles too, while it's shown: on the same worker, after the land)
 function landJobs(){const L=landLv(),T=CT<<L,out=[],V=viewTiles(T,64);for(const [i,j] of V)if(!LANDT.has(landKey(L,i,j)))out.push({op:'land',tx:i,tz:j,L});
   if(climWanted())for(const [i,j] of V)if(!CLIMT.has(landKey(L,i,j)))out.push({op:'clim',tx:i,tz:j,L});return out;}
-function siteJob(count){let n=0,job=null;
-  if(sc>=SITES)for(const [i,j] of viewTiles(CT,64))if(!SITET.has(i+','+j)){n++;if(!job)job={op:'coarse',tx:i,tz:j};if(!count)return job;}
-  if(show.ter&&sc>=TERMIN){const V=viewTiles(terSize(),0);if(V.length<=TERMAX)for(const [i,j] of V)if(!TERT.has(i+','+j)){n++;if(!job)job={op:'ter',tx:i,tz:j};if(!count)return job;}}
+// (a coarse tile being worked out on one worker isn't handed to the other: INFL. With only, just the coarse tiles, which
+// either worker can do: the detail's plot names and the territories' indexes are counted on the main worker alone)
+const INFL=new Set();
+function siteJob(count,only){let n=0,job=null;
+  if(sc>=SITES)for(const [i,j] of viewTiles(CT,64))if(!SITET.has(i+','+j)&&!INFL.has(i+','+j)){n++;if(!job)job={op:'coarse',tx:i,tz:j};if(!count)return job;}
+  if(only)return count?n:job;
+  if(show.ter&&sc>=TERMIN){const V=viewTiles(terSize(),0,TERMAX);for(const [i,j] of V)if(!TERT.has(i+','+j)){n++;if(!job)job={op:'ter',tx:i,tz:j};if(!count)return job;}}
   if(sc>=DETAIL)for(const [i,j] of viewTiles(DT,0))if(!DET.has(i+','+j)){n++;if(!job)job={op:'detail',tx:i,tz:j};if(!count)return job;}
   return count?n:job;}
 function pump(){
@@ -272,11 +281,11 @@ function pump(){
   if(lj.length&&!lbusy&&(landW!==W||!busy)){const job=lj[0],g=gen,key=landKey(job.L,job.tx,job.tz),own=landW!==W;if(own)lbusy=1;else busy=1;
     const done=()=>{if(own)lbusy=0;else busy=0;};
     call(job,landW).then(r=>{if(g!==gen)return;done();take(job.op,key,r,job);draw();pump();},err=>{if(g!==gen)return;done();(job.op==='clim'?CLIMT:LANDT).set(key,null);console.warn(job.op,key,err);pump();});}
-  if(!busy&&(landW!==W||!lj.length)){const job=siteJob(false);
-    if(job){busy=1;const g=gen,key=job.tx+','+job.tz;
-      call(job).then(r=>{if(g!==gen)return;busy=0;take(job.op,key,r,job);draw();pump();},err=>{if(g!==gen)return;busy=0;
-        if(job.op==='coarse')SITET.set(key,true);else if(job.op==='ter')TERT.set(key,null);else DET.set(key,null);console.warn(job.op,key,err);pump();});}}
-  const left=lj.length+siteJob(true),op=lj.length?'land':sc>=DETAIL&&!siteJob(false)?'':siteJob(false)?siteJob(false).op:'';
+  if(!busy&&(landW!==W||!lj.length)){const job=siteJob(false);if(job)siteRun(job,W);}
+  // (the land worker, once the land's all in, helps with the settlements, bases and rivers: zoomed out there are thousands
+  // of their tiles in view, each a fair while's work)
+  if(landW!==W&&!lbusy&&!lj.length){const job=siteJob(false,true);if(job){lbusy=1;siteRun(job,landW,()=>{lbusy=0;});}}
+  const sj=siteJob(false),left=lj.length+siteJob(true)+INFL.size,op=lj.length?'land':sj?sj.op:INFL.size?'coarse':'';   // (coarse tiles still being worked out count too)
   busyEl.hidden=!left;if(left)busyEl.textContent=(op==='detail'?'Generating detail… ':op==='ter'?'Drawing territories… ':'Generating the world… ')+left;
 }
 function hex(c){const n=parseInt(c.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
@@ -297,7 +306,7 @@ function terTake(key,r){terTT=r.TT;const N=r.N,cs=r.TT/N,c=document.createElemen
 function terEdge(t,u,east){const a=t.r,b=u.r,N=a.N,out=[],id=(R,q)=>R.lab[q]===255?null:R.ids[R.lab[q]];
   for(let k=0;k<N;k++){const p=east?k*N+N-1:(N-1)*N+k,q=east?k*N:k;if(!a.land[p]||!b.land[q]||id(a,p)===id(b,q))continue;if(east)out.push(N,k,N,k+1);else out.push(k,N,k+1,N);}
   return out;}
-function terDraw(){const TT=terSize(),V=viewTiles(TT,0);if(V.length>TERMAX)return;
+function terDraw(){const TT=terSize();if(viewN(TT,0)>TERMAX)return;const V=viewTiles(TT,0);
   ctx.imageSmoothingEnabled=false;ctx.globalAlpha=sc>=DETAIL?0.16:0.34;let N=24;
   for(const [i,j] of V){const t=TERT.get(i+','+j);if(!t)continue;N=t.r.N;ctx.drawImage(t.c,sx(i*TT),sy(j*TT),TT*sc+.5,TT*sc+.5);}
   ctx.globalAlpha=1;const cs=TT/N,lw=Math.max(1.4,Math.min(4,cs*sc*0.05));
@@ -309,7 +318,7 @@ function terDraw(){const TT=terSize(),V=viewTiles(TT,0);if(V.length>TERMAX)retur
   ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=lw+2;ctx.stroke();ctx.strokeStyle='rgba(70,18,56,.9)';ctx.lineWidth=lw;ctx.stroke();}
 // (their names over the middle of their land as far as it's come in, where there's room for them: the biggest first, each
 // kept clear of those already placed; the settlements' labels then keep clear of them)
-function terNames(){const TT=terSize();if(viewTiles(TT,0).length>TERMAX)return null;const cs=TT/24,todo=[];
+function terNames(){const TT=terSize();if(viewN(TT,0)>TERMAX)return null;const cs=TT/24,todo=[];
   const L=[...TERI.values()].filter(e=>e.n&&inV(e.sx/e.n,e.sz/e.n,200)).sort((a,b)=>b.n-a.n);
   for(const e of L){const ext=Math.sqrt(e.n)*cs*sc,fs=Math.round(Math.max(13,Math.min(28,ext/9)));if(ext<40)continue;
     const t=e.title.toUpperCase(),f='700 '+fs+'px '+FD,ls=Math.round(fs*0.08);ctx.font=f;try{ctx.letterSpacing=ls+'px';}catch(err){}
@@ -317,6 +326,10 @@ function terNames(){const TT=terSize();if(viewTiles(TT,0).length>TERMAX)return n
     if(w>ext*1.6)continue;const X=sx(e.sx/e.n),Y=sy(e.sz/e.n),b=[X-w/2-2,Y-fs*0.8,X+w/2+2,Y+fs*0.25];if(hit(b))continue;placed.push(b);
     todo.push(()=>{ctx.save();try{ctx.letterSpacing=ls+'px';}catch(err){}text(t,X,Y,f,'#4a1238','center');ctx.restore();});}
   return ()=>{for(const f of todo)f();};}
+function siteRun(job,w,done){const g=gen,key=job.tx+','+job.tz,co=job.op==='coarse',fin=()=>{if(co)INFL.delete(key);if(done)done();else busy=0;};
+  if(co)INFL.add(key);if(!done)busy=1;
+  call(job,w).then(r=>{if(g!==gen)return;fin();take(job.op,key,r,job);draw();pump();},err=>{if(g!==gen)return;fin();
+    if(co)SITET.set(key,true);else if(job.op==='ter')TERT.set(key,null);else DET.set(key,null);console.warn(job.op,key,err);pump();});}
 function paint(N,f){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N);
   for(let k=0;k<N*N;k++){const [r,g,b]=f(k);im.data[k*4]=r;im.data[k*4+1]=g;im.data[k*4+2]=b;im.data[k*4+3]=255;}x.putImageData(im,0,0);return c;}
 const ZRGB={};for(const k in ZCOL)ZRGB[k]=hex(ZCOL[k]);
@@ -325,11 +338,11 @@ function take(op,key,r,job){
   if(op==='land'){const L=[hex(SEA),hex(SHALLOW),hex(LAND)];LANDT.set(key,paint(r.M,k=>L[r.land[k]]));
     if(LANDT.size>3000){const k0=LANDT.keys().next().value;LANDT.delete(k0);}}
   else if(op==='clim'){CLIMT.set(key,{r,c:{}});if(r.bio&&!bioPal){bioPal=r.bio;bioKeyFill();}if(CLIMT.size>1500){const k0=CLIMT.keys().next().value;CLIMT.delete(k0);}}
-  else if(op==='coarse'){SITET.set(key,true);for(const s of r.sets)setsAll.set(s.k,s);bases.push(...r.bases);navy.push(...r.navy);cvs.push(...r.cvs);
+  else if(op==='coarse'){SITET.set(key,true);for(const s of r.sets)setsAll.set(s.k,s);bases.push(...r.bases);navy.push(...r.navy);cvs.push(...r.cvs);if(r.bases.length||r.navy.length||r.cvs.length)sitesSorted=false;
     // (each river's box and how far apart its points are, so zoomed out it's drawn from every few points, and not at all
     // when it's off screen)
-    for(const o of r.rivers){const R=o.p||o;R.w=o.w||9;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,d=0;R.forEach(([x,z],i)=>{x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z);if(i)d+=Math.hypot(x-R[i-1][0],z-R[i-1][1]);});
-      R.bb=[x0,z0,x1,z1];R.sp=d/Math.max(1,R.length-1)||1;rivers.push(R);}}
+    for(const o of r.rivers){const R=o.p||o,rk=R.length+'|'+R[0]+'|'+R[R.length-1];if(RIVK.has(rk))continue;RIVK.add(rk);R.w=o.w||9;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,d=0;R.forEach(([x,z],i)=>{x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z);if(i)d+=Math.hypot(x-R[i-1][0],z-R[i-1][1]);});
+      R.bb=[x0,z0,x1,z1];R.sp=d/Math.max(1,R.length-1)||1;rivers.push(R);sitesSorted=false;}}
   else if(op==='ter')terTake(key,r);
   else{for(let i=0;i<r.names.length;i++)ptNames[r.n0+i]=r.names[i];
     const zc=paint(DT,k=>ZRGB[r.zone[k]]||[255,0,255]);
@@ -522,23 +535,28 @@ function render(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=getComputedStyle(document.body).backgroundColor;ctx.fillRect(0,0,vw,vh);
   if(!ready)return;
   if(NZ.on){nzRender();if(show.grid)gridDraw();spawnDraw();scaleBar();return;}
+  // (the same order whichever worker answered first: zoomed out, which of two overlapping markers is kept goes by it,
+  // and the rivers' outlines are drawn the same to the pixel)
+  if(!sitesSorted){sitesSorted=true;const by=(a,b)=>a[0]-b[0]||a[1]-b[1];bases.sort(by);navy.sort(by);cvs.sort(by);rivers.sort((a,b)=>a.bb[0]-b.bb[0]||a.bb[1]-b.bb[1]||a.length-b.length);}
   const det=sc>=DETAIL;
   // the land, then the detail over it where it's been made
   ctx.imageSmoothingEnabled=sc<2;
   // (coarser levels first, so there's something while this zoom's tiles come in, then this level and the next finer one
   // over them where they've been made, if there aren't too many to draw)
-  {const L0=landLv();for(let L=LMAX;L>=Math.max(0,L0-1);L--){const T=CT<<L,V=viewTiles(T,0);if(L<L0&&V.length>400)continue;
+  {const L0=landLv();for(let L=LMAX;L>=Math.max(0,L0-1);L--){const T=CT<<L,V=viewTiles(T,0,L<L0?400:undefined);
     for(const [i,j] of V){const c=LANDT.get(landKey(L,i,j));if(c)ctx.drawImage(c,sx(i*T),sy(j*T),T*sc+.5,T*sc+.5);}}}
   ctx.imageSmoothingEnabled=false;
   // (settlements as blobs their size until the detail shows their real shape)
-  if(sc>=SITES){for(const s of setsAll.values()){if(!inV(s.x,s.z,s.R*sc+10))continue;if(det&&DET.get(Math.floor(s.x/DT)+','+Math.floor(s.z/DT)))continue;
-    const T=TYPE[s.type]||TYPE.village;ctx.beginPath();ctx.arc(sx(s.x),sy(s.z),Math.max(2,s.R*sc),0,7);ctx.fillStyle=T.blob;ctx.fill();}}
+  // (each kind's drawn as one shape: zoomed out there are thousands, and a fill each was much of the time a frame took)
+  if(sc>=SITES){const B=new Map();for(const s of setsAll.values()){if(!inV(s.x,s.z,s.R*sc+10))continue;if(det&&DET.get(Math.floor(s.x/DT)+','+Math.floor(s.z/DT)))continue;
+    const T=TYPE[s.type]||TYPE.village,X=sx(s.x),Y=sy(s.z),r=Math.max(2,s.R*sc);let P=B.get(T.blob);if(!P)B.set(T.blob,P=new Path2D());P.moveTo(X+r,Y);P.arc(X,Y,r,0,7);}
+    for(const k in TYPE){const c=TYPE[k].blob,P=B.get(c);if(P){ctx.fillStyle=c;ctx.fill(P);}}}
   if(det)for(const [i,j] of viewTiles(DT,0)){const d=DET.get(i+','+j);if(d){ctx.drawImage(ground==='plots'?d.pc:d.zc,sx(i*DT),sy(j*DT),DT*sc+.5,DT*sc+.5);if(show.coast&&d.cc)ctx.drawImage(d.cc,sx(i*DT),sy(j*DT),DT*sc+.5,DT*sc+.5);}}
   // the climate over the land, when it's shown (coarser tiles first, as for the land)
-  if(clim!=='off'){ctx.imageSmoothingEnabled=clim!=='b';const L0=landLv();for(let L=LMAX;L>=L0;L--){const T=CT<<L,V=viewTiles(T,0);if(L<LMAX&&V.length>400)continue;
+  if(clim!=='off'){ctx.imageSmoothingEnabled=clim!=='b';const L0=landLv();for(let L=LMAX;L>=L0;L--){const T=CT<<L,V=viewTiles(T,0,L<LMAX?400:undefined);
     for(const [i,j] of V){const e=CLIMT.get(landKey(L,i,j));if(e)ctx.drawImage(climPic(e,clim),sx(i*T),sy(j*T),T*sc+.5,T*sc+.5);}}ctx.imageSmoothingEnabled=false;}
   // hill shading and contours over that
-  if(show.shade&&clim!=='h'){ctx.imageSmoothingEnabled=true;const L0=landLv();for(let L=LMAX;L>=L0;L--){const T=CT<<L,V=viewTiles(T,0);if(L<LMAX&&V.length>400)continue;
+  if(show.shade&&clim!=='h'){ctx.imageSmoothingEnabled=true;const L0=landLv();for(let L=LMAX;L>=L0;L--){const T=CT<<L,V=viewTiles(T,0,L<LMAX?400:undefined);
     for(const [i,j] of V){const e=CLIMT.get(landKey(L,i,j));if(e)ctx.drawImage(shadePic(e),sx(i*T),sy(j*T),T*sc+.5,T*sc+.5);}}ctx.imageSmoothingEnabled=false;}
   if(show.cont){const L0=landLv(),I=sc<2?20:10,done=new Set();ctx.lineCap='round';
     for(const [i,j] of viewTiles(CT<<L0,0)){let C=contours(L0,i,j,I);   // (a tile not in yet: the coarser one over it, once)
@@ -551,8 +569,10 @@ function render(){
     for(let z=Math.ceil(wz(0));z<=wz(vh);z++){const Y=Math.round(sy(z))+.5;ctx.moveTo(0,Y);ctx.lineTo(vw,Y);}ctx.stroke();}
   if(show.rivers&&sc>=SITES){ctx.strokeStyle='#4a86c0';ctx.lineCap='round';ctx.lineJoin='round';const lw=18/32*sc,RW0=()=>Math.round(9*SEAC.rwid);   // (a tributary's narrower than a river)
     const x0=wx(-60),x1=wx(vw+60),z0=wz(-60),z1=wz(vh+60);
+    const rw0=RW0(),B=new Map();   // (one stroke for each width: zoomed out, that's one or two for thousands of rivers)
     for(const r of rivers){const b=r.bb;if(b&&(b[2]<x0||b[0]>x1||b[3]<z0||b[1]>z1))continue;const k=Math.max(1,Math.floor(2/(sc*(r.sp||1))));
-      ctx.lineWidth=Math.max(r.w<RW0()?1:1.5,lw*r.w/9);ctx.beginPath();let on=false;for(let i=0;i<r.length;i+=(i+k<r.length||i===r.length-1?k:r.length-1-i)){const [x,z]=r[i];if(x<x0||x>x1||z<z0||z>z1){on=false;continue;}const X=sx(x),Y=sy(z);on?ctx.lineTo(X,Y):ctx.moveTo(X,Y);on=true;}ctx.stroke();}}
+      const w=Math.max(r.w<rw0?1:1.5,lw*r.w/9);let P=B.get(w);if(!P)B.set(w,P=new Path2D());let on=false;for(let i=0;i<r.length;i+=(i+k<r.length||i===r.length-1?k:r.length-1-i)){const [x,z]=r[i];if(x<x0||x>x1||z<z0||z>z1){on=false;continue;}const X=sx(x),Y=sy(z);on?P.lineTo(X,Y):P.moveTo(X,Y);on=true;}}
+    for(const [w,P] of B){ctx.lineWidth=w;ctx.stroke(P);}}
   if(show.grid)gridDraw();
   // the wilds' wonders: a diamond each in its kind's colour, named closer in
   if(show.wd&&det){ctx.lineJoin='round';for(const [i,j] of viewTiles(DT,0)){const d=DET.get(i+','+j);if(!d)continue;
@@ -567,16 +587,18 @@ function render(){
   // one that would land on another already placed is left out)
   const terCapOf=k=>{for(const e of TERI.values())if(e.cap===k)return e;return null;};
   const ORD={city:0,large:1,small:2,village:3},ms=Math.min(1.8,Math.max(1,Math.sqrt(sc/3))),vis=[];
-  if(show.sets)for(const s of [...setsAll.values()].filter(s=>(s.cap||sc>=SITES&&sc>=(TYPE[s.type]||TYPE.village).min)&&inV(s.x,s.z,250)).sort((a,b)=>(b.cap?1:0)-(a.cap?1:0)||ORD[a.type]-ORD[b.type]||b.R-a.R)){
+  if(show.sets)for(const s of [...setsAll.values()].filter(s=>(s.cap||sc>=SITES&&sc>=(TYPE[s.type]||TYPE.village).min)&&inV(s.x,s.z,250)).sort((a,b)=>(b.cap?1:0)-(a.cap?1:0)||ORD[a.type]-ORD[b.type]||b.R-a.R||(a.k<b.k?-1:a.k>b.k?1:0))){
     const X=sx(s.x),Y=sy(s.z),r=(TYPE[s.type]||TYPE.village).r*ms*(s.cap?2:1),b=[X-r,Y-r,X+r,Y+r];
     if(sc<THIN&&!s.cap&&!(selected&&selected.k===s.k)&&hit(b))continue;vis.push(s);placed.push(b);}
-  if(show.bases&&sc>=SITES)for(const [ax,az,w,h] of bases){if(!inV(ax+w/2,az+h/2,200))continue;
+  if(show.bases&&sc>=SITES){const F=new Path2D(),O=[new Path2D(),new Path2D()],X2=[new Path2D(),new Path2D()],lab=[];   // (drawn together, as the blobs are; [small, big])
+    for(const [ax,az,w,h] of bases){if(!inV(ax+w/2,az+h/2,200))continue;
     let x0=sx(ax),y0=sy(az),ww=w*sc,hh=h*sc;if(ww<9){const m=[x0+ww/2,y0+hh/2];x0=m[0]-4.5;y0=m[1]-4.5;ww=hh=9;}
     if(sc<THIN&&hit([x0,y0,x0+ww,y0+hh]))continue;
-    ctx.fillStyle=BASEC;ctx.fillRect(x0,y0,ww,hh);ctx.strokeStyle='#fff';ctx.lineWidth=ww>20?2:1.2;ctx.strokeRect(x0,y0,ww,hh);
-    const mx=x0+ww/2,my=y0+hh/2,k=Math.min(ww*.28,12);ctx.beginPath();ctx.moveTo(mx-k,my);ctx.lineTo(mx+k,my);ctx.moveTo(mx,my-k);ctx.lineTo(mx,my+k);ctx.lineWidth=ww>20?3:1.5;ctx.stroke();
+    const big=ww>20?1:0,mx=x0+ww/2,my=y0+hh/2,k=Math.min(ww*.28,12);F.rect(x0,y0,ww,hh);O[big].rect(x0,y0,ww,hh);X2[big].moveTo(mx-k,my);X2[big].lineTo(mx+k,my);X2[big].moveTo(mx,my-k);X2[big].lineTo(mx,my+k);
     placed.push([x0,y0,x0+ww,y0+hh]);
-    if(sc>=10)text('Military base',x0+ww/2,y0-6,'600 12px '+FB,'#7a1010','center');}
+    if(sc>=10)lab.push([x0+ww/2,y0-6]);}
+    ctx.fillStyle=BASEC;ctx.fill(F);ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.stroke(O[0]);ctx.lineWidth=2;ctx.stroke(O[1]);ctx.lineWidth=1.5;ctx.stroke(X2[0]);ctx.lineWidth=3;ctx.stroke(X2[1]);
+    for(const [X,Y] of lab)text('Military base',X,Y,'600 12px '+FB,'#7a1010','center');}
   if(show.cv&&sc>=SITES)for(const [x,z,yaw] of cvs){if(!inV(x,z,300))continue;const X=sx(x),Y=sy(z),ux=Math.cos(yaw),uz=-Math.sin(yaw),vx=Math.sin(yaw),vz=Math.cos(yaw);
     let L=250/32*sc/2,Wd=55/32*sc/2;if(L<10){Wd*=10/L;L=10;}
     if(sc<THIN){const b=[X-L-5,Y-L-5,X+L+5,Y+L+5];if(hit(b))continue;placed.push(b);}
@@ -589,9 +611,14 @@ function render(){
     if(r>8){ctx.font='700 11px '+FB;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText('N',X,Y+4);}
     placed.push([X-r,Y-r,X+r,Y+r]);if(sc>=6)text('Naval base',X+r+5,Y+4,'600 12px '+FB,'#122a7a');}
   if(show.sets){
+    {const B=new Map(),O=new Path2D();let sel=null;   // (one shape a type, and one outline for them all; the one picked on its own, over the rest)
     for(const s of vis){const X=sx(s.x),Y=sy(s.z),T=TYPE[s.type]||TYPE.village,r=T.r*ms;
       if(s.cap){star(X,Y,r*2);continue;}
-      ctx.beginPath();s.type==='city'?ctx.rect(X-r,Y-r,2*r,2*r):ctx.arc(X,Y,r,0,7);ctx.fillStyle=T.c;ctx.fill();ctx.strokeStyle=selected&&selected.k===s.k?'#ffc800':'#fff';ctx.lineWidth=selected&&selected.k===s.k?3:1.5;ctx.stroke();}
+      const P=new Path2D();s.type==='city'?P.rect(X-r,Y-r,2*r,2*r):(P.moveTo(X+r,Y),P.arc(X,Y,r,0,7));
+      if(selected&&selected.k===s.k){sel=[P,T.c];continue;}
+      let F=B.get(T.c);if(!F)B.set(T.c,F=new Path2D());F.addPath(P);O.addPath(P);}
+    for(const [c,F] of B){ctx.fillStyle=c;ctx.fill(F);}ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke(O);
+    if(sel){ctx.fillStyle=sel[1];ctx.fill(sel[0]);ctx.strokeStyle='#ffc800';ctx.lineWidth=3;ctx.stroke(sel[0]);}}
     // (a territory's capital: a ring round it)
     if(show.ter)for(const s of vis){const e=terCapOf(s.k);if(!e)continue;const X=sx(s.x),Y=sy(s.z),r=(s.cap?2:1)*(TYPE[s.type]||TYPE.village).r*ms+4;
       ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#8a1f6a';ctx.lineWidth=2;ctx.stroke();}

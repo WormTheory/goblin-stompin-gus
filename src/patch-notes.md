@@ -12,6 +12,7 @@
 - The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.
 - The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.
 - The World Generator's Copy settings copies the seed and every setting as one code, and New world's Paste settings (or pasting into its box) makes that exact world. The World Generator can also set where you start: type X and Z under Spawn, or press Pick and click the map. Gus and Gertie both start there.
+- The World Generator no longer slows to a crawl or crashes when you zoom far out. It stays smooth at every zoom, keeps its memory in check however much of the world you look at, and fills in settlements, bases and rivers about half again as fast.
 
 ### Territories
 
