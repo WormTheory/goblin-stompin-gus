@@ -78,6 +78,10 @@
 - Importing a save file adds it to the list as a world of its own.
 - View Worlds replaces the menu's New world button and the Browser save / Local save switch.
 
+### Hardware acceleration
+
+- If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.

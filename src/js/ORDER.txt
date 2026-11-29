@@ -143,6 +143,7 @@ ui/title-pop.js
 ui/saves.js
 ui/play-save.js
 ui/update-check.js
+ui/gpu-warn.js
 core/world-code.js
 core/new-city.js
 ui/editor-live.js

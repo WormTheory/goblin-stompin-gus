@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:7a7f305f243d7cf51c087bb3d1f32679c4f02db9803965ecd246fb975328e844 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:999b7765da36a6166e0bebc41447f9432de09b63e7b0dc216ec0413e34e9b9cd -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -887,6 +887,12 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 /* the foot of the screen: the version on the title screen, bottom left; paused, at the start of the seed line */
 .pause.title .sn-ver{display:none}
 .updbtn[hidden]{display:none!important}
+/* the hardware acceleration warning, under What's new (ui/gpu-warn.js) */
+.gpuwarn{position:relative;box-sizing:border-box;width:min(340px,44vw);display:flex;flex-direction:column;gap:4px;background:#ffe1d8;color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);padding:9px 30px 9px 12px;font:600 13px/1.35 var(--f-body);text-align:left;transform:rotate(-1.5deg)}
+.gpuwarn[hidden],.pause:not(.title) .gpuwarn{display:none}
+.gpuwarn b{font:400 17px/1.1 var(--f-px);text-transform:uppercase;letter-spacing:.4px}
+.gpuwarn-x{position:absolute;top:3px;right:5px;background:none;border:0;padding:0 4px;font:700 20px/1 var(--f-body);color:var(--ink);cursor:pointer}
+.gpuwarn-x:hover,.gpuwarn-x.padfocus{color:#a3241a}
 .gamepane .updbtn.sticker{border:3px solid var(--ink);border-radius:8px;box-shadow:0 4px 0 var(--ink);background:var(--gus);color:var(--ink);font:400 20px/1 var(--f-px);letter-spacing:.5px;padding:9px 14px;cursor:pointer;text-transform:uppercase;transform:rotate(-3deg)}
 .pause.title.home .updbtn{position:fixed;left:18px;bottom:62px;z-index:2}
 .pause:not(.title) .updbtn{align-self:flex-start;font-size:16px!important;padding:6px 10px!important;transform:none!important}
@@ -1495,6 +1501,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
       </section>
       <div class="gamefoot">
         <button type="button" class="pnlatest sticker px" id="pnLatest">What's new: Version 0.5.1 <span aria-hidden="true">›</span></button>
+        <div class="gpuwarn" id="gpuWarn" role="alert" hidden><button type="button" class="gpuwarn-x" id="gpuWarnX" aria-label="Dismiss">×</button><b>Hardware acceleration is off</b><span>The game will run slowly. <span id="gpuWarnHow"></span></span></div>
         <div class="note" id="padNote">No controller found</div>
         <div class="note" id="seedNote"></div>
         <div class="vertag px" id="verTag" aria-hidden="true"></div>
@@ -1688,6 +1695,8 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
 <ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
+<h3>Hardware acceleration</h3>
+<ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -2443,7 +2452,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='4a99ad715396';
+const GAME_VER='0.5.1',GAME_BUILD='3498cf0a8335';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -36578,6 +36587,47 @@ document.getElementById('updBtn').addEventListener('click',async()=>{
 updCheck();
 // (and again now and then, for a game left open: every half hour)
 {const iv=setInterval(updCheck,30*60*1000);if(iv&&iv.unref)iv.unref();}
+// ---------- Hardware acceleration is off ----------
+// With the browser's graphics acceleration turned off (or the graphics card blocked by it), WebGL still works but is
+// drawn by the processor instead (SwiftShader in Chrome and Edge, llvmpipe on Linux, Microsoft Basic Render Driver on
+// Windows), at a few frames a second. The game can't turn it back on, so the title screen says how, until it's
+// dismissed. Two signs, either one enough: the renderer's name, and the browser refusing a context that asks to fail
+// on a big performance hit (the one sign left where a browser hides the renderer's name).
+const GPUW={key:'gsg-gpuwarn-off'};
+function gpuSoftName(){
+  try{const gl=renderer.getContext();if(!gl||!gl.getParameter)return '';
+    const ext=gl.getExtension&&gl.getExtension('WEBGL_debug_renderer_info');
+    return String(gl.getParameter(ext?ext.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||'');}catch(e){return '';}
+}
+function gpuIsSoft(name){
+  if(/swiftshader|llvmpipe|softpipe|lavapipe|basic render|software/i.test(name))return true;
+  // (a context of its own for the second sign, let go of straight away so it doesn't count against the browser's limit)
+  try{const c=document.createElement('canvas');if(!c.getContext)return false;
+    if(!c.getContext('webgl',{failIfMajorPerformanceCaveat:true})){
+      const plain=c.getContext('webgl');if(!plain)return false;
+      const l=plain.getExtension&&plain.getExtension('WEBGL_lose_context');if(l)l.loseContext();return true;}
+  }catch(e){}
+  return false;
+}
+// (where the switch is, by browser: Edge says "Edg/", and Chrome's path does for the rest of Chromium)
+function gpuHowTo(){
+  const ua=navigator.userAgent||'';
+  if(/Firefox\//.test(ua))return 'In Settings › General › Performance, untick Use recommended performance settings, tick Use hardware acceleration, then restart Firefox.';
+  if(/Edg\//.test(ua))return 'Turn on Use graphics acceleration in Settings › System and performance, then restart Edge.';
+  return 'Turn on Use graphics acceleration in Settings › System, then restart your browser.';
+}
+function gpuWarnInit(){
+  const box=document.getElementById('gpuWarn');if(!box||typeof navigator==='undefined')return;
+  const name=gpuSoftName();
+  let off='';try{off=localStorage.getItem(GPUW.key)||'';}catch(e){}
+  if(off&&off===(name||'?'))return;   // (dismissed on this same renderer: a new one asks again)
+  if(!gpuIsSoft(name))return;
+  document.getElementById('gpuWarnHow').textContent=gpuHowTo();
+  box.hidden=false;
+}
+document.getElementById('gpuWarnX').addEventListener('click',()=>{document.getElementById('gpuWarn').hidden=true;
+  try{localStorage.setItem(GPUW.key,gpuSoftName()||'?');}catch(e){}});
+gpuWarnInit();
 // ---- A world's settings as one line of text: the seed, every World Generator setting and where you start, so a world
 // made in the World Generator can be copied and pasted into New world. 'GSG-WG1:' then the JSON in base64url (letters,
 // digits, - and _ only, so chat apps and mail can't curl its quotes or break it in two). The World Generator uses this
