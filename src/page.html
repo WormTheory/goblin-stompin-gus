@@ -101,9 +101,8 @@
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
           <div class="sv-btns"><button type="button" class="on-b" id="newWorld">New world</button></div>
-          <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
-          <div class="sv-btns sv-xfer"><button type="button" class="on-b" id="saveExport">Export this world</button><button type="button" class="on-b sv-open" id="saveImport">Import a save file</button><input type="file" id="saveImportFile" accept=".json,application/json" hidden></div>
-          <div class="sv-ask" id="saveAsk" hidden><span id="saveAskTxt"></span><button type="button" class="on-b" id="saveAskYes">Load it</button><button type="button" class="on-b sv-open" id="saveAskNo">Cancel</button></div>
+          <div class="sv-xfer"><button type="button" class="on-b" id="saveImport">Import</button><button type="button" class="on-b" id="saveExport">Export</button><input type="file" id="saveImportFile" accept=".json,.gz,application/json,application/gzip" hidden></div>
+          <div class="sv-ask" id="saveAsk" hidden><span id="saveAskTxt"></span><button type="button" class="on-b" id="saveAskYes">Delete</button><button type="button" class="on-b" id="saveAskAlt" hidden>Forget</button><button type="button" class="on-b sv-open" id="saveAskNo">Cancel</button></div>
           <div class="note on-st" id="saveStatus" role="status"></div>
         </div>
         <button type="button" class="ck set tfull" id="fullBtn">Full screen</button>
