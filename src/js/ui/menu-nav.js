@@ -111,10 +111,10 @@ function menuPad(st,dt){
     const rx=s.p.axes[2]||0;if(curTab==='obit'&&Math.abs(rx)>0.2)OBP.spin+=Math.sign(rx)*(Math.abs(rx)-0.2)/0.8*dt*3.2;
     if(s.pr[1]){
       const cf=document.getElementById('confirm');
-      if(!cf.hidden)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
+      if(!cf.hidden&&atTitle)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
       else if(curTab!=='game')backHome();
       else{const op=document.getElementById('onlinePanel'),sp=document.getElementById('savePanel');if(op&&!op.hidden&&op.contains(document.activeElement)){document.getElementById('onlineBtn').click();padFocus(document.getElementById('onlineBtn'));}
-        else if(sp&&!sp.hidden){titlePop(null);padFocus(document.getElementById('worldsBtn'));}
+        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById('worldsBtn'));}
         else if(!atTitle&&begun){startPlay(null,true);return;}}   // (B on the pause menu itself: back to the game)
     }
     if(s.pr[9]){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}

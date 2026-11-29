@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:daf55c817b75a23fa5d2e5c1bd831f4f72141c2c9710c78b87a5d8cd3cfb5ac4 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:a76cb7507d532d07fc8a00b13111f8ae4c8b6fab98683205dcaa211046c76074 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -868,8 +868,6 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 }
 @keyframes popIn{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
-.pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
-#saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
 /* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
@@ -1024,7 +1022,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .gamemain{align-items:stretch;text-align:left;gap:0}
 .pause:not(.title) .tmenu{width:100%;padding:12px 0 0;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center;background:none;border:0;border-top:3px dashed rgba(43,27,46,.3);border-radius:0;box-shadow:none;transform:none}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
-.pause:not(.title) .tmenu .tm2{display:flex;gap:10px}
+.pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
 .pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}
@@ -1475,7 +1473,6 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <button type="button" class="on-b on-leave" id="netLeave" hidden>Leave the online game</button>
       </div>
         <div class="tm2"><button type="button" class="ck set" id="worldsBtn" aria-expanded="false" aria-controls="savePanel">View Worlds</button><button type="button" class="ck set" id="optBtn">Settings</button></div>
-        <button type="button" class="ck set tsave" id="saveNow">Save now</button>
         <div class="online savepanel" id="savePanel" hidden>
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
@@ -1704,7 +1701,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Button prompts</h3>
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
-<ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
+<ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>View Worlds and Save now are no longer in the pause menu: View Worlds is on the title screen, and the game keeps saving by itself as you play.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
@@ -2462,7 +2459,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='f10796ab9bb2';
+const GAME_VER='0.5.1',GAME_BUILD='c2d5b45e2c53';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -21552,10 +21549,10 @@ function menuPad(st,dt){
     const rx=s.p.axes[2]||0;if(curTab==='obit'&&Math.abs(rx)>0.2)OBP.spin+=Math.sign(rx)*(Math.abs(rx)-0.2)/0.8*dt*3.2;
     if(s.pr[1]){
       const cf=document.getElementById('confirm');
-      if(!cf.hidden)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
+      if(!cf.hidden&&atTitle)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
       else if(curTab!=='game')backHome();
       else{const op=document.getElementById('onlinePanel'),sp=document.getElementById('savePanel');if(op&&!op.hidden&&op.contains(document.activeElement)){document.getElementById('onlineBtn').click();padFocus(document.getElementById('onlineBtn'));}
-        else if(sp&&!sp.hidden){titlePop(null);padFocus(document.getElementById('worldsBtn'));}
+        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById('worldsBtn'));}
         else if(!atTitle&&begun){startPlay(null,true);return;}}   // (B on the pause menu itself: back to the game)
     }
     if(s.pr[9]){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
@@ -32225,10 +32222,10 @@ function resumePlayer(p,fromPad){
 function escResume(){
   if(menuOpen){
     const cf=document.getElementById('confirm');
-    if(!cf.hidden){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
-    // (Esc closes a card popped out beside the menu, View Worlds or Play online)
+    if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
+    // (Esc closes a card popped out beside the title menu, View Worlds or Play online; paused, they aren't shown)
     for(const [pid,bid] of [['savePanel','worldsBtn'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
-      if(pn&&!pn.hidden&&(atTitle||pid==='savePanel')){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
+      if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
     if(curTab!=='game'){backHome();return;}   // (a screen opened from the menu: back to the menu first)
@@ -36118,7 +36115,7 @@ async function svPark(d){let w=SV.worlds.find(x=>x.id===SV.b);
 // (ed2db). load() sees the note and the blocks are read back in just after the page loads (worldLoadBig), with saving held
 // off until they are. ----
 const WB_ID=()=>'world:'+SAVE_KEY;
-// (one at a time: two saves overlapping, the debounced one, Save now and a carrier's, could finish out of order and leave
+// (one at a time: two saves overlapping, the debounced one, an export and a carrier's, could finish out of order and leave
 // localStorage naming a copy of the blocks that IndexedDB no longer had. The first starts at once, as before, so a save as
 // the page closes still reaches localStorage; any made while one's still going wait their turn.)
 let WB_Q=Promise.resolve(),WB_N=0;
@@ -36366,8 +36363,7 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
 {
   const pan=svEl('savePanel'),wb=svEl('worldsBtn');
   wb.addEventListener('click',()=>{const open=pan.hidden;svAskClose();SV.ok='';SV.status='';titlePop(open?'savePanel':null);
-    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
-      if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
+    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);}});
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
   // (the picker must open straight from the click, before anything's waited for)
@@ -36401,19 +36397,6 @@ async function svImport(f){
  svEl('saveExport').addEventListener('click',()=>{if(SV.busy)return;svPersist();svGo(svExport);});
  svEl('saveImport').addEventListener('click',()=>{if(SV.busy)return;svPersist();inp.value='';inp.click();});
  inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];svGo(()=>svImport(f));});}
-// Save now (the pause menu): everything saved this moment, to the file too in Local save, and it says whether it worked
-{const b=svEl('saveNow');let tm=null;
- const say=(t,cls,why)=>{b.textContent=t;b.classList.remove('ok','bad');if(cls)b.classList.add(cls);b.title=why||'';clearTimeout(tm);tm=setTimeout(()=>{b.textContent='Save now';b.classList.remove('ok','bad');},why?8000:2500);};
- b.addEventListener('click',async()=>{
-   if(saveBlocked){say('Not saved','bad',"In someone else's online game it's their world, saved on their computer.");return;}
-   if(WB.pending){say('Still loading','bad','The world is still being read back in. Try again in a moment.');return;}
-   b.textContent='Saving…';svPersist();
-   try{await svFlushAll();}catch(e){say("Couldn't save",'bad',"The browser's storage is full"+(SV.can?': in View Worlds, save it as a file instead.':'.'));return;}
-   if(SV.mode==='local'&&SV.rec&&!TENV){
-     if(SV.perm!=='granted'||SV.block){say('Saved in browser','bad',SV.err||('The game isn\'t allowed to change '+SV.rec.name+' yet.'));return;}
-     try{const t=Date.now(),d=svData();await svWrite(SV.rec.handle,svText(d,t));SV.last=JSON.stringify(d);SV.t=t;svSaveMode();svUi();}
-     catch(e){say('Saved in browser','bad',"Couldn't write "+SV.rec.name+(e&&e.message?': '+e.message:''));return;}}
-   say('Saved','ok');});}
 // (getting going: the known files and browser worlds, and the one in use. The first time, the browser's one world goes in
 // the list, and so does one an older version put aside while a file was in use)
 async function svWorldsInit(){
@@ -36439,7 +36422,7 @@ svUi();
 // ---------- The game as it was left: score, this rampage, each player, the clock and weather, the vehicle you were in ----------
 // Kept beside the world (PLAY_KEY, one of the save's SV_KEYS, so a save file carries it too) rather than in it: it's
 // small and changes all the time, so it's written with where you're standing (every couple of seconds, on leaving the
-// page, Save now), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
+// page), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
 // the Testing Environment or for an online guest (whose game is the host's). Anything missing, as in a save from before
 // it was kept, stays as a new game has it. Each seat's own part waits for that player: player one at boot, player two
 // when they join. Gus and Gertie (and Gnash and Grizzle) are kept and given back alike: nothing here reads p.who.

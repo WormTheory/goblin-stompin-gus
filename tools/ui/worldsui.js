@@ -57,10 +57,13 @@ check('and gone from storage',await p.evaluate(()=>window.__gsg("svKv('worlds')"
 await open();r=await panel();check('after a reload: still just World 1',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
 // Esc closes it
 await p.keyboard.press('Escape');await p.waitForTimeout(300);check('Esc closes the card',await p.evaluate(()=>document.getElementById('savePanel').hidden));
-// paused, in the game
+// paused, in the game: not there, even left open on the title screen, and Esc still resumes
+await p.evaluate(()=>document.getElementById('worldsBtn').click());await p.waitForTimeout(500);check('the card left open on the title screen',await p.evaluate(()=>!document.getElementById('savePanel').hidden));
 await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(2500);await p.keyboard.press('Escape');await p.waitForTimeout(800);
-r=await panel();check('paused: the card opens too',r.length===1,r);
+check('paused: no View Worlds, no card, no Save now',await p.evaluate(()=>!document.getElementById('pause').hidden&&!document.getElementById('worldsBtn').offsetParent&&!document.getElementById('savePanel').offsetParent&&!document.getElementById('saveNow')));
 await p.screenshot({path:out+'/worlds-4-paused.png'});
+await p.keyboard.press('Escape');await p.waitForTimeout(500);
+check('paused: Esc resumes',await p.evaluate(()=>document.getElementById('pause').hidden));
 // ---- a save file (one in the browser's private file system, which has the same handles as a picked file), played, then
 // deleted from disk while it's the world being played
 await open();

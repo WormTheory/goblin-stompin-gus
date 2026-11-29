@@ -53,7 +53,7 @@ async function svPark(d){let w=SV.worlds.find(x=>x.id===SV.b);
 // (ed2db). load() sees the note and the blocks are read back in just after the page loads (worldLoadBig), with saving held
 // off until they are. ----
 const WB_ID=()=>'world:'+SAVE_KEY;
-// (one at a time: two saves overlapping, the debounced one, Save now and a carrier's, could finish out of order and leave
+// (one at a time: two saves overlapping, the debounced one, an export and a carrier's, could finish out of order and leave
 // localStorage naming a copy of the blocks that IndexedDB no longer had. The first starts at once, as before, so a save as
 // the page closes still reaches localStorage; any made while one's still going wait their turn.)
 let WB_Q=Promise.resolve(),WB_N=0;
@@ -301,8 +301,7 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
 {
   const pan=svEl('savePanel'),wb=svEl('worldsBtn');
   wb.addEventListener('click',()=>{const open=pan.hidden;svAskClose();SV.ok='';SV.status='';titlePop(open?'savePanel':null);
-    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
-      if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
+    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);}});
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
   // (the picker must open straight from the click, before anything's waited for)
@@ -336,19 +335,6 @@ async function svImport(f){
  svEl('saveExport').addEventListener('click',()=>{if(SV.busy)return;svPersist();svGo(svExport);});
  svEl('saveImport').addEventListener('click',()=>{if(SV.busy)return;svPersist();inp.value='';inp.click();});
  inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];svGo(()=>svImport(f));});}
-// Save now (the pause menu): everything saved this moment, to the file too in Local save, and it says whether it worked
-{const b=svEl('saveNow');let tm=null;
- const say=(t,cls,why)=>{b.textContent=t;b.classList.remove('ok','bad');if(cls)b.classList.add(cls);b.title=why||'';clearTimeout(tm);tm=setTimeout(()=>{b.textContent='Save now';b.classList.remove('ok','bad');},why?8000:2500);};
- b.addEventListener('click',async()=>{
-   if(saveBlocked){say('Not saved','bad',"In someone else's online game it's their world, saved on their computer.");return;}
-   if(WB.pending){say('Still loading','bad','The world is still being read back in. Try again in a moment.');return;}
-   b.textContent='Saving…';svPersist();
-   try{await svFlushAll();}catch(e){say("Couldn't save",'bad',"The browser's storage is full"+(SV.can?': in View Worlds, save it as a file instead.':'.'));return;}
-   if(SV.mode==='local'&&SV.rec&&!TENV){
-     if(SV.perm!=='granted'||SV.block){say('Saved in browser','bad',SV.err||('The game isn\'t allowed to change '+SV.rec.name+' yet.'));return;}
-     try{const t=Date.now(),d=svData();await svWrite(SV.rec.handle,svText(d,t));SV.last=JSON.stringify(d);SV.t=t;svSaveMode();svUi();}
-     catch(e){say('Saved in browser','bad',"Couldn't write "+SV.rec.name+(e&&e.message?': '+e.message:''));return;}}
-   say('Saved','ok');});}
 // (getting going: the known files and browser worlds, and the one in use. The first time, the browser's one world goes in
 // the list, and so does one an older version put aside while a file was in use)
 async function svWorldsInit(){

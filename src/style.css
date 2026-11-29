@@ -862,8 +862,6 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 }
 @keyframes popIn{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
-.pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
-#saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
 /* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
@@ -1018,7 +1016,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .gamemain{align-items:stretch;text-align:left;gap:0}
 .pause:not(.title) .tmenu{width:100%;padding:12px 0 0;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center;background:none;border:0;border-top:3px dashed rgba(43,27,46,.3);border-radius:0;box-shadow:none;transform:none}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
-.pause:not(.title) .tmenu .tm2{display:flex;gap:10px}
+.pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
 .pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}

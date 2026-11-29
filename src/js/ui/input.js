@@ -208,10 +208,10 @@ function resumePlayer(p,fromPad){
 function escResume(){
   if(menuOpen){
     const cf=document.getElementById('confirm');
-    if(!cf.hidden){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
-    // (Esc closes a card popped out beside the menu, View Worlds or Play online)
+    if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
+    // (Esc closes a card popped out beside the title menu, View Worlds or Play online; paused, they aren't shown)
     for(const [pid,bid] of [['savePanel','worldsBtn'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
-      if(pn&&!pn.hidden&&(atTitle||pid==='savePanel')){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
+      if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
     if(curTab!=='game'){backHome();return;}   // (a screen opened from the menu: back to the menu first)
