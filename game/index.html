@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:6bccae8b85e4900b027ede2928db3b71c7ba45f9865362ac5790d3fc89622123 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:2d209d916dec750c4276d00c8cce977030aff647bab9585572a62edf974615e2 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -588,6 +588,9 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .menuwho{margin-left:auto;align-self:center;font:700 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#ffd75a;padding:0 4px;white-space:nowrap}
 .menuwho.p2{color:#ffb0d8}
 .pause.seat2 .p1only{display:none!important}
+.pause:not(.seat2) .p2only{display:none!important}
+/* player two's menu while it's in their own window: worked here, out of sight, and shown there (w2MenuTick) */
+#pause.away{left:-30000px!important;top:0!important;pointer-events:none}
 .cs-card:hover{background:#2a333d}
 .cs-card[aria-checked="true"]{border-color:var(--cc);background:#2c3631;box-shadow:inset 0 0 0 2px var(--cc),0 0 18px -6px var(--cc)}
 .cs-pic{width:64px;height:56px;image-rendering:pixelated}
@@ -1490,6 +1493,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
       <button type="button" class="ck set" id="setBtn">Settings</button>
       <button type="button" class="ck set" id="fullBtnP">Full screen</button>
       <button type="button" class="ck quit" id="quitBtn">Quit to title</button>
+      <button type="button" class="ck quit p2only" id="leaveBtn">Leave game</button>
       <button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button>
       <button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button>
     </div>
@@ -1742,7 +1746,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Your worlds</h3>
 <ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).</li><li>The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>The map and split-screen menus</h3>
-<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li></ul>
+<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
@@ -2500,7 +2504,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='d06365e546b7';
+const GAME_VER='0.5.1',GAME_BUILD='823c3ff0d3a8';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -32127,10 +32131,11 @@ let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the s
 // The page has the one menu, so with both open it's live for one player (menuBy) and the other's half shows a still
 // copy of theirs (p.msnap, made by menuSnap, with what it was showing kept in p.mst). The moment that player does
 // anything in it (their controller, or the keyboard and mouse if they're theirs) the live menu moves over to them
-// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') still gets
-// the old panel there, with Pause menu on it, since the menu can't go into that window.
+// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') has theirs
+// there, full size: the menu can't leave this page (everything finds its parts by id here), so while it's theirs it's
+// worked here out of sight (.away) and shown there as a copy kept up to date (w2MenuTick, ui/seats.js).
 var MENU_HALF=false;
-const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb');
+const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb'||split==='win');
 function menuHalfOn(){return MENU_HALF&&menuOpen&&!atTitle;}
 // (in a menu on their half: the live one, or a still copy)
 function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
@@ -32138,7 +32143,7 @@ function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
 function kbMenu(){return menuOpen&&(!menuHalfOn()||menuBy===kbP()||!!kbP().mst);}
 function pausePlace(){
   const h=menuHalfOn()&&menuBy&&menuBy.ui,st=pauseEl.style;
-  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');
+  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');pauseEl.classList.toggle('away',!!h&&split==='win'&&menuBy===P2);
   if(h){const v=menuBy.ui.view.style;st.left=v.left;st.top=v.top;st.width=v.width;st.height=v.height;}else st.left=st.top=st.width=st.height='';
   for(const q of players)if(q.msnap){const v=q.ui.view.style,s=q.msnap.style;s.left=v.left;s.top=v.top;s.width=v.width;s.height=v.height;}
 }
@@ -32151,6 +32156,8 @@ function menuSave(){const pane=document.querySelector('.main .tabpane:not([hidde
 // getElementById and the styles find), its pictures copied over, nothing in it focusable. A click on it, by whoever has
 // the mouse and it's theirs, moves the live menu there and clicks the same thing in it.
 function menuSnap(p){
+  // (player two in their own window: what's there already is the copy, brought up to date one last time and left still)
+  if(p===P2&&split==='win'){try{w2MenuCopy();}catch(e){}return document.createElement('i');}
   const s=pauseEl.cloneNode(true);s.classList.add('msnap');s.setAttribute('aria-hidden','true');
   const a=pauseEl.querySelectorAll('canvas'),b=s.querySelectorAll('canvas');a.forEach((c,i)=>{try{if(c.width&&c.height)b[i].getContext('2d').drawImage(c,0,0);}catch(e){}});
   for(const e of s.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
@@ -32291,6 +32298,14 @@ function subStep(d){
 document.getElementById('subBack').addEventListener('click',()=>backHome());
 document.getElementById('resumeBtn').addEventListener('click',()=>startPlay(null));
 document.getElementById('quitBtn').addEventListener('click',()=>toTitle());
+// Leave game, in player two's menu: just they go, and player one carries on alone (in their own menu, full screen, if
+// they were in it)
+function p2Leave(){
+  if(!menuP2())return;
+  menuClose(true);coop=false;deactivateP2();MENU_HALF=false;pausePlace();
+  if(W2.menu){W2.menu.remove();W2.menu=null;}   // (their window's copy of it, at once: the frame may be stopped)
+}
+document.getElementById('leaveBtn').addEventListener('click',()=>p2Leave());
 menuMode();   // (the page opens on the title screen)
 document.getElementById('optBtn').addEventListener('click',()=>openSub(setFirst(),'optBtn'));
 document.getElementById('setBtn').addEventListener('click',()=>openSub(setFirst(),'setBtn'));
@@ -32689,8 +32704,13 @@ function w2Setup(w){
   r.localClippingEnabled=true;
   Object.assign(W2,{win:w,cv,r,hud,fs,idle,w:0,h:0,pr:0,cls:null,flt:null,aa:aaNew()});   // (aa: its own anti-aliasing target, render/view.js)
   hud.append(P2.ui.view);
-  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP)
-  w.addEventListener('keydown',e=>{seatKb();onKeyDown(e);});w.addEventListener('keyup',onKeyUp);w.addEventListener('blur',onBlur);
+  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP. The keys are
+  // passed on to the first window whole, so the menu's own keys work from here too; a key that would press the
+  // highlighted button here presses it there)
+  const pass=e=>{const c=new KeyboardEvent(e.type,{code:e.code,key:e.key,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,cancelable:true});
+    window.dispatchEvent(c);if(c.defaultPrevented)e.preventDefault();
+    if(e.type==='keydown'&&!e.repeat&&kbMenu()&&['Enter','NumpadEnter','Space'].includes(e.code)){const a=document.activeElement;if(a&&a!==pauseEl&&pauseEl.contains(a)&&a.click){e.preventDefault();a.click();}}};
+  w.addEventListener('keydown',pass);w.addEventListener('keyup',pass);w.addEventListener('blur',onBlur);
   w.addEventListener('mousemove',onMouseMove);w.addEventListener('mouseup',onMouseUp);w.addEventListener('mousedown',seatKb);
   cv.addEventListener('mousedown',onCanvasDown);cv.addEventListener('wheel',onWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
   // (Esc lets the mouse go: that pauses player two, if it's theirs and this window still has focus)
@@ -32709,7 +32729,7 @@ function w2Close(){
   try{if(W2.aa&&W2.aa.rt)W2.aa.rt.dispose();}catch(e){}
   try{W2.r.dispose();}catch(e){}
   try{if(W2.win&&!W2.win.closed)W2.win.close();}catch(e){}
-  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null});
+  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null,menu:null});
   layout();seatsRender();
 }
 function w2Check(){if((W2.win||W2.r)&&!w2Open_())w2Close();else w2Sync();}
@@ -32729,6 +32749,31 @@ function w2Render(){
   if(pr!==W2.pr){W2.pr=pr;W2.r.setPixelRatio(pr);W2.w=0;}
   if(w!==W2.w||h!==W2.h){W2.w=w;W2.h=h;W2.r.setSize(w,h,false);layout();}
   W2.r.setScissorTest(false);aaBegin(W2.aa,W2.r);renderView(P2,0,0,w,h,W2.r);aaEnd(W2.aa,W2.r,w,h);
+}
+// Player two's pause menu in their own window: a copy of the menu (ids and all, so the copied styles fit it), made
+// again whenever the menu changes (W2.mDirty, from a watch on it) while it's theirs, its pictures and scrolling
+// brought across every frame. A click on it clicks the same thing in the real one; the controller and keys work the
+// real one anyway. While player one's is the live menu, the copy stays as it was: theirs, still (menuSnap).
+const W2M_SCROLL='.card,.main .tabpane,.rb-wrap';
+try{new MutationObserver(()=>{W2.mDirty=true;}).observe(pauseEl,{subtree:true,childList:true,attributes:true,characterData:true});}catch(e){}
+function w2MenuCopy(){
+  if(!w2Open_())return;const d=W2.win.document,c=d.importNode(pauseEl,true);
+  c.classList.remove('away');c.removeAttribute('aria-hidden');const v=P2.ui.view.style;Object.assign(c.style,{left:'0px',top:'0px',width:v.width,height:v.height});
+  for(const e of c.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
+  const a=pauseEl.querySelectorAll('input'),b=c.querySelectorAll('input');a.forEach((x,i)=>{if(b[i])b[i].value=x.value;});
+  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(kbP()!==P2)return;const P=elPath(e.target,c);if(P2.mst)menuLive(P2);if(menuBy!==P2)return;const el=elAt(P,pauseEl);if(el&&el!==pauseEl&&el.click)el.click();},true);
+  if(W2.menu)W2.menu.replaceWith(c);else d.body.append(c);W2.menu=c;W2.mDirty=false;w2MenuFrame();
+}
+function w2MenuFrame(){const c=W2.menu;if(!c)return;
+  const a=pauseEl.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');
+  a.forEach((x,i)=>{const y=b[i];if(!y||!x.width||!x.height)return;try{if(y.width!==x.width)y.width=x.width;if(y.height!==x.height)y.height=x.height;const g=y.getContext('2d');g.clearRect(0,0,y.width,y.height);g.drawImage(x,0,0);}catch(e){}});
+  const s=pauseEl.querySelectorAll(W2M_SCROLL),t=c.querySelectorAll(W2M_SCROLL);s.forEach((x,i)=>{if(t[i]&&t[i].scrollTop!==x.scrollTop)t[i].scrollTop=x.scrollTop;});
+}
+function w2MenuTick(){
+  const on=w2Open_()&&split==='win'&&menuHalfOn()&&(menuBy===P2||!!P2.mst);
+  if(!on){if(W2.menu){try{W2.menu.remove();}catch(e){}W2.menu=null;}return;}
+  if(menuBy!==P2)return;   // (player one's menu is the live one: theirs stays still)
+  if(W2.mDirty||!W2.menu)w2MenuCopy();else w2MenuFrame();
 }
 // (Player 2 screen: player two on half this screen or in a window of their own)
 function w2Show(){
@@ -33154,7 +33199,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   safe('batDraw',batDraw);safe('fxDraw',fxDraw);
   aaBegin(AA_MAIN,renderer);   // (ANTI-ALIASING: the views go into the frame's target, and aaEnd puts it on screen, render/view.js)
   if(split==='none'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];}
-  else if(split==='win'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];safe('w2',w2Render);}   // (player two in a window of their own, ui/seats.js)
+  else if(split==='win'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];safe('w2',w2Render);safe('w2menu',w2MenuTick);}   // (player two in a window of their own, ui/seats.js)
   else{
     renderer.setScissorTest(true);
     if(split==='lr'){renderView(P1,0,0,w/2,h);renderView(P2,w/2,0,w/2,h);views=[[P1,0,0,w/2,h],[P2,w/2,0,w/2,h]];}

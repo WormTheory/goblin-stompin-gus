@@ -121,8 +121,13 @@ function w2Setup(w){
   r.localClippingEnabled=true;
   Object.assign(W2,{win:w,cv,r,hud,fs,idle,w:0,h:0,pr:0,cls:null,flt:null,aa:aaNew()});   // (aa: its own anti-aliasing target, render/view.js)
   hud.append(P2.ui.view);
-  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP)
-  w.addEventListener('keydown',e=>{seatKb();onKeyDown(e);});w.addEventListener('keyup',onKeyUp);w.addEventListener('blur',onBlur);
+  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP. The keys are
+  // passed on to the first window whole, so the menu's own keys work from here too; a key that would press the
+  // highlighted button here presses it there)
+  const pass=e=>{const c=new KeyboardEvent(e.type,{code:e.code,key:e.key,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,cancelable:true});
+    window.dispatchEvent(c);if(c.defaultPrevented)e.preventDefault();
+    if(e.type==='keydown'&&!e.repeat&&kbMenu()&&['Enter','NumpadEnter','Space'].includes(e.code)){const a=document.activeElement;if(a&&a!==pauseEl&&pauseEl.contains(a)&&a.click){e.preventDefault();a.click();}}};
+  w.addEventListener('keydown',pass);w.addEventListener('keyup',pass);w.addEventListener('blur',onBlur);
   w.addEventListener('mousemove',onMouseMove);w.addEventListener('mouseup',onMouseUp);w.addEventListener('mousedown',seatKb);
   cv.addEventListener('mousedown',onCanvasDown);cv.addEventListener('wheel',onWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
   // (Esc lets the mouse go: that pauses player two, if it's theirs and this window still has focus)
@@ -141,7 +146,7 @@ function w2Close(){
   try{if(W2.aa&&W2.aa.rt)W2.aa.rt.dispose();}catch(e){}
   try{W2.r.dispose();}catch(e){}
   try{if(W2.win&&!W2.win.closed)W2.win.close();}catch(e){}
-  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null});
+  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null,menu:null});
   layout();seatsRender();
 }
 function w2Check(){if((W2.win||W2.r)&&!w2Open_())w2Close();else w2Sync();}
@@ -161,6 +166,31 @@ function w2Render(){
   if(pr!==W2.pr){W2.pr=pr;W2.r.setPixelRatio(pr);W2.w=0;}
   if(w!==W2.w||h!==W2.h){W2.w=w;W2.h=h;W2.r.setSize(w,h,false);layout();}
   W2.r.setScissorTest(false);aaBegin(W2.aa,W2.r);renderView(P2,0,0,w,h,W2.r);aaEnd(W2.aa,W2.r,w,h);
+}
+// Player two's pause menu in their own window: a copy of the menu (ids and all, so the copied styles fit it), made
+// again whenever the menu changes (W2.mDirty, from a watch on it) while it's theirs, its pictures and scrolling
+// brought across every frame. A click on it clicks the same thing in the real one; the controller and keys work the
+// real one anyway. While player one's is the live menu, the copy stays as it was: theirs, still (menuSnap).
+const W2M_SCROLL='.card,.main .tabpane,.rb-wrap';
+try{new MutationObserver(()=>{W2.mDirty=true;}).observe(pauseEl,{subtree:true,childList:true,attributes:true,characterData:true});}catch(e){}
+function w2MenuCopy(){
+  if(!w2Open_())return;const d=W2.win.document,c=d.importNode(pauseEl,true);
+  c.classList.remove('away');c.removeAttribute('aria-hidden');const v=P2.ui.view.style;Object.assign(c.style,{left:'0px',top:'0px',width:v.width,height:v.height});
+  for(const e of c.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
+  const a=pauseEl.querySelectorAll('input'),b=c.querySelectorAll('input');a.forEach((x,i)=>{if(b[i])b[i].value=x.value;});
+  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(kbP()!==P2)return;const P=elPath(e.target,c);if(P2.mst)menuLive(P2);if(menuBy!==P2)return;const el=elAt(P,pauseEl);if(el&&el!==pauseEl&&el.click)el.click();},true);
+  if(W2.menu)W2.menu.replaceWith(c);else d.body.append(c);W2.menu=c;W2.mDirty=false;w2MenuFrame();
+}
+function w2MenuFrame(){const c=W2.menu;if(!c)return;
+  const a=pauseEl.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');
+  a.forEach((x,i)=>{const y=b[i];if(!y||!x.width||!x.height)return;try{if(y.width!==x.width)y.width=x.width;if(y.height!==x.height)y.height=x.height;const g=y.getContext('2d');g.clearRect(0,0,y.width,y.height);g.drawImage(x,0,0);}catch(e){}});
+  const s=pauseEl.querySelectorAll(W2M_SCROLL),t=c.querySelectorAll(W2M_SCROLL);s.forEach((x,i)=>{if(t[i]&&t[i].scrollTop!==x.scrollTop)t[i].scrollTop=x.scrollTop;});
+}
+function w2MenuTick(){
+  const on=w2Open_()&&split==='win'&&menuHalfOn()&&(menuBy===P2||!!P2.mst);
+  if(!on){if(W2.menu){try{W2.menu.remove();}catch(e){}W2.menu=null;}return;}
+  if(menuBy!==P2)return;   // (player one's menu is the live one: theirs stays still)
+  if(W2.mDirty||!W2.menu)w2MenuCopy();else w2MenuFrame();
 }
 // (Player 2 screen: player two on half this screen or in a window of their own)
 function w2Show(){

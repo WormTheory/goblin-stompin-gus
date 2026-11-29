@@ -88,6 +88,8 @@
 - The online quick chat no longer has D-pad up: give it a button in Controls if you use it.
 - In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.
 - Both players can be in their menus at once, and only then does the game pause.
+- With Second window, player two's pause menu opens full size in their own window.
+- Player two's pause menu has Leave game: player two drops out and player one carries on alone.
 
 ### Hardware acceleration
 
