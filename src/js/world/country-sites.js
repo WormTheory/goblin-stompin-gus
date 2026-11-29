@@ -51,6 +51,11 @@ function bigCell(i,ax,az){
     // (nor where the mountains, mesas or a cliff right round it stand high: it'd sit in a pit, cut faces all round. Mines
     // and quarries may go among taller ones, as they're dug in anyway)
     if(ok)ok=rlfLotOK(ax,az,K.w,K.h,K.kind==='mine'||K.kind==='quarry'?18:RLF_SITE);}
+  // (a ski slope only where the land across its front isn't high, biome-sites.js, with no farm round it; and of two
+  // side by side, only the one with the lower hash, not a row of them)
+  if(ok&&K.kind==='ski'){ok=skiLand(ax,az);for(let a=ax-6;a<ax+K.w+6&&ok;a++)for(let b=az-6;b<az+K.h+6&&ok;b++)if(farmK(a,b)!==null)ok=false;   // (no farm's fields where its mountainside goes)
+    const h=hash2(ax*389+K.salt,az*211+K.salt*3),p=K.p*WORLD_CFG.sites;
+    for(const d of [-K.w,K.w])if(ok){const a=ax+d,h2=hash2(a*389+K.salt,az*211+K.salt*3);if(h2<h&&h2<p*siteBioW(K,(a+K.w/2)*CELL,(az+K.h/2)*CELL)&&skiLand(a,az))ok=false;}}
   if(ok)for(let a=ax-2;a<ax+K.w+2&&ok;a++)for(let b=az-2;b<az+K.h+2&&ok;b++){const inR=a>=ax&&a<ax+K.w&&b>=az&&b<az+K.h;if(settlementAt(a,b)||seaPlot(a,b)||inR&&railPlot(a,b)||inR&&(farmK(a,b)!==null||tsPlot(a,b)||plotNearLines(a,b,2)||rivPlotNear(a,b)))ok=false;}
   if(ok)for(let a=ax;a<ax+K.w&&ok;a++)for(let b=az;b<az+K.h&&ok;b++)for(let i2=0;i2<i&&ok;i2++){const K2=BIGP[i2];if(i2===0?airportAt(a,b):bigCell(i2,Math.floor(a/K2.w)*K2.w,Math.floor(b/K2.h)*K2.h))ok=false;}
   if(!apBusy)bigOK.set(kk,ok);return ok;
@@ -341,6 +346,7 @@ function plainsH(x,z){
   // land depended on which way you came at it.)
   const px=Math.floor(x/CELL),pz=Math.floor(z/CELL),open=PLAINS_OPEN(px,pz)||SHORE_OPEN(px,pz);
   if(!open){RLF.cut=RLF.tun=RLF.ter=RLF.tw=RLF.salt=RLF.face=RLF.oas=false;RLF.r=RLF.dune=0;RLF.wl=-99;return 0;}
+  const skf=skiFlank(x,z);   // (a ski slope's mountainside, biome-sites.js: asked first, as it may ask the land elsewhere)
   const rx=x-px*CELL,rz=z-pz*CELL;let f=1,sw=1e9;
   roadNear(x,z);const rnRT=RN_RT,rnO=RN_O,rnN=RN_N,fr=Math.min(1,Math.max(0,rnRT)/14);
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz||LAND_OPEN(px+dx,pz+dz))continue;
@@ -351,7 +357,7 @@ function plainsH(x,z){
   // (a lake isn't faded out by a river: the two meet, the river running into it, buildings/roofs.js's plainsRiverColumn)
   const fn=Math.min(f,Math.max(0,rnN)/14);f=Math.min(f,Math.max(0,rnO)/14);
   RN_RT=rnRT;RN_O=rnO;RN_N=rnN;RLF.cut=RLF.tun=RLF.ter=RLF.tw=RLF.salt=RLF.face=RLF.oas=false;RLF.r=RLF.dune=0;RLF.wl=-99;
-  reliefNat(x,z,true);const mtn=RLF.mtn,hill=RLF.hill,lake=RLF.lake,s=Math.max(0,Math.min(1,(lake-2)/3)),fh=Math.min(f,fr),fl=Math.min(fn,fr+(1-fr)*s);
+  reliefNat(x,z,true);const mtn=Math.max(RLF.mtn,skf),hill=RLF.hill,lake=RLF.lake,s=Math.max(0,Math.min(1,(lake-2)/3)),fh=Math.min(f,fr),fl=Math.min(fn,fr+(1-fr)*s);
   RLF_SW=sw;const h=hill*fh-lake*fl+(mtn>0.5?reliefMask(x,z,px,pz,mtn,hill+mtn):mtn*fh);
   return h<-0.9?Math.max(-RLF_LAKE,Math.round(h)):Math.max(0,Math.round(h));
 }

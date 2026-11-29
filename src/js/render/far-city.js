@@ -399,7 +399,7 @@ const FAR_ROCK=new THREE.Color(topColor(STONE)),FAR_SNOW=new THREE.Color(topColo
 function farTerrain(SG,px,pz,st,exact){
   climAt(px*CELL+16,pz*CELL+16);if(clBlend('r')<0.28&&WORLD_CFG.hill<=1.5||!PLAINS_OPEN(px,pz))return;   // (no more than the rolling hills)
   const g=farBio(px,pz).g,X0=px*CELL,Z0=pz*CELL,o=st>>1;
-  for(let j=0;j<CELL;j+=st)for(let i=0;i<CELL;i+=st){const x=X0+i+o,z=Z0+j+o,h=exact?plainsH(x,z):Math.round(reliefNat(x,z));if(h<2)continue;
+  for(let j=0;j<CELL;j+=st)for(let i=0;i<CELL;i+=st){const x=X0+i+o,z=Z0+j+o,h=exact?plainsH(x,z):Math.round(Math.max(skiFlank(x,z),reliefNat(x,z)));if(h<2)continue;
     const t=CLIM.t;farBox(SG,X0+i,G+1.6,Z0+j,X0+i+st,G+h+1,Z0+j+st,h>rlfSnow(t)?FAR_SNOW:h>rlfRock(t)?FAR_ROCK:g);}
 }
 // a block of open plains' ponds, found every st blocks and joined into runs along each row

@@ -15,6 +15,8 @@ node railhw.js             # every railway/highway crossing within 9,000 blocks:
 node rampaudit.js 45       # Gus walked and sprinted up and down each ramp kind, then every car on a slope: airborne frames, steps, jerk
 node themeaudit.js 300     # whether each theme park is whole: all 64 blocks park, the coaster's track, the wheel's legs, the carousel
 node sitecount.js 200      # how many of each big site land within that many plots of the middle
+node bigsiteaudit.js 160   # whether each big site is whole: its plots built as it (not the sea's or a river's), and no column of it changed by the land's relief (fails if any)
+node skiaudit.js 1200      # the ski slopes: how many, the piste's top, and the steps over 4 where its ground meets the land outside (fails over 2%)
 node stairaudit.js 160     # which buildings with more than one floor still have no stairs
 node signcount.js 150      # how many signs each kind of building carries
 node wcaudit.js 150        # which buildings have no bathroom, floor by floor (`wcRooms` places them)

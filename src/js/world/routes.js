@@ -519,7 +519,7 @@ function truckStopColumn(a,col,t,px,pz,rx,rz,lx,lz,x,z){
 // does a river out on the plains cross (or come right up to) block (px,pz)?
 const rivNearC=new Map();
 function rivPlotNear(px,pz){const k=px*100003+pz;let v=rivNearC.get(k);if(v===undefined){const X0=px*CELL,Z0=pz*CELL,b=nearestOn(riversNearBox(X0,Z0,X0+CELL-1,Z0+CELL-1),X0+16,Z0+16,CELL*0.71+RIV_W+4);v=!!b;rivNearC.set(k,v);}return v;}
-function clearLayout(){for(const M of [castleC,dumpC,bunkC,bigPC,bigOK,pyIdx,cutC,tsPlotC,setFinC,rivNearC,tsC,fieldC,edgeC,spanC,axC,hwLineC,rtIdx,rvIdx,rivTileC,rivFullC,rivNodeC,rivPlotC,nearRtC,nearRvC])M.clear();for(const S of [rtDone,rtReady,rvReady])S.clear();ROUTES.length=0;}
+function clearLayout(){for(const M of [castleC,dumpC,bunkC,bigPC,bigOK,pyIdx,cutC,tsPlotC,setFinC,rivNearC,tsC,fieldC,edgeC,spanC,axC,hwLineC,rtIdx,rvIdx,rivTileC,rivFullC,rivNodeC,rivPlotC,nearRtC,nearRvC])M.clear();for(const S of [rtDone,rtReady,rvReady])S.clear();if(SKI_TC){SKI_TC.clear();SKI_NC.clear();}ROUTES.length=0;}
 // (the Rivers sliders' width and reach; a change once the rivers are worked out throws them away, from worldCfgSet)
 function rivCfg(){RIV_W=Math.max(3,Math.round(9*WORLD_CFG.rwid));RIV_JR=Math.max(1,Math.ceil(((640+450)*WORLD_CFG.rwd+70*WORLD_CFG.rmd+300)/1600));   // (1600: RIV_SP, not yet set when the World Generator calls this first)
   RIV_LEN=Math.max(1,Math.round(14*WORLD_CFG.rlen));RIV_TRIB=Math.max(1,Math.round(3*WORLD_CFG.rlen));
