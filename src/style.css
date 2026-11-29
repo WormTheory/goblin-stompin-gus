@@ -582,6 +582,9 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .menuwho{margin-left:auto;align-self:center;font:700 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#ffd75a;padding:0 4px;white-space:nowrap}
 .menuwho.p2{color:#ffb0d8}
 .pause.seat2 .p1only{display:none!important}
+.pause:not(.seat2) .p2only{display:none!important}
+/* player two's menu while it's in their own window: worked here, out of sight, and shown there (w2MenuTick) */
+#pause.away{left:-30000px!important;top:0!important;pointer-events:none}
 .cs-card:hover{background:#2a333d}
 .cs-card[aria-checked="true"]{border-color:var(--cc);background:#2c3631;box-shadow:inset 0 0 0 2px var(--cc),0 0 18px -6px var(--cc)}
 .cs-pic{width:64px;height:56px;image-rendering:pixelated}
@@ -1405,3 +1408,11 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 @container pmenu (max-width:780px){.card{grid-template-columns:1fr;padding:20px}}
 /* the other player's menu, still, while this one's live (menuSnap) */
 .pause.msnap{z-index:5}
+
+/* the loading screen: covers the page until the title scene has drawn and the fonts are in (ui/title-scene.js bootDone), so
+   nothing half-made shows first; if the script never gets that far it gives up by itself after 30 s */
+#boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--ink);transition:opacity .3s;animation:bootGiveUp 0s 30s forwards}
+#boot.gone{opacity:0;pointer-events:none}
+#boot i{display:block;width:min(260px,60vw);height:18px;border:4px solid var(--paper);border-radius:9px 12px 8px 13px;background:repeating-linear-gradient(-45deg,var(--yolk) 0 12px,#e0a92a 12px 24px);background-size:34px 34px;animation:bootBar .7s linear infinite}
+@keyframes bootBar{to{background-position:34px 0}}
+@keyframes bootGiveUp{to{opacity:0;visibility:hidden}}

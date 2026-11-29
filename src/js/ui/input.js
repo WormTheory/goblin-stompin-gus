@@ -54,10 +54,11 @@ let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the s
 // The page has the one menu, so with both open it's live for one player (menuBy) and the other's half shows a still
 // copy of theirs (p.msnap, made by menuSnap, with what it was showing kept in p.mst). The moment that player does
 // anything in it (their controller, or the keyboard and mouse if they're theirs) the live menu moves over to them
-// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') still gets
-// the old panel there, with Pause menu on it, since the menu can't go into that window.
+// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') has theirs
+// there, full size: the menu can't leave this page (everything finds its parts by id here), so while it's theirs it's
+// worked here out of sight (.away) and shown there as a copy kept up to date (w2MenuTick, ui/seats.js).
 var MENU_HALF=false;
-const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb');
+const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb'||split==='win');
 function menuHalfOn(){return MENU_HALF&&menuOpen&&!atTitle;}
 // (in a menu on their half: the live one, or a still copy)
 function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
@@ -65,7 +66,7 @@ function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
 function kbMenu(){return menuOpen&&(!menuHalfOn()||menuBy===kbP()||!!kbP().mst);}
 function pausePlace(){
   const h=menuHalfOn()&&menuBy&&menuBy.ui,st=pauseEl.style;
-  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');
+  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');pauseEl.classList.toggle('away',!!h&&split==='win'&&menuBy===P2);
   if(h){const v=menuBy.ui.view.style;st.left=v.left;st.top=v.top;st.width=v.width;st.height=v.height;}else st.left=st.top=st.width=st.height='';
   for(const q of players)if(q.msnap){const v=q.ui.view.style,s=q.msnap.style;s.left=v.left;s.top=v.top;s.width=v.width;s.height=v.height;}
 }
@@ -78,6 +79,8 @@ function menuSave(){const pane=document.querySelector('.main .tabpane:not([hidde
 // getElementById and the styles find), its pictures copied over, nothing in it focusable. A click on it, by whoever has
 // the mouse and it's theirs, moves the live menu there and clicks the same thing in it.
 function menuSnap(p){
+  // (player two in their own window: what's there already is the copy, brought up to date one last time and left still)
+  if(p===P2&&split==='win'){try{w2MenuCopy();}catch(e){}return document.createElement('i');}
   const s=pauseEl.cloneNode(true);s.classList.add('msnap');s.setAttribute('aria-hidden','true');
   const a=pauseEl.querySelectorAll('canvas'),b=s.querySelectorAll('canvas');a.forEach((c,i)=>{try{if(c.width&&c.height)b[i].getContext('2d').drawImage(c,0,0);}catch(e){}});
   for(const e of s.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
@@ -218,6 +221,14 @@ function subStep(d){
 document.getElementById('subBack').addEventListener('click',()=>backHome());
 document.getElementById('resumeBtn').addEventListener('click',()=>startPlay(null));
 document.getElementById('quitBtn').addEventListener('click',()=>toTitle());
+// Leave game, in player two's menu: just they go, and player one carries on alone (in their own menu, full screen, if
+// they were in it)
+function p2Leave(){
+  if(!menuP2())return;
+  menuClose(true);coop=false;deactivateP2();MENU_HALF=false;pausePlace();
+  if(W2.menu){W2.menu.remove();W2.menu=null;}   // (their window's copy of it, at once: the frame may be stopped)
+}
+document.getElementById('leaveBtn').addEventListener('click',()=>p2Leave());
 menuMode();   // (the page opens on the title screen)
 document.getElementById('optBtn').addEventListener('click',()=>openSub(setFirst(),'optBtn'));
 document.getElementById('setBtn').addEventListener('click',()=>openSub(setFirst(),'setBtn'));

@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:abc1005e8bc998516d08428eed0b895c69d5509ffb84a22fd6136199075b7bde -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:91774cf872a83aa4d3f13c5f43d7cf66e5cd67b12437b2fc4458bf042c536d6e -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -599,6 +599,9 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 .menuwho{margin-left:auto;align-self:center;font:700 12px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#ffd75a;padding:0 4px;white-space:nowrap}
 .menuwho.p2{color:#ffb0d8}
 .pause.seat2 .p1only{display:none!important}
+.pause:not(.seat2) .p2only{display:none!important}
+/* player two's menu while it's in their own window: worked here, out of sight, and shown there (w2MenuTick) */
+#pause.away{left:-30000px!important;top:0!important;pointer-events:none}
 .cs-card:hover{background:#2a333d}
 .cs-card[aria-checked="true"]{border-color:var(--cc);background:#2c3631;box-shadow:inset 0 0 0 2px var(--cc),0 0 18px -6px var(--cc)}
 .cs-pic{width:64px;height:56px;image-rendering:pixelated}
@@ -1422,8 +1425,17 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 @container pmenu (max-width:780px){.card{grid-template-columns:1fr;padding:20px}}
 /* the other player's menu, still, while this one's live (menuSnap) */
 .pause.msnap{z-index:5}
+
+/* the loading screen: covers the page until the title scene has drawn and the fonts are in (ui/title-scene.js bootDone), so
+   nothing half-made shows first; if the script never gets that far it gives up by itself after 30 s */
+#boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--ink);transition:opacity .3s;animation:bootGiveUp 0s 30s forwards}
+#boot.gone{opacity:0;pointer-events:none}
+#boot i{display:block;width:min(260px,60vw);height:18px;border:4px solid var(--paper);border-radius:9px 12px 8px 13px;background:repeating-linear-gradient(-45deg,var(--yolk) 0 12px,#e0a92a 12px 24px);background-size:34px 34px;animation:bootBar .7s linear infinite}
+@keyframes bootBar{to{background-position:34px 0}}
+@keyframes bootGiveUp{to{opacity:0;visibility:hidden}}
 </style>
 
+<div id="boot" role="progressbar" aria-label="Loading"><i></i></div>
 <canvas id="world"></canvas>
 <canvas id="dbgOver" aria-hidden="true"></canvas>
 <style id="uiOff"></style>
@@ -1492,6 +1504,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
       <button type="button" class="ck set" id="setBtn">Settings</button>
       <button type="button" class="ck set" id="fullBtnP">Full screen</button>
       <button type="button" class="ck quit" id="quitBtn">Quit to title</button>
+      <button type="button" class="ck quit p2only" id="leaveBtn">Leave game</button>
       <button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button>
       <button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button>
     </div>
@@ -1746,7 +1759,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Your worlds</h3>
 <ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).</li><li>The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>The map and split-screen menus</h3>
-<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li></ul>
+<ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
@@ -1804,7 +1817,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Mobile Gear assault boost</h3>
 <ul><li>The assault boost no longer gets stuck in buildings and trees. Going through them at an angle it used to catch on the corners of the hole it made and stop dead; now it smashes straight on through. Boosting upward into a ceiling smashes through that too.</li><li>During an assault boost, hold jump (Space) to climb and boost (C) to dive. Aiming down into a dive works properly now too, rather than sinking slowly.</li><li>When an assault boost ends, the Mobile Gear keeps its speed and slows down over a second or so, rather than stopping almost at once.</li><li>Skating flat out into a solid wall or building now smashes through it, as it was meant to, rather than stopping at it.</li><li>The shoulder cannon no longer swings round to where it last fired when you press its button. It points where you're aiming while it braces.</li></ul>
 <h3>Fixes</h3>
-<ul><li>The pause menu no longer flashes up for a moment before the title screen when the game first opens.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
+<ul><li>The game opens on a loading screen until the title screen is ready, so the pause menu, a blank background or the wrong font no longer flash up first.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
 <h3>Lighting</h3>
 <ul><li>At night, lights now light up what's around them. Street lamps pool light on the pavement, neon signs throw their own colours across the street, lit windows glow on the walls and rooms beside them, and lamps, TVs and screens light the rooms they're in. Walls block the light, so it stays in the room or the street it's in. Smash a lamp or a sign and its light goes out.</li><li>It's switched on or off with Advanced lighting in Settings' Performance tab. Off, the game looks and runs exactly as before.</li><li>A building that's been destroyed or brought down goes dark: its windows, neon and signs stop glowing, and the pieces of it falling don't glow either.</li><li>In fog, rain and snow at night, lit windows, neon, lamps and the light they cast now show through the murk as a soft glow, some way past where the buildings themselves disappear.</li><li>In thick fog the sky and clouds are now lost in the fog too, so far-off towers no longer stand out as dark shapes against a clear sky.</li><li>The debug menu has a Fog light slider for how strongly lights show through fog.</li><li>Fires and campfires now light up the ground and walls around them at night, dimming as they die down.</li><li>In fog at night, street lamps, lamps, fires and traffic lights now have a soft halo of light in the air around them, as real fog scatters light. The Halos slider in the debug menu sets how strong they are.</li><li>Traffic lights now light the junction under them at night in red, amber or green, changing with the lights.</li><li>Lit windows and neon signs now have a fainter halo in fog too, one for each patch of them rather than every window.</li><li>Everything else that glows gets a halo in fog as well: vehicles' headlights, tail lights, indicators, hazard lights and the flashing light bars on police cars, fire engines and ambulances (the halos flash with them), lit signs, billboards and cinema marquees, level crossing lights, spell orbs, fireballs, explosions, lightning and the flames of jets and balloons.</li><li>Moving cars' headlights now light up the road ahead of them at night.</li><li>Lit signs, billboards, marquees and other glowing things that stay put now light up the ground and walls around them at night, as lamps do.</li><li>Halos no longer show through walls: a lamp, screen or sign indoors, or windows round the far side of a building, get no halo unless you can see them.</li><li>Skyscrapers' lit windows now get halos in fog, a long way off, and bigger patches of windows get brighter halos.</li><li>Smoke and explosion flashes now fade into fog like everything else, instead of showing in front of it.</li><li>Halos now fade in and out smoothly instead of flickering on and off as you look around. The Halo fade slider in the debug menu sets how long they take.</li><li>A car's headlights no longer light the underside of an overpass it's driving over, or the road below it.</li><li>Street lamps and lamps wiped out by a nuke no longer keep lighting the ground or glowing in the fog.</li><li>Falling snow and rain now darken with the time of day instead of staying bright white at night.</li><li>Halos no longer flicker as you turn the camera.</li><li>Every debug menu setting is now remembered from one session to the next, including Stop time, the pause switches, Free cam (and where it was), the Rendering switches and the Interface switches. Turning on a hitbox switch no longer resets the other debug settings.</li><li>The last few halos that still switched off abruptly (a light going dark, or many fading at once) now fade like the rest.</li><li>Lamps and screens just behind a wall no longer get a halo poking through it.</li><li>Cars' headlights now stay on when they stop, at the lights or in traffic, and only parked cars' are off.</li><li>Lights now show through fog twice as strongly by default (Fog light 2×), with fainter halos (Halos 0.25×) that fade over a quarter of a second.</li><li>Fireballs, explosions' flashes and other moving glowing things now light up the ground and walls around them as they go.</li><li>Parked cars' headlights and tail lights now stay dark.</li><li>The debug menu has on/off switches for Fog light and Halos.</li></ul>
 <h3>Trees and water in the distance</h3>
@@ -2504,7 +2517,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='68af504ead3f';
+const GAME_VER='0.5.1',GAME_BUILD='57e9a0cfe203';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -32063,6 +32076,18 @@ function titleDraw(dt,w,h){
   aaEnd(AA_MAIN,renderer,w,h);
   return true;
 }
+
+// The loading screen (#boot) goes once something real has been drawn and the fonts are in, so the title never shows
+// half-made: no backdrop yet, or the menu in a stand-in font. (Fonts that never arrive, offline say, give up after 3 s.)
+let bootGone=false;
+function bootDone(){
+  if(bootGone)return;bootGone=true;
+  const el=document.getElementById('boot');if(!el||!el.classList)return;
+  const go=()=>{el.classList.add('gone');setTimeout(()=>{el.hidden=true;},400);};
+  const fr=document.fonts&&document.fonts.ready;
+  if(!fr||!fr.then){go();return;}
+  Promise.race([fr,new Promise(r=>setTimeout(r,3000))]).then(go,go);
+}
 // ---------- Input ----------
 const keys=new Set();
 let atTitle=true,menuOpen=true,playing=false,begun=false,dragMode=false,downAt=null,coop=false,spacePrev=false,shiftPrev=false,qPrevK=false;
@@ -32119,10 +32144,11 @@ let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the s
 // The page has the one menu, so with both open it's live for one player (menuBy) and the other's half shows a still
 // copy of theirs (p.msnap, made by menuSnap, with what it was showing kept in p.mst). The moment that player does
 // anything in it (their controller, or the keyboard and mouse if they're theirs) the live menu moves over to them
-// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') still gets
-// the old panel there, with Pause menu on it, since the menu can't go into that window.
+// (menuLive) and the first one's becomes the still copy. Player two in a window of their own (split 'win') has theirs
+// there, full size: the menu can't leave this page (everything finds its parts by id here), so while it's theirs it's
+// worked here out of sight (.away) and shown there as a copy kept up to date (w2MenuTick, ui/seats.js).
 var MENU_HALF=false;
-const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb');
+const halfSplit=()=>inCoop()&&(split==='lr'||split==='tb'||split==='win');
 function menuHalfOn(){return MENU_HALF&&menuOpen&&!atTitle;}
 // (in a menu on their half: the live one, or a still copy)
 function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
@@ -32130,7 +32156,7 @@ function inMenu(p){return menuHalfOn()&&(p===menuBy||!!p.mst);}
 function kbMenu(){return menuOpen&&(!menuHalfOn()||menuBy===kbP()||!!kbP().mst);}
 function pausePlace(){
   const h=menuHalfOn()&&menuBy&&menuBy.ui,st=pauseEl.style;
-  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');
+  pauseEl.classList.toggle('half',!!h);pauseEl.classList.toggle('halftb',!!h&&split==='tb');pauseEl.classList.toggle('away',!!h&&split==='win'&&menuBy===P2);
   if(h){const v=menuBy.ui.view.style;st.left=v.left;st.top=v.top;st.width=v.width;st.height=v.height;}else st.left=st.top=st.width=st.height='';
   for(const q of players)if(q.msnap){const v=q.ui.view.style,s=q.msnap.style;s.left=v.left;s.top=v.top;s.width=v.width;s.height=v.height;}
 }
@@ -32143,6 +32169,8 @@ function menuSave(){const pane=document.querySelector('.main .tabpane:not([hidde
 // getElementById and the styles find), its pictures copied over, nothing in it focusable. A click on it, by whoever has
 // the mouse and it's theirs, moves the live menu there and clicks the same thing in it.
 function menuSnap(p){
+  // (player two in their own window: what's there already is the copy, brought up to date one last time and left still)
+  if(p===P2&&split==='win'){try{w2MenuCopy();}catch(e){}return document.createElement('i');}
   const s=pauseEl.cloneNode(true);s.classList.add('msnap');s.setAttribute('aria-hidden','true');
   const a=pauseEl.querySelectorAll('canvas'),b=s.querySelectorAll('canvas');a.forEach((c,i)=>{try{if(c.width&&c.height)b[i].getContext('2d').drawImage(c,0,0);}catch(e){}});
   for(const e of s.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
@@ -32283,6 +32311,14 @@ function subStep(d){
 document.getElementById('subBack').addEventListener('click',()=>backHome());
 document.getElementById('resumeBtn').addEventListener('click',()=>startPlay(null));
 document.getElementById('quitBtn').addEventListener('click',()=>toTitle());
+// Leave game, in player two's menu: just they go, and player one carries on alone (in their own menu, full screen, if
+// they were in it)
+function p2Leave(){
+  if(!menuP2())return;
+  menuClose(true);coop=false;deactivateP2();MENU_HALF=false;pausePlace();
+  if(W2.menu){W2.menu.remove();W2.menu=null;}   // (their window's copy of it, at once: the frame may be stopped)
+}
+document.getElementById('leaveBtn').addEventListener('click',()=>p2Leave());
 menuMode();   // (the page opens on the title screen)
 document.getElementById('optBtn').addEventListener('click',()=>openSub(setFirst(),'optBtn'));
 document.getElementById('setBtn').addEventListener('click',()=>openSub(setFirst(),'setBtn'));
@@ -32681,8 +32717,13 @@ function w2Setup(w){
   r.localClippingEnabled=true;
   Object.assign(W2,{win:w,cv,r,hud,fs,idle,w:0,h:0,pr:0,cls:null,flt:null,aa:aaNew()});   // (aa: its own anti-aliasing target, render/view.js)
   hud.append(P2.ui.view);
-  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP)
-  w.addEventListener('keydown',e=>{seatKb();onKeyDown(e);});w.addEventListener('keyup',onKeyUp);w.addEventListener('blur',onBlur);
+  // (this window's keys and mouse drive the game as the first window's do: whoever has the keyboard, kbP. The keys are
+  // passed on to the first window whole, so the menu's own keys work from here too; a key that would press the
+  // highlighted button here presses it there)
+  const pass=e=>{const c=new KeyboardEvent(e.type,{code:e.code,key:e.key,repeat:e.repeat,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,cancelable:true});
+    window.dispatchEvent(c);if(c.defaultPrevented)e.preventDefault();
+    if(e.type==='keydown'&&!e.repeat&&kbMenu()&&['Enter','NumpadEnter','Space'].includes(e.code)){const a=document.activeElement;if(a&&a!==pauseEl&&pauseEl.contains(a)&&a.click){e.preventDefault();a.click();}}};
+  w.addEventListener('keydown',pass);w.addEventListener('keyup',pass);w.addEventListener('blur',onBlur);
   w.addEventListener('mousemove',onMouseMove);w.addEventListener('mouseup',onMouseUp);w.addEventListener('mousedown',seatKb);
   cv.addEventListener('mousedown',onCanvasDown);cv.addEventListener('wheel',onWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
   // (Esc lets the mouse go: that pauses player two, if it's theirs and this window still has focus)
@@ -32701,7 +32742,7 @@ function w2Close(){
   try{if(W2.aa&&W2.aa.rt)W2.aa.rt.dispose();}catch(e){}
   try{W2.r.dispose();}catch(e){}
   try{if(W2.win&&!W2.win.closed)W2.win.close();}catch(e){}
-  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null});
+  Object.assign(W2,{win:null,cv:null,r:null,hud:null,fs:null,idle:null,uiOff:null,aa:null,menu:null});
   layout();seatsRender();
 }
 function w2Check(){if((W2.win||W2.r)&&!w2Open_())w2Close();else w2Sync();}
@@ -32721,6 +32762,31 @@ function w2Render(){
   if(pr!==W2.pr){W2.pr=pr;W2.r.setPixelRatio(pr);W2.w=0;}
   if(w!==W2.w||h!==W2.h){W2.w=w;W2.h=h;W2.r.setSize(w,h,false);layout();}
   W2.r.setScissorTest(false);aaBegin(W2.aa,W2.r);renderView(P2,0,0,w,h,W2.r);aaEnd(W2.aa,W2.r,w,h);
+}
+// Player two's pause menu in their own window: a copy of the menu (ids and all, so the copied styles fit it), made
+// again whenever the menu changes (W2.mDirty, from a watch on it) while it's theirs, its pictures and scrolling
+// brought across every frame. A click on it clicks the same thing in the real one; the controller and keys work the
+// real one anyway. While player one's is the live menu, the copy stays as it was: theirs, still (menuSnap).
+const W2M_SCROLL='.card,.main .tabpane,.rb-wrap';
+try{new MutationObserver(()=>{W2.mDirty=true;}).observe(pauseEl,{subtree:true,childList:true,attributes:true,characterData:true});}catch(e){}
+function w2MenuCopy(){
+  if(!w2Open_())return;const d=W2.win.document,c=d.importNode(pauseEl,true);
+  c.classList.remove('away');c.removeAttribute('aria-hidden');const v=P2.ui.view.style;Object.assign(c.style,{left:'0px',top:'0px',width:v.width,height:v.height});
+  for(const e of c.querySelectorAll('button,input,select,textarea,a,[tabindex]'))e.tabIndex=-1;
+  const a=pauseEl.querySelectorAll('input'),b=c.querySelectorAll('input');a.forEach((x,i)=>{if(b[i])b[i].value=x.value;});
+  c.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(kbP()!==P2)return;const P=elPath(e.target,c);if(P2.mst)menuLive(P2);if(menuBy!==P2)return;const el=elAt(P,pauseEl);if(el&&el!==pauseEl&&el.click)el.click();},true);
+  if(W2.menu)W2.menu.replaceWith(c);else d.body.append(c);W2.menu=c;W2.mDirty=false;w2MenuFrame();
+}
+function w2MenuFrame(){const c=W2.menu;if(!c)return;
+  const a=pauseEl.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');
+  a.forEach((x,i)=>{const y=b[i];if(!y||!x.width||!x.height)return;try{if(y.width!==x.width)y.width=x.width;if(y.height!==x.height)y.height=x.height;const g=y.getContext('2d');g.clearRect(0,0,y.width,y.height);g.drawImage(x,0,0);}catch(e){}});
+  const s=pauseEl.querySelectorAll(W2M_SCROLL),t=c.querySelectorAll(W2M_SCROLL);s.forEach((x,i)=>{if(t[i]&&t[i].scrollTop!==x.scrollTop)t[i].scrollTop=x.scrollTop;});
+}
+function w2MenuTick(){
+  const on=w2Open_()&&split==='win'&&menuHalfOn()&&(menuBy===P2||!!P2.mst);
+  if(!on){if(W2.menu){try{W2.menu.remove();}catch(e){}W2.menu=null;}return;}
+  if(menuBy!==P2)return;   // (player one's menu is the live one: theirs stays still)
+  if(W2.mDirty||!W2.menu)w2MenuCopy();else w2MenuFrame();
 }
 // (Player 2 screen: player two on half this screen or in a window of their own)
 function w2Show(){
@@ -33140,12 +33206,13 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(bg)return;   // (nobody's looking: no drawing, and no next frame asked for, the browser having stopped giving this tab any)
   const w=innerWidth,h=innerHeight;
   // (the title screen draws its own backdrop instead of the city: see ui/title-scene.js)
-  if(atTitle&&menuOpen){let drew=false;safe('title',()=>{drew=titleDraw(dt,w,h);});if(drew){profEnd();return;}}
+  if(atTitle&&menuOpen){let drew=false;safe('title',()=>{drew=titleDraw(dt,w,h);});if(drew){profEnd();bootDone();return;}}
+  bootDone();
   let views;
   safe('batDraw',batDraw);safe('fxDraw',fxDraw);
   aaBegin(AA_MAIN,renderer);   // (ANTI-ALIASING: the views go into the frame's target, and aaEnd puts it on screen, render/view.js)
   if(split==='none'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];}
-  else if(split==='win'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];safe('w2',w2Render);}   // (player two in a window of their own, ui/seats.js)
+  else if(split==='win'){renderer.setScissorTest(false);renderView(P1,0,0,w,h);views=[[P1,0,0,w,h]];safe('w2',w2Render);safe('w2menu',w2MenuTick);}   // (player two in a window of their own, ui/seats.js)
   else{
     renderer.setScissorTest(true);
     if(split==='lr'){renderView(P1,0,0,w/2,h);renderView(P2,w/2,0,w/2,h);views=[[P1,0,0,w/2,h],[P2,w/2,0,w/2,h]];}

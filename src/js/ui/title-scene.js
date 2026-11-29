@@ -139,3 +139,15 @@ function titleDraw(dt,w,h){
   aaEnd(AA_MAIN,renderer,w,h);
   return true;
 }
+
+// The loading screen (#boot) goes once something real has been drawn and the fonts are in, so the title never shows
+// half-made: no backdrop yet, or the menu in a stand-in font. (Fonts that never arrive, offline say, give up after 3 s.)
+let bootGone=false;
+function bootDone(){
+  if(bootGone)return;bootGone=true;
+  const el=document.getElementById('boot');if(!el||!el.classList)return;
+  const go=()=>{el.classList.add('gone');setTimeout(()=>{el.hidden=true;},400);};
+  const fr=document.fonts&&document.fonts.ready;
+  if(!fr||!fr.then){go();return;}
+  Promise.race([fr,new Promise(r=>setTimeout(r,3000))]).then(go,go);
+}

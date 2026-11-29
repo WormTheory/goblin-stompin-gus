@@ -93,6 +93,8 @@
 - The online quick chat no longer has D-pad up: give it a button in Controls if you use it.
 - In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.
 - Both players can be in their menus at once, and only then does the game pause.
+- With Second window, player two's pause menu opens full size in their own window.
+- Player two's pause menu has Leave game: player two drops out and player one carries on alone.
 
 ### Hardware acceleration
 
@@ -385,7 +387,7 @@
 
 ### Fixes
 
-- The pause menu no longer flashes up for a moment before the title screen when the game first opens.
+- The game opens on a loading screen until the title screen is ready, so the pause menu, a blank background or the wrong font no longer flash up first.
 - The minimap's arrow now shows which way you're facing while you're in a vehicle.
 - The airliners have their windows and coloured stripe back.
 - Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.

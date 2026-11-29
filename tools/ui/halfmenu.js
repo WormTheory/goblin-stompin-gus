@@ -55,4 +55,30 @@ await p.setViewportSize({width:900,height:1400});await p.waitForTimeout(300);
 await tap(1,9);await p.waitForTimeout(300);await want('portrait: P2 menu on the bottom half',s=>s.half&&s.rect.startsWith('0,700,900,700'));
 await p.screenshot({path:out+'/half-p2-tb.png'});
 await tap(1,9);await p.waitForTimeout(300);
+// (player two in a window of their own: their menu's there, full size, and never the old Paused card)
+await p.setViewportSize({width:1280,height:720});await p.waitForTimeout(300);
+await p.evaluate(()=>{window.__gsg('W2').mode='win';});
+const popP=p.waitForEvent('popup');await p.evaluate(()=>window.__gsg('w2Open')());const w2=await popP;await w2.setViewportSize({width:1280,height:720});await p.waitForTimeout(800);
+const w2st=async()=>({...(await st()),w2menu:await w2.evaluate(()=>{const m=document.getElementById('pause');return m?(m.dataset.tab+(m.classList.contains('away')?' away':'')+' '+Math.round(m.getBoundingClientRect().width)):'';}),away:await p.evaluate(()=>document.getElementById('pause').classList.contains('away')),
+  card:await p.evaluate(()=>window.__gsg('players').map(q=>q.ui.ppause.hidden?'':'CARD').join(''))});
+const want2=async(t,f)=>{const s=await w2st();const g=f(s);if(!g)ok=false;console.log((g?'ok   ':'FAIL ')+t.padEnd(40),JSON.stringify(s));};
+await want2('second window open',s=>!s.menu&&s.p1==='plays');
+await tap(1,9);await p.waitForTimeout(400);await want2('P2 Start: their menu in their window',s=>s.who==='Gertie'&&s.away&&s.w2menu==='game 1280'&&!s.card&&s.p1==='plays');
+await w2.screenshot({path:out+'/w2-p2-menu.png'});
+await tap(1,5);await p.waitForTimeout(400);await want2('P2 RB: their window follows',s=>s.who==='Gertie'&&s.w2menu.startsWith(s.tab+' ')&&s.tab!=='game');
+await tap(0,9);await p.waitForTimeout(400);await want2('P1 Start: both menus, city stops',s=>s.who==='Gus'&&!s.away&&s.p2snap!==''&&s.w2menu.startsWith(s.p2snap.slice(6)+' ')&&!s.playing&&!s.card);
+await p.screenshot({path:out+'/w2-p1-menu.png'});
+await tap(1,4);await p.waitForTimeout(400);await want2('P2 LB: theirs live again',s=>s.who==='Gertie'&&s.away&&s.p1snap!=='');
+await tap(1,9);await p.waitForTimeout(400);await want2('P2 Start: P2 plays, Gus’s menu live',s=>s.who==='Gus'&&s.w2menu===''&&s.p2==='plays');
+await tap(0,9);await p.waitForTimeout(400);await want2('P1 Start: both play',s=>!s.menu&&!s.card);
+await tap(1,12);await p.waitForTimeout(400);await want2('P2 D-pad up: map in their window',s=>s.w2menu.startsWith('map')&&s.p1==='plays');
+await tap(1,1);await p.waitForTimeout(400);await want2('P2 B: back to the game',s=>!s.menu&&s.w2menu==='');
+// (Leave game: only in player two's menu; player two goes, and player one's menu, if up, is theirs full screen)
+await tap(0,9);await p.waitForTimeout(300);await tap(1,9);await p.waitForTimeout(400);
+const lv=()=>p.evaluate(()=>{const b=document.getElementById('leaveBtn');return !!(b&&b.offsetParent);});
+await want2('P2 menu up again',s=>s.who==='Gertie');const lvP2=await lv();
+await p.evaluate(()=>document.getElementById('leaveBtn').click());await p.waitForTimeout(500);
+const solo=await p.evaluate(()=>({coop:window.__gsg('inCoop')(),half:document.getElementById('pause').classList.contains('half'),away:document.getElementById('pause').classList.contains('away')}));
+await want2('Leave: Gus’s menu, full screen',s=>s.who==='Gus'&&!s.card&&s.w2menu==='');const lvP1=await lv();
+if(!lvP2||lvP1||solo.coop||solo.half||solo.away){ok=false;console.log('FAIL Leave game',lvP2,lvP1,JSON.stringify(solo));}else console.log('ok   Leave game');
 console.log(errs.join('\n')||'no errors');console.log(ok&&!errs.length?'halfmenu: passed':'halfmenu: FAILED');await b.close();process.exit(ok&&!errs.length?0:1);})();
