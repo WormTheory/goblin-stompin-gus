@@ -111,7 +111,7 @@ function frame(now,bg){
   finally{collInFrame=false;if(!bg)requestAnimationFrame(frame);}   // (bg: nobody's looking, and the browser has stopped giving this tab frames)
 }
 function frame0(now,bg){   // (bg: a tab in the background while online, kept going by netBgClock without being drawn)
-  if(warmT<2&&++warmT===2)warmShaders();
+  if(worldOn&&warmT<2&&++warmT===2)warmShaders();   // (worldStart does it itself, behind the loading screen)
   madeNow=0;profBegin(now);
   fpsTick((now-last)/1000);safe('sound list',sndTick);
   frameMs+=(Math.min(100,Math.max(0,now-last))-frameMs)*0.05;   // (how long frames have been taking lately)
@@ -122,6 +122,8 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(TS.search)safe('tenv',tenvTick);
   readInputs(dt);
   safe('net',()=>netTick(now,dt));   // (online: a guest's controls into its seat on the host; a guest's own sent on)
+  // (no world built yet, before Play: the title screen and its menu, nothing else. See worldStart, core/new-city.js)
+  if(!worldOn){promptTick(dt);if(bg)return;safe('title',()=>titleDraw(dt,innerWidth,innerHeight));profEnd();bootDone();return;}
   // (online the city never stops for one player's menu: the others are still playing; nor in split screen, where a
   // menu is over its own half)
   playing=(!menuOpen||menuHalfOn())&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
@@ -129,7 +131,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   // game time: scaled by the debug speed (0 when paused, or one 60th of a second for a single step), and cut
   // into short steps so a fast setting doesn't make things tunnel through walls
   // Paused (the menu open, or every hippo paused in co-op) the city stops dead, the same as the debug menu's Stop
-  // time: nothing falls, burns, drives or ticks on. (Before the first game the title screen's city keeps going.)
+  // time: nothing falls, burns, drives or ticks on. (Before the first game a city that's built already, the Testing Environment's say, keeps going behind the title screen.)
   const held=begun&&!playing;
   let gdt=held?0:dt*gameSpeed();if(DT.paused&&DT.step&&!held){gdt=1/60;DT.step=false;}
   // time stopped (or the game speed at 0): the sound stops too, and picks up again where it was

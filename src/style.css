@@ -1416,6 +1416,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
    nothing half-made shows first; if the script never gets that far it gives up by itself after 30 s */
 #boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--ink);transition:opacity .3s;animation:bootGiveUp 0s 30s forwards}
 #boot.gone{opacity:0;pointer-events:none}
+#boot.again{animation:none}   /* (up again while a world's built: no giving up by itself, as it did at launch) */
 #boot i{display:block;width:min(260px,60vw);height:18px;border:4px solid var(--paper);border-radius:9px 12px 8px 13px;background:repeating-linear-gradient(-45deg,var(--yolk) 0 12px,#e0a92a 12px 24px);background-size:34px 34px;animation:bootBar .7s linear infinite}
 @keyframes bootBar{to{background-position:34px 0}}
 @keyframes bootGiveUp{to{opacity:0;visibility:hidden}}

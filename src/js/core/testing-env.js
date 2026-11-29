@@ -403,13 +403,15 @@ function tenvReset(){
 for(const b of document.querySelectorAll('#tpVM [data-vm]'))b.addEventListener('click',()=>{TS.vm=b.dataset.vm;tpRender();});
 for(const b of document.querySelectorAll('#tpFoes [data-foe]'))b.addEventListener('click',()=>tenvFoe(b.dataset.foe));
 for(const b of document.querySelectorAll('#tpN [data-n]'))b.addEventListener('click',()=>{TS.n=+b.dataset.n;tpRender();});
-// ---- starting up: the saved world (or a new seed), then the first frame. (savePos and boot are in core/new-city.js.) ----
+// ---- starting up: the saved world's record read (or a new seed), then the first frame. The world itself is built when
+// it's played (worldStart, core/new-city.js), except where it's been chosen already: the Testing Environment, a tab
+// joining someone online (it was reloaded to build their world), or a page that can't draw the title screen's own
+// backdrop (no WebGL, or the tests' stand-in), whose title shows the city instead. ----
 if(!load())seed=(Math.random()*1e9)|0;
 playLoad();   // (the score, this rampage, the clock and weather as they were: ui/play-save.js)
 if(TENV)trInstall();
 resize();
-boot();
-if(loadBad)try{flashLabel("Couldn't read your saved world: a copy was kept");}catch(e){}
+if(TENV||netWorldText()||!titleInit()&&!(typeof window!=='undefined'&&window.GSG_TEST&&window.GSG_NOWORLD))worldStart();   // (GSG_NOWORLD: a suite trying the title without a world, tools/tests/noworld.js)
 // The tools' way in. Everything here is inside one function, so nothing outside can reach it; a page that sets
 // window.GSG_TEST before this script runs (the node suites' harness, tools/tests/harness.js; never the game's own page)
 // gets window.__gsg, which evaluates a piece of text in here: __gsg('seed'), __gsg('placeAt')(0,0). It replaces the

@@ -39,6 +39,9 @@ function lockFailed(){if(!lockOk&&++lockFails>=3)dragMode=true;}
 const mouseNeedsClick=()=>playing&&!kbMenu()&&!kbP().paused&&!DT.kbdOpen&&!dragMode&&!touchMode&&!locked()&&(inputKind!=='pad'||performance.now()-mouseMoveT<3000);
 let hintTime=0;
 function startPlay(mode,fromPad){
+  // (no world built yet: it's built first, behind the loading screen, then this goes on. The mouse is captured now, while
+  // it's still the click that asked, as the browser won't allow it once the click's over)
+  if(!worldOn){if(!fromPad&&mode!=='net')wantLock();worldLoad(()=>startPlay(mode,fromPad));return;}
   if(menuHalfOn()&&(mode==null||mode==='coop')){menuClose(fromPad);return;}   // (one player's menu on their half: just they carry on)
   if(netOn()&&P2.net)mode='net';   // (online, player two's seat is someone else's: Play just carries on)
   if(mode==='coop'){coop=true;activateP2();}

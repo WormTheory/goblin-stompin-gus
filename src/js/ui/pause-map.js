@@ -5,7 +5,8 @@ const MAP_KEY='goblin-stompin-gus-map';let explored=new Set(),exploredSeed=null,
 const knownSets=new Map();
 function noteKnown(px,pz){const S=settlementAt(px,pz);if(S)knownSets.set(S.rx+','+S.rz,S);}
 function loadExplored(){explored=new Set();exploredSeed=seed;knownSets.clear();mapTileClear();try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m&&m.seed===seed&&Array.isArray(m.cells)){explored=new Set(m.cells);for(const c of m.cells){const [a,b]=c.split(',');noteKnown(+a,+b);}}}catch(e){}}
-function saveExplored(){try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
+// (not while it's not been read in, before the world's built: there'd be nothing to write, and the saved one would go)
+function saveExplored(){if(exploredSeed!==seed)return;try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
 function updateExplore(dt){
   if(exploredSeed!==seed)loadExplored();
   exploreT-=dt;mapSaveT-=dt;

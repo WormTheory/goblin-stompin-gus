@@ -69,6 +69,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
 
 - **Core suites:**
   - smoke (boot, chunk gen timing, no errors)
+  - noworld (the title with no world built, Play builds it behind the loading screen, Quit to title and Play again carries on)
   - assets (every file in src/assets passes its check and keeps its layout, the game's tables match the files, weapon hitboxes against hurtboxes, the editor's live preview, the light vehicles' files and rider clips)
   - maptest / maptest_sea (world gen sanity)
   - spawnt (spawn point)

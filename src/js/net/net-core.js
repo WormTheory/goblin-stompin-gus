@@ -79,6 +79,8 @@ const netWaitTxt=kind=>kind==='loop'?'waiting for the other tab':'waiting for so
 const netFromFile=()=>{try{return location.protocol==='file:';}catch(e){return false;}};
 const NET_FILE_TIP=" Opened from a file, some browsers keep tabs apart: use the game's website, or serve the folder (python -m http.server) and open it from there.";
 async function netStartHost(kind){
+  if(netOn())return;
+  if(!worldOn)await new Promise(r=>worldLoad(r));   // (hosting from the title screen: the world the guests join is built first)
   if(netOn())return;const code=netCode();netStatus('Opening a room...');
   try{netHostWith(await netOpen(kind,code),code,kind);}catch(e){NET.mode=0;netStatus("Couldn't open a room: "+(e&&e.message||e));}
 }

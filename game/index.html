@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:5645c59e8dabdd85a55ba5c9ca79affe24ee23e38c44e1a134bc3c447a5c62b7 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:c38e39d443455d2a9205567206dcc114a8cc7d9fb94dec33cfdb61b4974a4672 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1422,6 +1422,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
    nothing half-made shows first; if the script never gets that far it gives up by itself after 30 s */
 #boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--ink);transition:opacity .3s;animation:bootGiveUp 0s 30s forwards}
 #boot.gone{opacity:0;pointer-events:none}
+#boot.again{animation:none}   /* (up again while a world's built: no giving up by itself, as it did at launch) */
 #boot i{display:block;width:min(260px,60vw);height:18px;border:4px solid var(--paper);border-radius:9px 12px 8px 13px;background:repeating-linear-gradient(-45deg,var(--yolk) 0 12px,#e0a92a 12px 24px);background-size:34px 34px;animation:bootBar .7s linear infinite}
 @keyframes bootBar{to{background-position:34px 0}}
 @keyframes bootGiveUp{to{opacity:0;visibility:hidden}}
@@ -1746,7 +1747,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Button prompts</h3>
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
-<ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).</li><li>The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
+<ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).</li><li>The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).</li><li>The game opens straight onto the title screen without building a world first, so it starts quicker. A world is only built when you press its Play (or New world's Play), behind a loading screen.</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>The map and split-screen menus</h3>
 <ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li><li>Pressing Esc opens the pause menu straight away, without the short wait it used to have.</li><li>The pause menu has a Testing Environment button in its bottom corner, beside Patch notes, in place of the Workshop line.</li><li>The menus' button prompts say Select for the button that presses what's highlighted, instead of Select on one and Pick on another, and no longer show a Play prompt on the title screen, where Start does nothing.</li><li>Patch notes opened from the title screen stay put: LB / RB (Q / E) no longer jump from there to other screens.</li></ul>
 <h3>Hardware acceleration</h3>
@@ -2510,7 +2511,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='769e95c98837';
+const GAME_VER='0.5.1',GAME_BUILD='b08774dfd2e0';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -20561,7 +20562,8 @@ const MAP_KEY='goblin-stompin-gus-map';let explored=new Set(),exploredSeed=null,
 const knownSets=new Map();
 function noteKnown(px,pz){const S=settlementAt(px,pz);if(S)knownSets.set(S.rx+','+S.rz,S);}
 function loadExplored(){explored=new Set();exploredSeed=seed;knownSets.clear();mapTileClear();try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m&&m.seed===seed&&Array.isArray(m.cells)){explored=new Set(m.cells);for(const c of m.cells){const [a,b]=c.split(',');noteKnown(+a,+b);}}}catch(e){}}
-function saveExplored(){try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
+// (not while it's not been read in, before the world's built: there'd be nothing to write, and the saved one would go)
+function saveExplored(){if(exploredSeed!==seed)return;try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
 function updateExplore(dt){
   if(exploredSeed!==seed)loadExplored();
   exploreT-=dt;mapSaveT-=dt;
@@ -32114,11 +32116,18 @@ function titleDraw(dt,w,h){
 
 // The loading screen (#boot) goes once something real has been drawn and the fonts are in, so the title never shows
 // half-made: no backdrop yet, or the menu in a stand-in font. (Fonts that never arrive, offline say, give up after 3 s.)
-let bootGone=false;
+// It's up again while a world is built (bootShow, from worldLoad in core/new-city.js), and goes with the first frame drawn
+// after that (bootLetGo).
+let bootGone=false,bootHeld=false;
+function bootShow(){
+  bootHeld=true;bootGone=false;const el=document.getElementById('boot');if(!el||!el.classList)return;
+  el.hidden=false;el.classList.add('again');el.classList.remove('gone');
+}
+function bootLetGo(){bootHeld=false;}
 function bootDone(){
-  if(bootGone)return;bootGone=true;
+  if(bootGone||bootHeld)return;bootGone=true;
   const el=document.getElementById('boot');if(!el||!el.classList)return;
-  const go=()=>{el.classList.add('gone');setTimeout(()=>{el.hidden=true;},400);};
+  const go=()=>{if(bootHeld)return;el.classList.add('gone');setTimeout(()=>{if(el.classList.contains('gone'))el.hidden=true;},400);};   // (not if it's been put up again meanwhile)
   const fr=document.fonts&&document.fonts.ready;
   if(!fr||!fr.then){go();return;}
   Promise.race([fr,new Promise(r=>setTimeout(r,3000))]).then(go,go);
@@ -32164,6 +32173,9 @@ function lockFailed(){if(!lockOk&&++lockFails>=3)dragMode=true;}
 const mouseNeedsClick=()=>playing&&!kbMenu()&&!kbP().paused&&!DT.kbdOpen&&!dragMode&&!touchMode&&!locked()&&(inputKind!=='pad'||performance.now()-mouseMoveT<3000);
 let hintTime=0;
 function startPlay(mode,fromPad){
+  // (no world built yet: it's built first, behind the loading screen, then this goes on. The mouse is captured now, while
+  // it's still the click that asked, as the browser won't allow it once the click's over)
+  if(!worldOn){if(!fromPad&&mode!=='net')wantLock();worldLoad(()=>startPlay(mode,fromPad));return;}
   if(menuHalfOn()&&(mode==null||mode==='coop')){menuClose(fromPad);return;}   // (one player's menu on their half: just they carry on)
   if(netOn()&&P2.net)mode='net';   // (online, player two's seat is someone else's: Play just carries on)
   if(mode==='coop'){coop=true;activateP2();}
@@ -33171,7 +33183,7 @@ function frame(now,bg){
   finally{collInFrame=false;if(!bg)requestAnimationFrame(frame);}   // (bg: nobody's looking, and the browser has stopped giving this tab frames)
 }
 function frame0(now,bg){   // (bg: a tab in the background while online, kept going by netBgClock without being drawn)
-  if(warmT<2&&++warmT===2)warmShaders();
+  if(worldOn&&warmT<2&&++warmT===2)warmShaders();   // (worldStart does it itself, behind the loading screen)
   madeNow=0;profBegin(now);
   fpsTick((now-last)/1000);safe('sound list',sndTick);
   frameMs+=(Math.min(100,Math.max(0,now-last))-frameMs)*0.05;   // (how long frames have been taking lately)
@@ -33182,6 +33194,8 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(TS.search)safe('tenv',tenvTick);
   readInputs(dt);
   safe('net',()=>netTick(now,dt));   // (online: a guest's controls into its seat on the host; a guest's own sent on)
+  // (no world built yet, before Play: the title screen and its menu, nothing else. See worldStart, core/new-city.js)
+  if(!worldOn){promptTick(dt);if(bg)return;safe('title',()=>titleDraw(dt,innerWidth,innerHeight));profEnd();bootDone();return;}
   // (online the city never stops for one player's menu: the others are still playing; nor in split screen, where a
   // menu is over its own half)
   playing=(!menuOpen||menuHalfOn())&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
@@ -33189,7 +33203,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   // game time: scaled by the debug speed (0 when paused, or one 60th of a second for a single step), and cut
   // into short steps so a fast setting doesn't make things tunnel through walls
   // Paused (the menu open, or every hippo paused in co-op) the city stops dead, the same as the debug menu's Stop
-  // time: nothing falls, burns, drives or ticks on. (Before the first game the title screen's city keeps going.)
+  // time: nothing falls, burns, drives or ticks on. (Before the first game a city that's built already, the Testing Environment's say, keeps going behind the title screen.)
   const held=begun&&!playing;
   let gdt=held?0:dt*gameSpeed();if(DT.paused&&DT.step&&!held){gdt=1/60;DT.step=false;}
   // time stopped (or the game speed at 0): the sound stops too, and picks up again where it was
@@ -34815,6 +34829,8 @@ const netWaitTxt=kind=>kind==='loop'?'waiting for the other tab':'waiting for so
 const netFromFile=()=>{try{return location.protocol==='file:';}catch(e){return false;}};
 const NET_FILE_TIP=" Opened from a file, some browsers keep tabs apart: use the game's website, or serve the folder (python -m http.server) and open it from there.";
 async function netStartHost(kind){
+  if(netOn())return;
+  if(!worldOn)await new Promise(r=>worldLoad(r));   // (hosting from the title screen: the world the guests join is built first)
   if(netOn())return;const code=netCode();netStatus('Opening a room...');
   try{netHostWith(await netOpen(kind,code),code,kind);}catch(e){NET.mode=0;netStatus("Couldn't open a room: "+(e&&e.message||e));}
 }
@@ -37100,7 +37116,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();}
 function standAt(x,z){const q=findStreet(x,z,0,4,true);return q?q:new V3(Math.floor(x)+.5,surfaceAt(x,z).y,Math.floor(z)+.5);}
 function spawnPoint(){return spawnAt?standAt(spawnAt[0]+.5,spawnAt[1]+.5):new V3(10.5,G+1,10.5);}
 function boot(){
-  P1.active=true;P1.heading=0;
+  worldOn=true;P1.active=true;P1.heading=0;
   const sp=loadPos();
   if(sp){P1.heading=sp.h||0;placePlayer(P1,new V3(sp.x,sp.y,sp.z));if(Number.isFinite(sp.yaw))P1.cam.yaw=sp.yaw;P1.spawnSnap=true;}
   else placePlayer(P1,spawnPoint());
@@ -37113,6 +37129,26 @@ function boot(){
   layout();
   seedLine();   // (ui/saves.js: the version, the seed and where it's saved)
   if(TENV)tpShow(true);
+}
+// ---- A world is built when one's chosen to play (Play on the worlds' card, New world's Play, the Testing Environment,
+// hosting or joining online), not when the game opens: the title screen has a backdrop of its own (ui/title-scene.js),
+// so opening the game builds nothing. The save itself is read as the page loads (load(), testing-env.js): it's only the
+// record of the world, which the worlds' card needs to put it aside or export it. worldOn: built, and the frame running it ----
+let worldOn=false,worldBusy=null;
+function worldStart(){
+  if(worldOn)return;
+  boot();
+  warmT=2;warmShaders();   // (the graphics card's programs, made now behind the loading screen rather than on a frame in play)
+  if(loadBad)try{flashLabel("Couldn't read your saved world: a copy was kept");}catch(e){}
+}
+// (from a click: the loading screen up first, and the build two frames later, once it's on screen; then `then`)
+function worldLoad(then){
+  if(worldOn){then();return;}
+  if(worldBusy){worldBusy.push(then);return;}   // (asked again while it's building: once it's done)
+  worldBusy=[then];bootShow();
+  const go=()=>{const L=worldBusy;try{worldStart();}catch(e){console.error('[world]',e);}finally{worldBusy=null;bootLetGo();}
+    for(const f of L)try{f();}catch(e){console.error('[world]',e);}};
+  requestAnimationFrame(()=>requestAnimationFrame(go));
 }
 // ---- the editor's live preview (tools/editor/): the game opened with ?editor takes edited weapons, animations, props
 // and street fixtures from
@@ -37826,13 +37862,15 @@ function tenvReset(){
 for(const b of document.querySelectorAll('#tpVM [data-vm]'))b.addEventListener('click',()=>{TS.vm=b.dataset.vm;tpRender();});
 for(const b of document.querySelectorAll('#tpFoes [data-foe]'))b.addEventListener('click',()=>tenvFoe(b.dataset.foe));
 for(const b of document.querySelectorAll('#tpN [data-n]'))b.addEventListener('click',()=>{TS.n=+b.dataset.n;tpRender();});
-// ---- starting up: the saved world (or a new seed), then the first frame. (savePos and boot are in core/new-city.js.) ----
+// ---- starting up: the saved world's record read (or a new seed), then the first frame. The world itself is built when
+// it's played (worldStart, core/new-city.js), except where it's been chosen already: the Testing Environment, a tab
+// joining someone online (it was reloaded to build their world), or a page that can't draw the title screen's own
+// backdrop (no WebGL, or the tests' stand-in), whose title shows the city instead. ----
 if(!load())seed=(Math.random()*1e9)|0;
 playLoad();   // (the score, this rampage, the clock and weather as they were: ui/play-save.js)
 if(TENV)trInstall();
 resize();
-boot();
-if(loadBad)try{flashLabel("Couldn't read your saved world: a copy was kept");}catch(e){}
+if(TENV||netWorldText()||!titleInit()&&!(typeof window!=='undefined'&&window.GSG_TEST&&window.GSG_NOWORLD))worldStart();   // (GSG_NOWORLD: a suite trying the title without a world, tools/tests/noworld.js)
 // The tools' way in. Everything here is inside one function, so nothing outside can reach it; a page that sets
 // window.GSG_TEST before this script runs (the node suites' harness, tools/tests/harness.js; never the game's own page)
 // gets window.__gsg, which evaluates a piece of text in here: __gsg('seed'), __gsg('placeAt')(0,0). It replaces the
