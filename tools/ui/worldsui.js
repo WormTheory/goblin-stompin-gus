@@ -16,7 +16,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(([k])=>{window.GSG_TEST=true;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));},[SAVE_KEY]);
 const url='file:///'+path.resolve(__dirname,'ip.html').replace(/\\/g,'/');
 const open=async()=>{await p.goto(url);await p.waitForTimeout(3500);};
-const rows=()=>p.evaluate(()=>Array.from(document.querySelectorAll('#saveList .sv-row')).map(r=>({name:r.querySelector('b').textContent,info:r.querySelector('small').textContent,cur:r.classList.contains('cur'),x:(r.querySelector('.sv-x')||{}).textContent||''})));
+const rows=()=>p.evaluate(()=>Array.from(document.querySelectorAll('#saveList .sv-row')).map(r=>({name:r.querySelector('b').textContent,info:r.querySelector('small').textContent,cur:r.classList.contains('cur'),x:(r.querySelector('.sv-del')||{}).title||''})));
 const panel=async()=>{await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(800);return rows();};
 // (a row picked, then its Play: the world played comes back through a reload and starts)
 const pick=async name=>{await p.evaluate(n=>{for(const r of document.querySelectorAll('#saveList .sv-row'))if(r.querySelector('b').textContent===n)r.querySelector('.sv-file').click();},name);await p.waitForTimeout(200);};
@@ -28,7 +28,9 @@ await open();
 check('no Browser save / Local save switch, no New world on the menu',await p.evaluate(()=>!document.getElementById('saveSw')&&!document.querySelector('#titleMenu > .tm2 #newWorld')));
 check('no View Worlds button',await p.evaluate(()=>!document.getElementById('worldsBtn')));
 let r=await panel();check('Play opens the list: this world, playing, with its size',r.length===1&&r[0].cur&&/Playing · \d/.test(r[0].info),r);
-check("it's picked, with Play at its right end",await p.evaluate(()=>{const row=document.querySelector('#saveList .sv-row.sel'),b=row&&row.lastElementChild;return !!b&&b.className==='sv-play'&&b.textContent==='Play'&&document.activeElement===b;}));
+check('the card: Import | Export under New world, no Open a save file',await p.evaluate(()=>{const i=document.getElementById('saveImport'),e=document.getElementById('saveExport');return !document.getElementById('saveOpen')&&i.textContent==='Import'&&e.textContent==='Export'&&i.parentNode===e.parentNode&&!!i.offsetParent&&i.getBoundingClientRect().top>document.getElementById('newWorld').getBoundingClientRect().top;}));
+check("the picked world's Play is inside its box; a red X beside the box",await p.evaluate(()=>{const row=document.querySelector('#saveList .sv-row.sel'),box=row.querySelector('.sv-box'),pl=box&&box.querySelector('.sv-play'),x=row.querySelector('.sv-del');return !!pl&&box.lastElementChild===pl&&!!x&&x.parentNode===row&&!box.contains(x)&&x.textContent==='\u2715'&&getComputedStyle(x).color==='rgb(192, 57, 43)';}));
+check("it's picked, with Play at its right end",await p.evaluate(()=>{const row=document.querySelector('#saveList .sv-row.sel'),b=row&&row.lastElementChild;const bx=row&&row.querySelector('.sv-box'),pb=bx&&bx.lastElementChild;return !!pb&&pb.className==='sv-play'&&pb.textContent==='Play'&&document.activeElement===pb;}));
 await p.screenshot({path:out+'/worlds-1.png'});
 // the world loaded, its Play: started with no reload
 await p.evaluate(()=>window.__noReload=1);await p.click('#saveList .sv-row.sel .sv-play');await p.waitForTimeout(500);
@@ -62,14 +64,21 @@ check('clicking a row picks it: highlighted, its Play shown, nothing loaded',awa
 await p.screenshot({path:out+'/worlds-2b-picked.png'});
 await playPicked();
 check('its Play: World 1, started',await inGame(),await seed());await toTitle();
+// Export: the world picked, even one not being played (Banana, as it was put aside)
+await panel();await pick('Banana');
+const dl=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(()=>null),p.click('#saveExport')]).then(a=>a[0]);
+check('Export: the picked world, named for it',!!dl&&dl.suggestedFilename()==='Banana.json',dl&&dl.suggestedFilename());
+if(dl){const fp=out+'/Banana-export.json';await dl.saveAs(fp);const t=await p.evaluate(async(b64)=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return window.__gsg('svFileText')(new Blob([u]));},require('fs').readFileSync(fp).toString('base64'));
+  check('the exported file holds Banana',JSON.parse(JSON.parse(t).data[SAVE_KEY]).seed===want);}
+await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(300);
 check('World 1 back: its seed',await seed()===12345,await seed());
 const ed2=await p.evaluate(()=>window.__gsg('chunkEdits').size);
 check('World 1 back: its smashed blocks',ed1>0&&ed2===ed1,{before:ed1,after:ed2});
 r=await panel();check('World 1 playing, Banana kept',r.length===2&&r[0].name==='World 1'&&r[0].cur&&r[1].name==='Banana',r);
 // delete Banana
-await p.click('#saveList .sv-row:not(.cur) .sv-x');await p.waitForTimeout(300);
+await p.click('#saveList .sv-row:not(.cur) .sv-del');await p.waitForTimeout(300);
 const ask=await p.evaluate(()=>({shown:!document.getElementById('saveAsk').hidden,txt:document.getElementById('saveAskTxt').textContent,yes:document.getElementById('saveAskYes').textContent}));
-check('Delete asks first',ask.shown&&/Banana/.test(ask.txt)&&ask.yes==='Delete',ask);
+check('Delete asks first (a browser world: Delete or Cancel, no Forget)',ask.shown&&/Banana/.test(ask.txt)&&ask.yes==='Delete'&&await p.evaluate(()=>document.getElementById('saveAskAlt').hidden),ask);
 await p.screenshot({path:out+'/worlds-3-delete.png'});
 await p.click('#saveAskYes');await p.waitForTimeout(800);
 r=await rows();check('Banana gone',r.length===1&&r[0].name==='World 1',r);
@@ -96,16 +105,26 @@ check('a save file is listed, with its size, Delete and Forget',!!fr&&/^File · 
 await pick('opfs-world.json');await playPicked();
 check('the file played: its seed',await seed()===999,await seed());await toTitle();
 r=await panel();
-await p.click('#saveList .sv-row.cur .sv-x');await p.waitForTimeout(300);
+await p.click('#saveList .sv-row.cur .sv-del');await p.waitForTimeout(300);
 const ask2=await p.evaluate(()=>document.getElementById('saveAskTxt').textContent);
-check("deleting it warns it's the one being played",/from your computer\? It's the world you're playing/.test(ask2),ask2);
+check("deleting it offers Delete or Forget, and warns it's the one played",/from your computer, or just forget it.*It's the world you're playing/.test(ask2)&&await p.evaluate(()=>!document.getElementById('saveAskYes').hidden&&!document.getElementById('saveAskAlt').hidden&&document.getElementById('saveAskAlt').textContent==='Forget'),ask2);
 await p.screenshot({path:out+'/worlds-5-delete-file.png'});
 await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveAskYes')]);await p.waitForTimeout(4500);
 check('the file is gone from disk',await p.evaluate(async()=>{const root=await navigator.storage.getDirectory();try{await root.getFileHandle('opfs-world.json');return false;}catch(e){return true;}}));
 check('World 1 loaded in its place',await seed()===12345,await seed());
 r=await panel();check('the list: just World 1, playing',r.length===1&&r[0].name==='World 1'&&r[0].cur,r);
+// ---- a save file forgotten from the question: off the list, the file still on disk
+await p.evaluate(async k=>{const G=window.__gsg,root=await navigator.storage.getDirectory(),h=await root.getFileHandle('keep-me.json',{create:true});
+  const d={};d[k]=JSON.stringify({seed:5});const w=await h.createWritable();await w.write(G('svText')(d,Date.now()-5000));await w.close();
+  await G('svPut')({id:'f2',name:'keep-me.json',handle:h,t:Date.now()-90000});},SAVE_KEY);
+await open();r=await panel();
+await p.evaluate(()=>{for(const r of document.querySelectorAll('#saveList .sv-row'))if(r.querySelector('b').textContent==='keep-me.json')r.querySelector('.sv-del').click();});await p.waitForTimeout(300);
+await p.screenshot({path:out+'/worlds-6-forget.png'});
+await p.click('#saveAskAlt');await p.waitForTimeout(800);
+r=await rows();check('Forget: off the list',!r.some(x=>x.name==='keep-me.json'),r);
+check('and the file is still on disk',await p.evaluate(async()=>{const root=await navigator.storage.getDirectory();try{await root.getFileHandle('keep-me.json');return true;}catch(e){return false;}}));
 // ---- the last world, deleted while it's played: a new one is made
-await p.click('#saveList .sv-row.cur .sv-x');await p.waitForTimeout(300);
+await p.click('#saveList .sv-row.cur .sv-del');await p.waitForTimeout(300);
 const ask3=await p.evaluate(()=>document.getElementById('saveAskTxt').textContent);
 check('deleting the world played warns so',/World 1\? It's the world you're playing\. It can't be undone/.test(ask3),ask3);
 await Promise.all([p.waitForNavigation({timeout:20000}).catch(()=>{}),p.click('#saveAskYes')]);await p.waitForTimeout(4500);
