@@ -755,7 +755,8 @@ body.calm *{animation-duration:0s!important;animation-iteration-count:1!importan
 
 /* ================= UI overhaul: the title screen (docs/ui-overhaul/Main.html) ================= */
 /* (behind it, Gus stomps along in front of the city: ui/title-scene.js draws that on the game's own canvas) */
-body.attitle #hud{visibility:hidden}
+/* (the page opens with the menu in its title-screen look, so the pause menu never shows while the script is still starting; the HUD stays hidden then too) */
+body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title{background:none;padding:0}
 .pause.title .tabs{display:none}
 .pause.title.home .card{width:100%;height:100%;max-height:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;display:block}

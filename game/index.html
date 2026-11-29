@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:754615a09d51504c83e46ea361fd109eb29896ed19deaa33785a753d093ee99b -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:daf55c817b75a23fa5d2e5c1bd831f4f72141c2c9710c78b87a5d8cd3cfb5ac4 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -761,7 +761,8 @@ body.calm *{animation-duration:0s!important;animation-iteration-count:1!importan
 
 /* ================= UI overhaul: the title screen (docs/ui-overhaul/Main.html) ================= */
 /* (behind it, Gus stomps along in front of the city: ui/title-scene.js draws that on the game's own canvas) */
-body.attitle #hud{visibility:hidden}
+/* (the page opens with the menu in its title-screen look, so the pause menu never shows while the script is still starting; the HUD stays hidden then too) */
+body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title{background:none;padding:0}
 .pause.title .tabs{display:none}
 .pause.title.home .card{width:100%;height:100%;max-height:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;display:block}
@@ -1436,7 +1437,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
   </div>
 </div>
 
-<div class="pause" id="pause">
+<div class="pause title home" id="pause" data-tab="game">
   <div class="pausehd px out" id="pauseHd" aria-hidden="true">Paused</div>
   <div class="card">
    <span class="menuwho" id="menuWho" hidden></span>
@@ -1761,7 +1762,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Mobile Gear assault boost</h3>
 <ul><li>The assault boost no longer gets stuck in buildings and trees. Going through them at an angle it used to catch on the corners of the hole it made and stop dead; now it smashes straight on through. Boosting upward into a ceiling smashes through that too.</li><li>During an assault boost, hold jump (Space) to climb and boost (C) to dive. Aiming down into a dive works properly now too, rather than sinking slowly.</li><li>When an assault boost ends, the Mobile Gear keeps its speed and slows down over a second or so, rather than stopping almost at once.</li><li>Skating flat out into a solid wall or building now smashes through it, as it was meant to, rather than stopping at it.</li><li>The shoulder cannon no longer swings round to where it last fired when you press its button. It points where you're aiming while it braces.</li></ul>
 <h3>Fixes</h3>
-<ul><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
+<ul><li>The pause menu no longer flashes up for a moment before the title screen when the game first opens.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
 <h3>Lighting</h3>
 <ul><li>At night, lights now light up what's around them. Street lamps pool light on the pavement, neon signs throw their own colours across the street, lit windows glow on the walls and rooms beside them, and lamps, TVs and screens light the rooms they're in. Walls block the light, so it stays in the room or the street it's in. Smash a lamp or a sign and its light goes out.</li><li>It's switched on or off with Advanced lighting in Settings' Performance tab. Off, the game looks and runs exactly as before.</li><li>A building that's been destroyed or brought down goes dark: its windows, neon and signs stop glowing, and the pieces of it falling don't glow either.</li><li>In fog, rain and snow at night, lit windows, neon, lamps and the light they cast now show through the murk as a soft glow, some way past where the buildings themselves disappear.</li><li>In thick fog the sky and clouds are now lost in the fog too, so far-off towers no longer stand out as dark shapes against a clear sky.</li><li>The debug menu has a Fog light slider for how strongly lights show through fog.</li><li>Fires and campfires now light up the ground and walls around them at night, dimming as they die down.</li><li>In fog at night, street lamps, lamps, fires and traffic lights now have a soft halo of light in the air around them, as real fog scatters light. The Halos slider in the debug menu sets how strong they are.</li><li>Traffic lights now light the junction under them at night in red, amber or green, changing with the lights.</li><li>Lit windows and neon signs now have a fainter halo in fog too, one for each patch of them rather than every window.</li><li>Everything else that glows gets a halo in fog as well: vehicles' headlights, tail lights, indicators, hazard lights and the flashing light bars on police cars, fire engines and ambulances (the halos flash with them), lit signs, billboards and cinema marquees, level crossing lights, spell orbs, fireballs, explosions, lightning and the flames of jets and balloons.</li><li>Moving cars' headlights now light up the road ahead of them at night.</li><li>Lit signs, billboards, marquees and other glowing things that stay put now light up the ground and walls around them at night, as lamps do.</li><li>Halos no longer show through walls: a lamp, screen or sign indoors, or windows round the far side of a building, get no halo unless you can see them.</li><li>Skyscrapers' lit windows now get halos in fog, a long way off, and bigger patches of windows get brighter halos.</li><li>Smoke and explosion flashes now fade into fog like everything else, instead of showing in front of it.</li><li>Halos now fade in and out smoothly instead of flickering on and off as you look around. The Halo fade slider in the debug menu sets how long they take.</li><li>A car's headlights no longer light the underside of an overpass it's driving over, or the road below it.</li><li>Street lamps and lamps wiped out by a nuke no longer keep lighting the ground or glowing in the fog.</li><li>Falling snow and rain now darken with the time of day instead of staying bright white at night.</li><li>Halos no longer flicker as you turn the camera.</li><li>Every debug menu setting is now remembered from one session to the next, including Stop time, the pause switches, Free cam (and where it was), the Rendering switches and the Interface switches. Turning on a hitbox switch no longer resets the other debug settings.</li><li>The last few halos that still switched off abruptly (a light going dark, or many fading at once) now fade like the rest.</li><li>Lamps and screens just behind a wall no longer get a halo poking through it.</li><li>Cars' headlights now stay on when they stop, at the lights or in traffic, and only parked cars' are off.</li><li>Lights now show through fog twice as strongly by default (Fog light 2×), with fainter halos (Halos 0.25×) that fade over a quarter of a second.</li><li>Fireballs, explosions' flashes and other moving glowing things now light up the ground and walls around them as they go.</li><li>Parked cars' headlights and tail lights now stay dark.</li><li>The debug menu has on/off switches for Fog light and Halos.</li></ul>
 <h3>Trees and water in the distance</h3>
@@ -2461,7 +2462,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='80ad735d1d4d';
+const GAME_VER='0.5.1',GAME_BUILD='f10796ab9bb2';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
