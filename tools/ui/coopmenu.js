@@ -26,7 +26,7 @@ console.log('title screen',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-title.png'});
 await p.evaluate(()=>document.getElementById('tabBtnCustom').click());await p.waitForTimeout(200);await p.screenshot({path:out+'/coop-character-tab.png'});
 await p.click('#subBack');
-await p.click('#playCoop');await p.waitForTimeout(500);console.log('playing co-op',JSON.stringify(await st()));
+await p.click('#playCoop');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(500);console.log('playing co-op',JSON.stringify(await st()));
 await tap(1,9);await p.waitForTimeout(200);console.log('player two pressed Start',JSON.stringify(await st()));
 await tap(1,3);await p.waitForTimeout(300);console.log('player two pressed Y',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-p2-menu.png'});

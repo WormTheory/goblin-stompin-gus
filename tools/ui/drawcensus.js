@@ -11,7 +11,7 @@ const p=await b.newPage({viewport:{width:640,height:360}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(wait);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(wait);
 const r=await p.evaluate(()=>{
   const G=window.__G,S=G.scene,R=G.renderer,cam=G.players[0].camera,M=new Map(),F=new window.THREE.Frustum(),P=new window.THREE.Matrix4();
   P.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);F.setFromProjectionMatrix(P);

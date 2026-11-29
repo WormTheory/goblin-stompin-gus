@@ -10,7 +10,7 @@ const p=await b.newPage({viewport:{width:1280,height:720}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 await p.evaluate(()=>document.querySelector('#dbgCheat [data-k="gob"]').click());await p.waitForTimeout(1000);
 // beside the nearest car on the street, stopped
 let ok=false;for(let k=0;k<30&&!ok;k++){ok=await p.evaluate(()=>{const G=window.__G,P=G.players[0];

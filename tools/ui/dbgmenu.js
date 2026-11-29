@@ -9,7 +9,7 @@ await p.addInitScript(()=>{localStorage.setItem('goblin-stompin-gus-quickdbg','t
   Object.defineProperty(navigator,'getGamepads',{value:()=>[window.__pad]});});
 await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abort());
 await p.goto('file://'+process.cwd()+'/ui.html');await p.waitForTimeout(1500);
-await p.click('#play');await p.waitForTimeout(800);
+await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(800);
 const press=async i=>{await p.evaluate(i=>{window.__pad.buttons[i].pressed=true;window.__pad.buttons[i].value=1;},i);await p.waitForTimeout(90);await p.evaluate(i=>{window.__pad.buttons[i].pressed=false;window.__pad.buttons[i].value=0;},i);await p.waitForTimeout(90);};
 const st=()=>p.evaluate(()=>{const d=document.getElementById('dbgPad'),cur=document.querySelector('#dpRows .dr.cur');
   return{open:!d.hidden,pad:document.getElementById('dpClose').hidden,row:cur&&cur.children[1].textContent};});

@@ -1,7 +1,7 @@
 // ---------- The game as it was left: score, this rampage, each player, the clock and weather, the vehicle you were in ----------
 // Kept beside the world (PLAY_KEY, one of the save's SV_KEYS, so a save file carries it too) rather than in it: it's
 // small and changes all the time, so it's written with where you're standing (every couple of seconds, on leaving the
-// page, Save now), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
+// page), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
 // the Testing Environment or for an online guest (whose game is the host's). Anything missing, as in a save from before
 // it was kept, stays as a new game has it. Each seat's own part waits for that player: player one at boot, player two
 // when they join. Gus and Gertie (and Gnash and Grizzle) are kept and given back alike: nothing here reads p.who.

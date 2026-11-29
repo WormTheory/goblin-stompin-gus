@@ -13,7 +13,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(3000);
 await p.screenshot({path:out+'/00-menu.png'});
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 await p.screenshot({path:out+'/01-spawn.png'});
 const fps=await p.evaluate(()=>new Promise(r=>{let n=0;const t=performance.now();const f=()=>{n++;performance.now()-t>3000?r(n/3):requestAnimationFrame(f)};requestAnimationFrame(f)}));
 console.log('frames per second',fps.toFixed(1));

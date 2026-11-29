@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:876b92f7fe7649fc689856199b4b3aecf3588f588f628c74abffe458a3ed4203 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:e16435bbdc389718f683b7dd5d547027e5499f9c9d00555f6d65d7225e6632ad -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script>
@@ -772,7 +772,8 @@ body.calm *{animation-duration:0s!important;animation-iteration-count:1!importan
 
 /* ================= UI overhaul: the title screen (docs/ui-overhaul/Main.html) ================= */
 /* (behind it, Gus stomps along in front of the city: ui/title-scene.js draws that on the game's own canvas) */
-body.attitle #hud{visibility:hidden}
+/* (the page opens with the menu in its title-screen look, so the pause menu never shows while the script is still starting; the HUD stays hidden then too) */
+body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title{background:none;padding:0}
 .pause.title .tabs{display:none}
 .pause.title.home .card{width:100%;height:100%;max-height:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;display:block}
@@ -802,7 +803,7 @@ body.attitle #hud{visibility:hidden}
 .pause.title.home .tmenu::-webkit-scrollbar{display:none}
 .tmenu .ck{width:100%;height:62px;font-size:28px;flex:none}
 .tmenu .ck.tbig{height:82px;font-size:40px}
-.tmenu .tm2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tmenu .tm2{display:grid;grid-template-columns:1fr;gap:14px}
 .tmenu .tm2 .ck{height:54px;font-size:22px;padding:6px}
 .tmenu .tm2 .ck:nth-child(even){border-radius:30px 20px 32px 22px/20px 30px 22px 32px}
 .tmenu .tfull{height:54px;font-size:22px;padding:6px}
@@ -878,8 +879,6 @@ body.attitle #hud{visibility:hidden}
 }
 @keyframes popIn{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
-.pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
-#saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
 /* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
@@ -890,6 +889,11 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .sv-file small{font:400 12px/1.3 var(--f-body);color:#4a3a4e}
 .sv-row.cur .sv-file{background:#d9f3b8;box-shadow:inset 6px 0 0 var(--gus)}
 .sv-file:hover:not(:disabled),.sv-file.padfocus{background:#fff2b8}
+/* (the world picked: highlighted, with its Play at the row's right end) */
+.sv-row.sel .sv-file{background:#fff2b8;outline:3px solid var(--yolk);outline-offset:-6px}
+.sv-play{flex:0 0 auto;font:400 18px/1 var(--f-px);text-transform:uppercase;background:var(--gus);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);padding:0 16px;margin-bottom:3px;cursor:pointer}
+.sv-play:hover:not(:disabled){filter:brightness(1.08)}
+.sv-play.padfocus,.sv-play:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
 .sv-x{font:600 12px var(--f-body);background:none;border:0;color:#7a2e5a;text-decoration:underline;cursor:pointer;padding:0 4px}
 .sv-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sv-btns .on-b{flex:1 1 auto}
@@ -1034,7 +1038,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .gamemain{align-items:stretch;text-align:left;gap:0}
 .pause:not(.title) .tmenu{width:100%;padding:12px 0 0;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center;background:none;border:0;border-top:3px dashed rgba(43,27,46,.3);border-radius:0;box-shadow:none;transform:none}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
-.pause:not(.title) .tmenu .tm2{display:flex;gap:10px}
+.pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
 .pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}
@@ -1447,7 +1451,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
   </div>
 </div>
 
-<div class="pause" id="pause">
+<div class="pause title home" id="pause" data-tab="game">
   <div class="pausehd px out" id="pauseHd" aria-hidden="true">Paused</div>
   <div class="card">
    <span class="menuwho" id="menuWho" hidden></span>
@@ -1471,7 +1475,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
      <div class="gamemain">
       <h1 class="tlogo"><span class="tl1 px out">Goblin-Stompin'</span> <em class="tl2 px out">Gus</em></h1>
       <nav class="tmenu paper wob" id="titleMenu" aria-label="Main menu">
-        <button type="button" class="ck go tbig" id="play">Play</button>
+        <button type="button" class="ck go tbig" id="play" aria-expanded="false" aria-controls="savePanel">Play</button>
         <button type="button" class="ck co" id="playCoop">Split screen</button>
         <button type="button" class="ck on" id="onlineBtn" aria-expanded="false" aria-controls="onlinePanel">Play online</button>
         <div class="online" id="onlinePanel" hidden>
@@ -1484,8 +1488,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <div class="note on-st" id="netStatus" role="status"></div>
         <button type="button" class="on-b on-leave" id="netLeave" hidden>Leave the online game</button>
       </div>
-        <div class="tm2"><button type="button" class="ck set" id="worldsBtn" aria-expanded="false" aria-controls="savePanel">View Worlds</button><button type="button" class="ck set" id="optBtn">Settings</button></div>
-        <button type="button" class="ck set tsave" id="saveNow">Save now</button>
+        <div class="tm2"><button type="button" class="ck set" id="optBtn">Settings</button></div>
         <div class="online savepanel" id="savePanel" hidden>
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
@@ -1501,7 +1504,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
         <label class="nwseed" for="nwName">Name<input type="text" id="nwName" tabindex="0" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <div class="nwwhere" id="nwWhere" role="radiogroup" aria-label="Saved as"><button type="button" role="radio" id="nwSite" aria-checked="true">Site data</button><button type="button" role="radio" id="nwLocal" aria-checked="false">Local file</button></div>
         <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
-        <button class="yes" id="confirmYes">Create</button>
+        <button class="yes" id="confirmYes">Play</button>
         <button id="confirmNo">Cancel</button>
       </div>
         <div class="tws"><span><b>Workshop:</b> <button type="button" class="lnk" id="testWorld">Testing Environment</button><span id="devLinkW"> · <button type="button" class="lnk" id="devLink">Dev</button></span></span></div>
@@ -1716,7 +1719,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Button prompts</h3>
 <ul><li>Walk up to a vehicle you can get into and its button pops up over it with what it does: Drive, Steal, Ride, Fly or Man. It goes the moment you get in or walk away, and shows the button you've bound, on the keyboard or your controller. Each player gets their own, in split screen, player two's window and online.</li><li>Fewer messages under the clock: getting into a vehicle, carjacking, ground pounds and crash landings, hard landings and picking up weapons no longer say so there.</li></ul>
 <h3>Your worlds</h3>
-<ul><li>The menu's new View Worlds button lists every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one to play it.</li><li>You can keep as many worlds in the browser as you like now. New world (in View Worlds) makes another one and keeps the one you were playing in the list, rather than replacing it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). The New file buttons are gone.</li><li>View Worlds replaces the menu's New world button and the Browser save / Local save switch.</li></ul>
+<ul><li>Play and Split screen on the title screen now show every world you have, in this browser and saved as files, with how big each one is and when you last played it. Pick one and press the Play beside it (from Split screen, it starts in split screen). The controller's Start button no longer starts the game from the title screen.</li><li>You can keep as many worlds in the browser as you like now. New world (in the list) makes another one and keeps the one you were playing, rather than replacing it.</li><li>New world lets you name the world, and choose whether it's kept in this browser's site data or saved as a file on your computer (where the browser allows it). Its Play button takes you straight into it.</li><li>Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Save files can be deleted from your computer where the browser allows it (Chrome and Edge), or just forgotten, which takes them off the list and leaves the file where it is. Your current world is named World 1; a world made from a seed typed as words takes those words as its name.</li><li>Importing a save file adds it to the list as a world of its own.</li><li>This replaces the menu's New world button and the Browser save / Local save switch.</li><li>Save now is gone from the pause menu: the game keeps saving by itself as you play.</li><li>Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
 <h3>The world</h3>
@@ -1774,7 +1777,7 @@ body.attitle .pops,body:has(#pause:not([hidden])) .pops{visibility:hidden}
 <h3>Mobile Gear assault boost</h3>
 <ul><li>The assault boost no longer gets stuck in buildings and trees. Going through them at an angle it used to catch on the corners of the hole it made and stop dead; now it smashes straight on through. Boosting upward into a ceiling smashes through that too.</li><li>During an assault boost, hold jump (Space) to climb and boost (C) to dive. Aiming down into a dive works properly now too, rather than sinking slowly.</li><li>When an assault boost ends, the Mobile Gear keeps its speed and slows down over a second or so, rather than stopping almost at once.</li><li>Skating flat out into a solid wall or building now smashes through it, as it was meant to, rather than stopping at it.</li><li>The shoulder cannon no longer swings round to where it last fired when you press its button. It points where you're aiming while it braces.</li></ul>
 <h3>Fixes</h3>
-<ul><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
+<ul><li>The pause menu no longer flashes up for a moment before the title screen when the game first opens.</li><li>The minimap's arrow now shows which way you're facing while you're in a vehicle.</li><li>The airliners have their windows and coloured stripe back.</li><li>Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.</li></ul>
 <h3>Lighting</h3>
 <ul><li>At night, lights now light up what's around them. Street lamps pool light on the pavement, neon signs throw their own colours across the street, lit windows glow on the walls and rooms beside them, and lamps, TVs and screens light the rooms they're in. Walls block the light, so it stays in the room or the street it's in. Smash a lamp or a sign and its light goes out.</li><li>It's switched on or off with Advanced lighting in Settings' Performance tab. Off, the game looks and runs exactly as before.</li><li>A building that's been destroyed or brought down goes dark: its windows, neon and signs stop glowing, and the pieces of it falling don't glow either.</li><li>In fog, rain and snow at night, lit windows, neon, lamps and the light they cast now show through the murk as a soft glow, some way past where the buildings themselves disappear.</li><li>In thick fog the sky and clouds are now lost in the fog too, so far-off towers no longer stand out as dark shapes against a clear sky.</li><li>The debug menu has a Fog light slider for how strongly lights show through fog.</li><li>Fires and campfires now light up the ground and walls around them at night, dimming as they die down.</li><li>In fog at night, street lamps, lamps, fires and traffic lights now have a soft halo of light in the air around them, as real fog scatters light. The Halos slider in the debug menu sets how strong they are.</li><li>Traffic lights now light the junction under them at night in red, amber or green, changing with the lights.</li><li>Lit windows and neon signs now have a fainter halo in fog too, one for each patch of them rather than every window.</li><li>Everything else that glows gets a halo in fog as well: vehicles' headlights, tail lights, indicators, hazard lights and the flashing light bars on police cars, fire engines and ambulances (the halos flash with them), lit signs, billboards and cinema marquees, level crossing lights, spell orbs, fireballs, explosions, lightning and the flames of jets and balloons.</li><li>Moving cars' headlights now light up the road ahead of them at night.</li><li>Lit signs, billboards, marquees and other glowing things that stay put now light up the ground and walls around them at night, as lamps do.</li><li>Halos no longer show through walls: a lamp, screen or sign indoors, or windows round the far side of a building, get no halo unless you can see them.</li><li>Skyscrapers' lit windows now get halos in fog, a long way off, and bigger patches of windows get brighter halos.</li><li>Smoke and explosion flashes now fade into fog like everything else, instead of showing in front of it.</li><li>Halos now fade in and out smoothly instead of flickering on and off as you look around. The Halo fade slider in the debug menu sets how long they take.</li><li>A car's headlights no longer light the underside of an overpass it's driving over, or the road below it.</li><li>Street lamps and lamps wiped out by a nuke no longer keep lighting the ground or glowing in the fog.</li><li>Falling snow and rain now darken with the time of day instead of staying bright white at night.</li><li>Halos no longer flicker as you turn the camera.</li><li>Every debug menu setting is now remembered from one session to the next, including Stop time, the pause switches, Free cam (and where it was), the Rendering switches and the Interface switches. Turning on a hitbox switch no longer resets the other debug settings.</li><li>The last few halos that still switched off abruptly (a light going dark, or many fading at once) now fade like the rest.</li><li>Lamps and screens just behind a wall no longer get a halo poking through it.</li><li>Cars' headlights now stay on when they stop, at the lights or in traffic, and only parked cars' are off.</li><li>Lights now show through fog twice as strongly by default (Fog light 2×), with fainter halos (Halos 0.25×) that fade over a quarter of a second.</li><li>Fireballs, explosions' flashes and other moving glowing things now light up the ground and walls around them as they go.</li><li>Parked cars' headlights and tail lights now stay dark.</li><li>The debug menu has on/off switches for Fog light and Halos.</li></ul>
 <h3>Trees and water in the distance</h3>
@@ -2474,7 +2477,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='de575ef1e4a3';
+const GAME_VER='0.5.1',GAME_BUILD='afe19dc40a13';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -21564,26 +21567,26 @@ function menuPad(st,dt){
     const rx=s.p.axes[2]||0;if(curTab==='obit'&&Math.abs(rx)>0.2)OBP.spin+=Math.sign(rx)*(Math.abs(rx)-0.2)/0.8*dt*3.2;
     if(s.pr[1]){
       const cf=document.getElementById('confirm');
-      if(!cf.hidden)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
+      if(!cf.hidden&&atTitle)document.getElementById('confirmNo').click(),padFocus(document.getElementById('newWorld'));
       else if(curTab!=='game')backHome();
       else{const op=document.getElementById('onlinePanel'),sp=document.getElementById('savePanel');if(op&&!op.hidden&&op.contains(document.activeElement)){document.getElementById('onlineBtn').click();padFocus(document.getElementById('onlineBtn'));}
-        else if(sp&&!sp.hidden){titlePop(null);padFocus(document.getElementById('worldsBtn'));}
+        else if(sp&&!sp.hidden&&atTitle){titlePop(null);padFocus(document.getElementById(SV.coop?'playCoop':'play'));}
         else if(!atTitle&&begun){startPlay(null,true);return;}}   // (B on the pause menu itself: back to the game)
     }
-    if(s.pr[9]){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
+    if(s.pr[9]&&!atTitle){startPlay(s===st[1]&&!touchMode?'coop':null,true);return;}
     if(s.pr[0]){
       const el=document.activeElement;
       if(!el||!menuCard.contains(el)||el===menuCard){const pb=document.getElementById(!atTitle?'resumeBtn':players[1].active?'playCoop':'play'),fs=menuFocusables();padFocus(fs.includes(pb)?pb:fs[0]);continue;}
       if(el.id==='resumeBtn'){startPlay(null,true);return;}
-      if(el.id==='play'){startPlay('solo',true);return;}
-      if(el.id==='playCoop'){startPlay('coop',true);return;}
+      if(el.id==='play'&&!svPlayList()){startPlay('solo',true);return;}
+      if(el.id==='playCoop'&&!svPlayList()){startPlay('coop',true);return;}
       if(el.matches('input[type=range]'))continue;
       // (A on a character card: that's who you are, and back to the menu: "Ready!")
       if(el.closest('#charRow')){el.click();backHome();continue;}
       el.click();
       if(el.id==='newWorld')padFocus(document.getElementById('confirmNo'));
       // (a card popping out beside the menu: straight into it, as it's off to the side)
-      if(el.id==='onlineBtn'||el.id==='worldsBtn'){const pn=document.getElementById(el.id==='onlineBtn'?'onlinePanel':'savePanel');
+      if(el.id==='onlineBtn'){const pn=document.getElementById('onlinePanel');
         if(pn&&!pn.hidden){const f=menuFocusables().find(e=>pn.contains(e));if(f)padFocus(f);}}
       if(el.id==='confirmNo'||el.id==='confirmYes')padFocus(document.getElementById('newWorld'));
     }
@@ -32084,7 +32087,7 @@ let pauseAt=-1e9;   // (when play last paused: an Esc straight after it is the s
 // drives it, and only player one's drives player one's. (var: renderTime asks while the page is still loading)
 var menuBy=null;
 function menuP2(){return !!(menuBy&&menuBy!==P1&&inCoop());}
-const P1_ONLY=['play','worldsBtn','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
+const P1_ONLY=['play','newWorld','testWorld','onlineBtn','onlinePanel','confirm','savePanel','quitBtn','fullBtn','fullBtnP'];
 function menuSeat(){
   const two=menuP2();pauseEl.classList.toggle('seat2',two);
   for(const id of P1_ONLY){const el=document.getElementById(id);if(el)el.classList.toggle('p1only',true);}
@@ -32237,10 +32240,10 @@ function resumePlayer(p,fromPad){
 function escResume(){
   if(menuOpen){
     const cf=document.getElementById('confirm');
-    if(!cf.hidden){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
-    // (Esc closes a card popped out beside the menu, View Worlds or Play online)
-    for(const [pid,bid] of [['savePanel','worldsBtn'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
-      if(pn&&!pn.hidden&&(atTitle||pid==='savePanel')){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
+    if(!cf.hidden&&atTitle){document.getElementById('confirmNo').click();const nw=document.getElementById('newWorld');if(inputKind==='pad')padFocus(nw);else nw.focus();return;}
+    // (Esc closes a card popped out beside the title menu, the worlds or Play online; paused, they aren't shown)
+    for(const [pid,bid] of [['savePanel',SV.coop?'playCoop':'play'],['onlinePanel','onlineBtn']]){const pn=document.getElementById(pid);
+      if(pn&&!pn.hidden&&atTitle){titlePop(null);const b=document.getElementById(bid);if(inputKind==='pad')padFocus(b);else b.focus();return;}}
     const t=document.activeElement;
     if(t&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.tagName==='INPUT'&&/^(text|number|search)$/.test(t.type))){t.blur();return;}
     if(curTab!=='game'){backHome();return;}   // (a screen opened from the menu: back to the menu first)
@@ -32250,8 +32253,9 @@ function escResume(){
 }
 for(const p of players){p.ui.pres.addEventListener('click',()=>resumePlayer(p,false));p.ui.pmenu.addEventListener('click',()=>pause(p));}
 document.addEventListener('pointerlockerror',lockFailed);
-document.getElementById('play').addEventListener('click',()=>startPlay('solo'));
-document.getElementById('playCoop').addEventListener('click',()=>startPlay('coop'));
+// (the title screen's Play and Split screen: the worlds first, ui/saves.js)
+document.getElementById('play').addEventListener('click',()=>{if(svPlayList())svListToggle(false);else startPlay('solo');});
+document.getElementById('playCoop').addEventListener('click',()=>{if(svPlayList())svListToggle(true);else startPlay('coop');});
 function look(p,dx,dy,k){
   if(DT.freecam&&p===P1){FC.yaw-=dx*k;FC.pitch=Math.max(-1.5,Math.min(1.5,FC.pitch-dy*k));return;}
   // locked on: sideways mouse flicks switch targets instead of turning the camera
@@ -35616,7 +35620,7 @@ function netUiRefresh(){
   netEl('netLeave').hidden=!on;netEl('netLeave').textContent=netHost()?'Stop hosting':'Leave the online game';
   code.hidden=!(netHost()&&NET.code);code.textContent=netHost()?NET.code:'';
   // (no swapping the city out from under someone who's in it)
-  for(const id of ['worldsBtn','newWorld','testWorld'])netEl(id).disabled=on;
+  for(const id of ['newWorld','testWorld'])netEl(id).disabled=on;
   // (with someone else in the game, Play goes back to it; and how hostile the enemies are is the host's to say)
   const pl=netEl('play'),t=on&&P2.net?(netGuest()?'Back to the game':'Back to the online game'):'Play';if(pl.textContent!==t)pl.textContent=t;
   netEl('playCoop').hidden=on&&!!P2.net;netEl('hostMain').disabled=netGuest()&&NET.joined;
@@ -36048,11 +36052,11 @@ function brightApply(){const c=document.getElementById('world');if(c&&c.style)c.
   tt.addEventListener('click',()=>{SNOW_TRACKS=!SNOW_TRACKS;showTt();try{localStorage.setItem('goblin-stompin-gus-notracks',SNOW_TRACKS?'0':'1');}catch(e){}});
 }
 // ---------- The title menu's pop-out cards ----------
-// The title screen's menu card never scrolls: what a button opens (Play online, View Worlds, and New world from that)
+// The title screen's menu card never scrolls: what a button opens (Play online, Play's worlds, and New world from those)
 // pops out to the left of the card, beside the button that opened it, one at a time. (Paused, the same cards open in
 // the pause menu's own row, and on a narrow screen inside the card, as before: see style.css, .tpop.)
 const TITLE_POPS=['onlinePanel','confirm','savePanel'];
-const TITLE_POP_BY={onlinePanel:'onlineBtn',confirm:'worldsBtn',savePanel:'worldsBtn'};   // (the button each is placed beside)
+const TITLE_POP_BY={onlinePanel:'onlineBtn',confirm:'play',savePanel:'play'};   // (the button each is placed beside)
 // (show one of them, by id, and close the rest; null closes them all)
 function titlePop(id){
   for(const k of TITLE_POPS){const el=document.getElementById(k);if(!el)continue;const on=k===id;
@@ -36071,11 +36075,11 @@ function titlePopPlace(){
 }
 for(const k of TITLE_POPS){const b=document.getElementById(TITLE_POP_BY[k]),el=document.getElementById(k);
   // (Play online's button already opens its card; this closes the others, and places it, once the button's own handler
-  // has run. View Worlds and New world call titlePop themselves)
+  // has run. Play's worlds and New world call titlePop themselves)
   if(b&&k==='onlinePanel')b.addEventListener('click',()=>setTimeout(()=>{if(!el.hidden)titlePop(k);},0));
   if(el&&window.ResizeObserver)new ResizeObserver(()=>titlePopPlace()).observe(el);}
 addEventListener('resize',titlePopPlace);
-// ---------- Your worlds: the title menu's View Worlds card ----------
+// ---------- Your worlds: the card the title screen's Play opens ----------
 // A world is kept either in this browser or in a file on this computer that the player picks, through the File System
 // Access API (Chrome and Edge on a computer only). There can be as many of each as they like, and they switch between
 // them from the list. Either way the game itself still plays from localStorage: the working copy is SAVE_KEY and the few
@@ -36130,7 +36134,7 @@ async function svPark(d){let w=SV.worlds.find(x=>x.id===SV.b);
 // (ed2db). load() sees the note and the blocks are read back in just after the page loads (worldLoadBig), with saving held
 // off until they are. ----
 const WB_ID=()=>'world:'+SAVE_KEY;
-// (one at a time: two saves overlapping, the debounced one, Save now and a carrier's, could finish out of order and leave
+// (one at a time: two saves overlapping, the debounced one, an export and a carrier's, could finish out of order and leave
 // localStorage naming a copy of the blocks that IndexedDB no longer had. The first starts at once, as before, so a save as
 // the page closes still reaches localStorage; any made while one's still going wait their turn.)
 let WB_Q=Promise.resolve(),WB_N=0;
@@ -36198,26 +36202,46 @@ async function svApply(d){
   for(const k of SV_KEYS()){if(k===SAVE_KEY)continue;if(d&&typeof d[k]==='string')localStorage.setItem(k,d[k]);else localStorage.removeItem(k);}
   if(d&&typeof d[SAVE_KEY]==='string')await worldPut(JSON.parse(d[SAVE_KEY]));else localStorage.removeItem(SAVE_KEY);
 }
-const svText=(d,t)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:d});
+// (ds: the data already as JSON, when it's been made once for something else: a big city's is tens of megabytes)
+const svText=(d,t,ds)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:0}).replace(/0\}$/,()=>(ds||JSON.stringify(d))+'}');
+// (a save file is written gzipped, where the browser can (CompressionStream: Chrome, Edge, Firefox, Safari 16.4 on): a city's
+// smashed blocks pack down to about a sixth, so a long rampage's world that came to 20 MB or more is a few MB on disk, quicker
+// to write and read and kinder to the browser. Reading takes either, gzipped or plain JSON as before, told apart by the first
+// two bytes, which no JSON starts with.)
+async function svPack(text){const b=new Blob([text],{type:'application/json'});if(typeof CompressionStream!=='function')return b;
+  try{return await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).blob();}catch(e){return b;}}
+async function svFileText(f){const h=new Uint8Array(await f.slice(0,2).arrayBuffer());
+  if(h[0]!==0x1f||h[1]!==0x8b)return f.text();
+  if(typeof DecompressionStream!=='function')throw new Error("This browser can't read a packed save file.");
+  try{return await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();}catch(e){throw new Error("That save file is damaged: it couldn't be unpacked.");}}
 // (a file read back: {empty} for a new file, otherwise its contents; a file that isn't a save, or is one from a version whose
 // cities are built differently, throws with a reason to show)
 function svParse(text){if(!String(text||'').trim())return {empty:true};let o=null;try{o=JSON.parse(text);}catch(e){}
   if(!o||o.kind!=='save'||!o.data||typeof o.data!=='object')throw new Error("That file isn't a Goblin-Stompin' Gus save.");
   if(o.key!==SAVE_KEY)throw new Error('That save is from version '+(o.version||'?')+", whose worlds are built differently, so it can't be opened in this version.");
   return o;}
-async function svRead(h){const f=await h.getFile();return svParse(await f.text());}
+async function svRead(h){const f=await h.getFile();return svParse(await svFileText(f));}
 let svQ=Promise.resolve();   // (one write at a time, in order)
-function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const w=await h.createWritable();try{await w.write(text);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (written as one blob: a string that size went across to the browser in one piece; packed first, see svPack)
+function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const data=await svPack(text);text=null;const w=await h.createWritable();try{await w.write(data);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (what went wrong, in a few words for the menu: the error's own name too, as a message alone can be empty)
+const svWhy=e=>e?[e.name&&e.name!=='Error'?e.name:'',e.message||''].filter(Boolean).join(': '):'';
 async function svPerm(h,ask){const o={mode:'readwrite'};try{let s=await h.queryPermission(o);if(s!=='granted'&&ask)s=await h.requestPermission(o);return s;}catch(e){return 'denied';}}
 function svReload(){clearTimeout(saveTimer);saveBlocked=true;location.reload();}
 // ---- Local save, while playing: the working copy goes to the file whenever the game saves, and every few seconds if
 // anything else has changed (where you're standing, the obituary, the map). Not in the Testing Environment, whose
 // empty world isn't the city in the file, and not as a guest in someone else's online game. ----
+// (One write in flight at most: a big city's file takes a moment to pack and write, and ticks coming quicker than that used to
+// queue up copy after copy of it, tens of megabytes each. One asked for meanwhile is made once that's done, with the world as
+// it is then.)
 function svTick(force){
   if(SV.mode!=='local'||!SV.rec||SV.perm!=='granted'||SV.block||SV.busy||saveBlocked||WB.pending||TENV||netGuest())return;
-  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now();
-  svWrite(SV.rec.handle,svText(d,t)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
-    if(!SV.err){SV.err="Couldn't save to "+SV.rec.name+(e&&e.message?' ('+e.message+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}});
+  if(SV.writing){SV.again=SV.again||force||1;return;}
+  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now(),rec=SV.rec;
+  SV.writing=true;
+  svWrite(rec.handle,svText(d,t,s)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
+    if(!SV.err){SV.err="Couldn't save to "+rec.name+(e?' ('+svWhy(e)+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}})
+  .finally(()=>{SV.writing=false;const a=SV.again;SV.again=0;if(a)svTick(a===true);});
 }
 {const s0=save;let t=null;save=function save(){s0();if(SV.mode==='local'){clearTimeout(t);t=setTimeout(()=>svTick(),1500);}};}
 {const iv=setInterval(()=>svTick(),10000);if(iv&&iv.unref)iv.unref();}   // (unref: the tests' Node can still finish)
@@ -36226,7 +36250,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){svFlush();
 // another computer; otherwise what's kept here is written to it)
 async function svSync(){
   if(!SV.rec)return;let o;
-  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(e&&e.message||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
+  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(svWhy(e)||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
   if(!o.empty&&(+o.t||0)>SV.t&&JSON.stringify(o.data)!==JSON.stringify(svData())){
     try{await svApply(o.data);}catch(e){SV.block=true;SV.err="This browser hasn't room to load "+SV.rec.name+'.';svUi();return;}
     SV.t=+o.t||Date.now();svSaveMode();try{flashLabel('Loading '+SV.rec.name+', saved more recently than this copy');}catch(e){}
@@ -36323,7 +36347,7 @@ async function svNext(){
 async function svRec(h){for(const r of SV.files){try{if(await r.handle.isSameEntry(h))return r;}catch(e){}}
   return {id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),name:h.name,handle:h,t:Date.now()};}
 const SV_TYPES=[{description:"Goblin-Stompin' Gus save",accept:{'application/json':['.json']}}];
-// ---- the menu: View Worlds, the card that pops out beside it listing every world, in this browser and in files ----
+// ---- the menu: the card that pops out beside Play listing every world, in this browser and in files ----
 const svEl=id=>document.getElementById(id);
 function svWhen(t){if(!t)return '';const d=new Date(t),n=new Date();
   return (d.toDateString()===n.toDateString()?'today':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
@@ -36352,18 +36376,22 @@ function svUi(){
   if(!rows.some(x=>x.cur)&&SV.mode==='browser')rows.push({w:{id:null,name:'This world',seed},cur:true});   // (no list to keep it in: no IndexedDB)
   rows.sort((a,b)=>(b.cur-a.cur)||((b.t||0)-(a.t||0)));
   L.textContent='';L.hidden=false;
-  for(const x of rows){const row=document.createElement('div');row.className='sv-row'+(x.cur?' cur':'');
+  // (picked: the one played, till another's clicked)
+  const key=x=>x.w?'w:'+x.w.id:'f:'+x.r.id,sel=SV.sel&&rows.some(x=>key(x)===SV.sel)?SV.sel:rows.length?key(rows[0]):null;
+  for(const x of rows){const row=document.createElement('div'),on=key(x)===sel;row.className='sv-row'+(x.cur?' cur':'')+(on?' sel':'');
     const go=document.createElement('button');go.type='button';go.className='sv-file';go.disabled=SV.busy;
     const nm=document.createElement('b'),inf=document.createElement('small');
     if(x.w){const w=x.w,sz=svSize(x.cur?SV.sizes[w.id]:w.size);nm.textContent=w.name;
       inf.textContent=[x.cur?'Playing':'In this browser',sz,x.cur?'':'last played '+svWhen(w.t)].filter(Boolean).join(' · ');
-      go.addEventListener('click',()=>{if(!x.cur)svGo(()=>svUseBrowser(w));});row.append(go);go.append(nm,inf);
+      row.append(go);go.append(nm,inf);
       if(w.id)row.append(svLink('Delete','',()=>svAsk('Delete '+w.name+'?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDelete(w)))));}
     else{const r=x.r,sz=svSize(r.size);nm.textContent=r.name;
       inf.textContent=x.cur?['Playing',sz,SV.perm==='granted'?'saved '+(svWhen(SV.t)||'just now'):'click to let the game save to it'].filter(Boolean).join(' · '):['File',sz,'last played '+svWhen(r.t)].filter(Boolean).join(' · ');
-      go.append(nm,inf);go.addEventListener('click',()=>{if(x.cur){if(SV.perm!=='granted')svGo(()=>svConnect(true));return;}svGo(()=>svUseLocal(r,null));});row.append(go);
+      go.append(nm,inf);row.append(go);
       if(svCanRemove(r))row.append(svLink('Delete','',()=>svAsk('Delete '+r.name+' from your computer?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDeleteFile(r)))));
       row.append(svLink('Forget','Off this list: the file itself stays where it is',()=>x.cur?svAsk('Forget '+r.name+"? It's the world you're playing: another one is loaded instead.",'Forget',()=>svGo(()=>svForgetFile(r))):svGo(()=>svForgetFile(r))));}
+    go.addEventListener('click',()=>{SV.sel=key(x);svUi();svPlayFocus();});
+    if(on){const pb=document.createElement('button');pb.type='button';pb.className='sv-play';pb.textContent='Play';pb.disabled=SV.busy||netOn();pb.addEventListener('click',()=>svPlay(x));row.append(pb);}
     L.append(row);}
   const st=svEl('saveStatus');st.textContent=SV.busy?'Just a moment…':(SV.status||SV.err||SV.ok||'');
   st.classList.toggle('bad',!!(SV.status||SV.err)&&!SV.busy);
@@ -36375,11 +36403,29 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
   const where=SV.mode==='local'&&SV.rec?(SV.perm==='granted'&&!SV.block?' · saving to '+SV.rec.name:' · saving in this browser until '+SV.rec.name+' can be reached'):'';   // (a browser save goes without saying)
   const t=TENV?`Testing Environment · ${TENV.boxes.length} structure${TENV.boxes.length===1?'':'s'} spawned · seed ${seed}`:`World seed ${seed}${worldCfgSent()?' · custom':''} · endless${where}`;
   sn.textContent='';const v=document.createElement('span');v.className='sn-ver';v.textContent='Version '+GAME_VER+' · ';sn.append(v,t);}
+// ---- The title screen's Play and Split screen (SV.coop): the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
+// starts it: the one loaded just starts, another is brought in (a reload) and started as the page comes back (SV_GO).
+// Online, in the Testing Environment, or with no list to keep (no IndexedDB), Play just starts ----
+const svPlayList=()=>atTitle&&!!window.indexedDB&&!TENV&&!netOn();
+function svListToggle(coop){
+  if(!svEl('savePanel').hidden&&SV.coop===!!coop){titlePop(null);return;}
+  SV.coop=!!coop;svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
+  if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
+  svPlayFocus();}
+function svPlayFocus(){const b=svEl('saveList').querySelector('.sv-play');if(!b)return;if(inputKind==='pad')padFocus(b);else b.focus({preventScroll:true});}
+function svPlay(x){
+  if(x.cur){const go=()=>{titlePop(null);startPlay(SV.coop?'coop':'solo',inputKind==='pad');};
+    if(x.r&&SV.perm!=='granted'){svGo(()=>svConnect(true)).then(go);return;}
+    go();return;}
+  svGoOn();svGo(()=>x.w?svUseBrowser(x.w):svUseLocal(x.r,null));}
+// (a world chosen, or a new one made, reloads the page: it's started as the page comes back, if that's within a minute)
+const SV_GO='gsg-play-on-load';
+// (with how: Split screen's in co-op)
+function svGoOn(){try{sessionStorage.setItem(SV_GO,Date.now()+(SV.coop?' coop':''));}catch(e){}}
+{let v='';try{v=sessionStorage.getItem(SV_GO)||'';sessionStorage.removeItem(SV_GO);}catch(e){}
+  const t=parseInt(v,10)||0;
+  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay(/coop$/.test(v)?'coop':'solo');},0);}
 {
-  const pan=svEl('savePanel'),wb=svEl('worldsBtn');
-  wb.addEventListener('click',()=>{const open=pan.hidden;svAskClose();SV.ok='';SV.status='';titlePop(open?'savePanel':null);
-    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
-      if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
   // (the picker must open straight from the click, before anything's waited for)
@@ -36395,14 +36441,14 @@ function svPersist(){if(svPersistAsked)return;svPersistAsked=true;try{if(navigat
 function svExportName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'gus-world-'+seed+'-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json';}
 async function svExport(){
   if(saveBlocked)throw new Error("In someone else's online game it's their world: they can export it.");
-  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(new Blob([svText(svData(),Date.now())],{type:'application/json'}));
+  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(await svPack(svText(svData(),Date.now())));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   SV.status='';SV.ok='Exported '+name+' (look in your Downloads).';
 }
 // (an imported file becomes a world of its own in this browser, beside the others, and is played straight away)
 async function svImport(f){
   if(!f)return;if(f.size>200e6)throw new Error("That file's too big to be a save.");
-  const o=svParse(await f.text());if(o.empty)throw new Error("That file's empty.");
+  const o=svParse(await svFileText(f));if(o.empty)throw new Error("That file's empty.");
   if(!window.indexedDB)throw new Error("This browser can't keep another world.");
   const now=await svLeave(),w={id:svNewId(),name:String(f.name).replace(/\.json$/i,'').slice(0,40)||svName(''),seed:svSeedOf(o.data),t:Date.now(),size:f.size};
   try{await svApply(o.data);}catch(e){try{await svApply(now);}catch(e2){}throw new Error("This browser hasn't room to load "+f.name+'.');}
@@ -36413,19 +36459,6 @@ async function svImport(f){
  svEl('saveExport').addEventListener('click',()=>{if(SV.busy)return;svPersist();svGo(svExport);});
  svEl('saveImport').addEventListener('click',()=>{if(SV.busy)return;svPersist();inp.value='';inp.click();});
  inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];svGo(()=>svImport(f));});}
-// Save now (the pause menu): everything saved this moment, to the file too in Local save, and it says whether it worked
-{const b=svEl('saveNow');let tm=null;
- const say=(t,cls,why)=>{b.textContent=t;b.classList.remove('ok','bad');if(cls)b.classList.add(cls);b.title=why||'';clearTimeout(tm);tm=setTimeout(()=>{b.textContent='Save now';b.classList.remove('ok','bad');},why?8000:2500);};
- b.addEventListener('click',async()=>{
-   if(saveBlocked){say('Not saved','bad',"In someone else's online game it's their world, saved on their computer.");return;}
-   if(WB.pending){say('Still loading','bad','The world is still being read back in. Try again in a moment.');return;}
-   b.textContent='Saving…';svPersist();
-   try{await svFlushAll();}catch(e){say("Couldn't save",'bad',"The browser's storage is full"+(SV.can?': in View Worlds, save it as a file instead.':'.'));return;}
-   if(SV.mode==='local'&&SV.rec&&!TENV){
-     if(SV.perm!=='granted'||SV.block){say('Saved in browser','bad',SV.err||('The game isn\'t allowed to change '+SV.rec.name+' yet.'));return;}
-     try{const t=Date.now(),d=svData();await svWrite(SV.rec.handle,svText(d,t));SV.last=JSON.stringify(d);SV.t=t;svSaveMode();svUi();}
-     catch(e){say('Saved in browser','bad',"Couldn't write "+SV.rec.name+(e&&e.message?': '+e.message:''));return;}}
-   say('Saved','ok');});}
 // (getting going: the known files and browser worlds, and the one in use. The first time, the browser's one world goes in
 // the list, and so does one an older version put aside while a file was in use)
 async function svWorldsInit(){
@@ -36451,7 +36484,7 @@ svUi();
 // ---------- The game as it was left: score, this rampage, each player, the clock and weather, the vehicle you were in ----------
 // Kept beside the world (PLAY_KEY, one of the save's SV_KEYS, so a save file carries it too) rather than in it: it's
 // small and changes all the time, so it's written with where you're standing (every couple of seconds, on leaving the
-// page, Save now), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
+// page), while the world, which can be megabytes, is only written as it's smashed. Per city (by seed), never in
 // the Testing Environment or for an online guest (whose game is the host's). Anything missing, as in a save from before
 // it was kept, stays as a new game has it. Each seat's own part waits for that player: player one at boot, player two
 // when they join. Gus and Gertie (and Gnash and Grizzle) are kept and given back alike: nothing here reads p.who.
@@ -36756,15 +36789,17 @@ document.getElementById('nwSite').addEventListener('click',()=>nwWhere(false));
 document.getElementById('nwLocal').addEventListener('click',()=>nwWhere(true));
 // (each time it's opened: the defaults again, the groups closed)
 function nwOpen(){nwSeedEl.value='';nwNameEl.value='';nwNameEl.placeholder=svName('');nwWhere(false);document.getElementById('nwWhere').hidden=!SV.can||!window.indexedDB;nwCodeEl.value='';nwMsg('');NW.spawn=null;NW.v=Object.assign({},WORLD_DEF);for(const [g] of NW_GROUPS){NW.box[g].hidden=true;NW.hd[g].setAttribute('aria-expanded','false');}nwShow();}
-// (New world is in View Worlds' card: its settings pop out in place of the card, and Cancel goes back to it)
+// (New world is in the worlds' card, from Play: its settings pop out in place of the card, and Cancel goes back to it)
 document.getElementById('newWorld').addEventListener('click',()=>{nwOpen();titlePop('confirm');document.getElementById('confirmNo').focus();});
 document.getElementById('confirmNo').addEventListener('click',()=>{if(!confirmEl.hidden)titlePop('savePanel');});
 document.getElementById('confirmYes').addEventListener('click',()=>{
   // (the settings chosen, if it was opened from New world; the Testing Environment's and anything else's get the defaults)
+  const fromNw=!confirmEl.hidden;   // (New world's Play: into the new world straight away, svGoOn, once it's made)
   const cfg=confirmEl.hidden?undefined:nwChosen(),sd=confirmEl.hidden?null:seedFromText(nwSeedEl.value),sp=confirmEl.hidden?null:NW.spawn;
   // (from New world: a world of its own, the one being played kept in the list beside it. See svNewWorld)
-  if(!confirmEl.hidden&&window.indexedDB&&!TENV){const nm=nwNameEl.value.trim();
+  if(!confirmEl.hidden&&window.indexedDB&&!TENV){const nm=nwNameEl.value.trim();svGoOn();
     svGo(()=>nwLocal&&SV.can?svNewWorldFile(cfg,sd,sp,nm):svNewWorld(cfg,sd,sp,nwSeedEl.value,nm)).then(()=>{if(SV.status)titlePop('savePanel');});return;}
+  if(fromNw)svGoOn();
   if(freshWorld([],undefined,cfg,sd,sp))return;   // (a reload: everything worked out afresh for the new seed)
   confirmEl.hidden=true;TEST_OFF=new Set();seed=sd!=null?sd:(Math.random()*1e9)|0;worldCfgSet(cfg);spawnAt=sp||null;noteQ.length=0;collapses={};craters=[];BB.jobs.length=0;BB.armed.length=0;wrecked={};destroyed={};destroyVer++;setDCache.clear();downFix.clear();falling.clear();chunkEdits.clear();clearBodies();clearWorld();
   for(const d of decals)d.visible=false;decalsDirty=true;for(const p of players)p.pool.visible=false;for(const s of scorches)s.visible=false;
@@ -36776,6 +36811,7 @@ document.getElementById('confirmYes').addEventListener('click',()=>{
   for(const p of players)if(p.active)p.hp=20;
   try{localStorage.removeItem(POS_KEY);}catch(e){}playReset();
   boot();save();
+  if(fromNw)startPlay(SV.coop?'coop':null);   // (from Split screen's list in co-op; otherwise the same players as before)
 });
 // ---- every kind of structure the world builds, in groups (the Structures preview and the Testing Environment list them) ----
 const TEST_GROUPS=[

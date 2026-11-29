@@ -11,7 +11,7 @@ const src=path.resolve('ui.html'),cp=src.replace(/\.html$/,'-mwd.html');
 fs.writeFileSync(cp,fs.readFileSync(src,'utf8').replace('function loadExplored(){','window.__mapX=()=>{exploredSeed=null;};window.__ck=(px,pz)=>seaPlot(px,pz)===1&&coastType(px,pz)==="shore"?coastKind(px*32+16,pz*32+16):-1;function loadExplored(){').replace('const MAPV={','const MAPV=window.__MAPV={').replace('function mapRecentre(){','window.__mapDraw=()=>mapDraw();function mapRecentre(){'));
 const SK=fs.readFileSync(src,'utf8').match(/SAVE_KEY='([^']+)'/)[1];
 await p.addInitScript(k=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:1}));},SK);
-await p.goto('file://'+cp);await p.waitForTimeout(1500);await p.click('#play');await p.waitForTimeout(4000);
+await p.goto('file://'+cp);await p.waitForTimeout(1500);await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(4000);
 const AREAS=[['wonders',150,-140,40]];
 {const c=await p.evaluate(()=>{const seen=[];for(let r=4;r<=260&&seen.length<400;r+=2)for(let i=-r;i<=r;i+=2)for(const [a,b] of [[i,-r],[i,r],[-r,i],[r,i]]){const k=window.__ck(a,b);if(k>=0)seen.push([a,b,k]);}
   let best=null;for(const [a,b] of seen){const ks=new Set(seen.filter(q=>Math.abs(q[0]-a)<35&&Math.abs(q[1]-b)<35).map(q=>q[2]));if(!best||ks.size>best[2])best=[a,b,ks.size,[...ks].join('')];}return best;});

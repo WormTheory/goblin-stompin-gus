@@ -10,7 +10,7 @@ await p.route('**/*',r=>r.request().url().startsWith('file:')?r.continue():r.abo
 const fs=require('fs'),src=path.resolve(process.argv[2]||'ui.html'),cp=src.replace(/\.html$/,'-mhl.html');
 fs.writeFileSync(cp,fs.readFileSync(src,'utf8').replace('function loadExplored(){','window.__mapX=()=>{exploredSeed=null;};function loadExplored(){'));
 const url='file://'+cp;
-await p.goto(url);await p.waitForTimeout(1500);await p.click('#play');await p.waitForTimeout(4000);
+await p.goto(url);await p.waitForTimeout(1500);await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(4000);
 // (a big square explored, round the first block you've seen, and the map told to read its list again)
 await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('goblin-stompin-gus-map'));const [a,b]=m.cells[0].split(',').map(Number),cells=[];
   for(let i=-60;i<60;i++)for(let j=-60;j<60;j++)cells.push((a+i)+','+(b+j));localStorage.setItem('goblin-stompin-gus-map',JSON.stringify({seed:m.seed,cells}));window.__mapX();});

@@ -9,7 +9,7 @@ const p=await b.newPage({viewport:{width:1100,height:620},deviceScaleFactor:2});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.addInitScript(([k,s])=>{localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2500);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);
 await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}'});
 const cap=async(tx,name)=>{await p.evaluate(tx=>{let d=document.getElementById('__cap');if(!d){d=document.createElement('div');d.id='__cap';d.style.cssText='position:fixed;left:0;right:0;bottom:0;padding:6px 10px;background:rgba(0,0,0,.65);color:#fff;font:14px sans-serif;visibility:visible!important';document.body.append(d);}d.textContent=tx+'  ('+new Date().toISOString().slice(0,16).replace('T',' ')+')';},tx);await p.screenshot({path:out+'/'+name+'.png'});console.log(name);};
 // stand Gus somewhere, and bring a few goblins in at the given spots

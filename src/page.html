@@ -70,7 +70,7 @@ if(/^https?:$/.test(location.protocol)){
   </div>
 </div>
 
-<div class="pause" id="pause">
+<div class="pause title home" id="pause" data-tab="game">
   <div class="pausehd px out" id="pauseHd" aria-hidden="true">Paused</div>
   <div class="card">
    <span class="menuwho" id="menuWho" hidden></span>
@@ -94,7 +94,7 @@ if(/^https?:$/.test(location.protocol)){
      <div class="gamemain">
       <h1 class="tlogo"><span class="tl1 px out">Goblin-Stompin'</span> <em class="tl2 px out">Gus</em></h1>
       <nav class="tmenu paper wob" id="titleMenu" aria-label="Main menu">
-        <button type="button" class="ck go tbig" id="play">Play</button>
+        <button type="button" class="ck go tbig" id="play" aria-expanded="false" aria-controls="savePanel">Play</button>
         <button type="button" class="ck co" id="playCoop">Split screen</button>
         <button type="button" class="ck on" id="onlineBtn" aria-expanded="false" aria-controls="onlinePanel">Play online</button>
         <div class="online" id="onlinePanel" hidden>
@@ -107,8 +107,7 @@ if(/^https?:$/.test(location.protocol)){
         <div class="note on-st" id="netStatus" role="status"></div>
         <button type="button" class="on-b on-leave" id="netLeave" hidden>Leave the online game</button>
       </div>
-        <div class="tm2"><button type="button" class="ck set" id="worldsBtn" aria-expanded="false" aria-controls="savePanel">View Worlds</button><button type="button" class="ck set" id="optBtn">Settings</button></div>
-        <button type="button" class="ck set tsave" id="saveNow">Save now</button>
+        <div class="tm2"><button type="button" class="ck set" id="optBtn">Settings</button></div>
         <div class="online savepanel" id="savePanel" hidden>
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
@@ -124,7 +123,7 @@ if(/^https?:$/.test(location.protocol)){
         <label class="nwseed" for="nwName">Name<input type="text" id="nwName" tabindex="0" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <div class="nwwhere" id="nwWhere" role="radiogroup" aria-label="Saved as"><button type="button" role="radio" id="nwSite" aria-checked="true">Site data</button><button type="button" role="radio" id="nwLocal" aria-checked="false">Local file</button></div>
         <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
-        <button class="yes" id="confirmYes">Create</button>
+        <button class="yes" id="confirmYes">Play</button>
         <button id="confirmNo">Cancel</button>
       </div>
         <div class="tws"><span><b>Workshop:</b> <button type="button" class="lnk" id="testWorld">Testing Environment</button><span id="devLinkW"> · <button type="button" class="lnk" id="devLink">Dev</button></span></span></div>

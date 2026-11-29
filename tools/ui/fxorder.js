@@ -34,7 +34,7 @@ const p=await b.newPage({viewport:{width:960,height:540}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k,s])=>{localStorage.setItem(k,JSON.stringify({seed:s}));localStorage.setItem('goblin-stompin-gus-view','200');},[SAVE_KEY,+(process.env.SEED||12345)]);
 await p.goto('file://'+process.cwd()+'/t3fx.html');await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(9000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(9000);
 // (a page of its own to compare the pictures in)
 const cmp=await b.newPage();await cmp.setContent('<canvas id=c></canvas>');
 const diff=(a,r)=>cmp.evaluate(async([a,r])=>{const ld=s=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src='data:image/png;base64,'+s;});

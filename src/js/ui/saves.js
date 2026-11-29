@@ -1,4 +1,4 @@
-// ---------- Your worlds: the title menu's View Worlds card ----------
+// ---------- Your worlds: the card the title screen's Play opens ----------
 // A world is kept either in this browser or in a file on this computer that the player picks, through the File System
 // Access API (Chrome and Edge on a computer only). There can be as many of each as they like, and they switch between
 // them from the list. Either way the game itself still plays from localStorage: the working copy is SAVE_KEY and the few
@@ -53,7 +53,7 @@ async function svPark(d){let w=SV.worlds.find(x=>x.id===SV.b);
 // (ed2db). load() sees the note and the blocks are read back in just after the page loads (worldLoadBig), with saving held
 // off until they are. ----
 const WB_ID=()=>'world:'+SAVE_KEY;
-// (one at a time: two saves overlapping, the debounced one, Save now and a carrier's, could finish out of order and leave
+// (one at a time: two saves overlapping, the debounced one, an export and a carrier's, could finish out of order and leave
 // localStorage naming a copy of the blocks that IndexedDB no longer had. The first starts at once, as before, so a save as
 // the page closes still reaches localStorage; any made while one's still going wait their turn.)
 let WB_Q=Promise.resolve(),WB_N=0;
@@ -121,26 +121,46 @@ async function svApply(d){
   for(const k of SV_KEYS()){if(k===SAVE_KEY)continue;if(d&&typeof d[k]==='string')localStorage.setItem(k,d[k]);else localStorage.removeItem(k);}
   if(d&&typeof d[SAVE_KEY]==='string')await worldPut(JSON.parse(d[SAVE_KEY]));else localStorage.removeItem(SAVE_KEY);
 }
-const svText=(d,t)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:d});
+// (ds: the data already as JSON, when it's been made once for something else: a big city's is tens of megabytes)
+const svText=(d,t,ds)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:0}).replace(/0\}$/,()=>(ds||JSON.stringify(d))+'}');
+// (a save file is written gzipped, where the browser can (CompressionStream: Chrome, Edge, Firefox, Safari 16.4 on): a city's
+// smashed blocks pack down to about a sixth, so a long rampage's world that came to 20 MB or more is a few MB on disk, quicker
+// to write and read and kinder to the browser. Reading takes either, gzipped or plain JSON as before, told apart by the first
+// two bytes, which no JSON starts with.)
+async function svPack(text){const b=new Blob([text],{type:'application/json'});if(typeof CompressionStream!=='function')return b;
+  try{return await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).blob();}catch(e){return b;}}
+async function svFileText(f){const h=new Uint8Array(await f.slice(0,2).arrayBuffer());
+  if(h[0]!==0x1f||h[1]!==0x8b)return f.text();
+  if(typeof DecompressionStream!=='function')throw new Error("This browser can't read a packed save file.");
+  try{return await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();}catch(e){throw new Error("That save file is damaged: it couldn't be unpacked.");}}
 // (a file read back: {empty} for a new file, otherwise its contents; a file that isn't a save, or is one from a version whose
 // cities are built differently, throws with a reason to show)
 function svParse(text){if(!String(text||'').trim())return {empty:true};let o=null;try{o=JSON.parse(text);}catch(e){}
   if(!o||o.kind!=='save'||!o.data||typeof o.data!=='object')throw new Error("That file isn't a Goblin-Stompin' Gus save.");
   if(o.key!==SAVE_KEY)throw new Error('That save is from version '+(o.version||'?')+", whose worlds are built differently, so it can't be opened in this version.");
   return o;}
-async function svRead(h){const f=await h.getFile();return svParse(await f.text());}
+async function svRead(h){const f=await h.getFile();return svParse(await svFileText(f));}
 let svQ=Promise.resolve();   // (one write at a time, in order)
-function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const w=await h.createWritable();try{await w.write(text);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (written as one blob: a string that size went across to the browser in one piece; packed first, see svPack)
+function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const data=await svPack(text);text=null;const w=await h.createWritable();try{await w.write(data);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (what went wrong, in a few words for the menu: the error's own name too, as a message alone can be empty)
+const svWhy=e=>e?[e.name&&e.name!=='Error'?e.name:'',e.message||''].filter(Boolean).join(': '):'';
 async function svPerm(h,ask){const o={mode:'readwrite'};try{let s=await h.queryPermission(o);if(s!=='granted'&&ask)s=await h.requestPermission(o);return s;}catch(e){return 'denied';}}
 function svReload(){clearTimeout(saveTimer);saveBlocked=true;location.reload();}
 // ---- Local save, while playing: the working copy goes to the file whenever the game saves, and every few seconds if
 // anything else has changed (where you're standing, the obituary, the map). Not in the Testing Environment, whose
 // empty world isn't the city in the file, and not as a guest in someone else's online game. ----
+// (One write in flight at most: a big city's file takes a moment to pack and write, and ticks coming quicker than that used to
+// queue up copy after copy of it, tens of megabytes each. One asked for meanwhile is made once that's done, with the world as
+// it is then.)
 function svTick(force){
   if(SV.mode!=='local'||!SV.rec||SV.perm!=='granted'||SV.block||SV.busy||saveBlocked||WB.pending||TENV||netGuest())return;
-  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now();
-  svWrite(SV.rec.handle,svText(d,t)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
-    if(!SV.err){SV.err="Couldn't save to "+SV.rec.name+(e&&e.message?' ('+e.message+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}});
+  if(SV.writing){SV.again=SV.again||force||1;return;}
+  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now(),rec=SV.rec;
+  SV.writing=true;
+  svWrite(rec.handle,svText(d,t,s)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
+    if(!SV.err){SV.err="Couldn't save to "+rec.name+(e?' ('+svWhy(e)+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}})
+  .finally(()=>{SV.writing=false;const a=SV.again;SV.again=0;if(a)svTick(a===true);});
 }
 {const s0=save;let t=null;save=function save(){s0();if(SV.mode==='local'){clearTimeout(t);t=setTimeout(()=>svTick(),1500);}};}
 {const iv=setInterval(()=>svTick(),10000);if(iv&&iv.unref)iv.unref();}   // (unref: the tests' Node can still finish)
@@ -149,7 +169,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){svFlush();
 // another computer; otherwise what's kept here is written to it)
 async function svSync(){
   if(!SV.rec)return;let o;
-  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(e&&e.message||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
+  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(svWhy(e)||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
   if(!o.empty&&(+o.t||0)>SV.t&&JSON.stringify(o.data)!==JSON.stringify(svData())){
     try{await svApply(o.data);}catch(e){SV.block=true;SV.err="This browser hasn't room to load "+SV.rec.name+'.';svUi();return;}
     SV.t=+o.t||Date.now();svSaveMode();try{flashLabel('Loading '+SV.rec.name+', saved more recently than this copy');}catch(e){}
@@ -246,7 +266,7 @@ async function svNext(){
 async function svRec(h){for(const r of SV.files){try{if(await r.handle.isSameEntry(h))return r;}catch(e){}}
   return {id:(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),name:h.name,handle:h,t:Date.now()};}
 const SV_TYPES=[{description:"Goblin-Stompin' Gus save",accept:{'application/json':['.json']}}];
-// ---- the menu: View Worlds, the card that pops out beside it listing every world, in this browser and in files ----
+// ---- the menu: the card that pops out beside Play listing every world, in this browser and in files ----
 const svEl=id=>document.getElementById(id);
 function svWhen(t){if(!t)return '';const d=new Date(t),n=new Date();
   return (d.toDateString()===n.toDateString()?'today':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
@@ -275,18 +295,22 @@ function svUi(){
   if(!rows.some(x=>x.cur)&&SV.mode==='browser')rows.push({w:{id:null,name:'This world',seed},cur:true});   // (no list to keep it in: no IndexedDB)
   rows.sort((a,b)=>(b.cur-a.cur)||((b.t||0)-(a.t||0)));
   L.textContent='';L.hidden=false;
-  for(const x of rows){const row=document.createElement('div');row.className='sv-row'+(x.cur?' cur':'');
+  // (picked: the one played, till another's clicked)
+  const key=x=>x.w?'w:'+x.w.id:'f:'+x.r.id,sel=SV.sel&&rows.some(x=>key(x)===SV.sel)?SV.sel:rows.length?key(rows[0]):null;
+  for(const x of rows){const row=document.createElement('div'),on=key(x)===sel;row.className='sv-row'+(x.cur?' cur':'')+(on?' sel':'');
     const go=document.createElement('button');go.type='button';go.className='sv-file';go.disabled=SV.busy;
     const nm=document.createElement('b'),inf=document.createElement('small');
     if(x.w){const w=x.w,sz=svSize(x.cur?SV.sizes[w.id]:w.size);nm.textContent=w.name;
       inf.textContent=[x.cur?'Playing':'In this browser',sz,x.cur?'':'last played '+svWhen(w.t)].filter(Boolean).join(' · ');
-      go.addEventListener('click',()=>{if(!x.cur)svGo(()=>svUseBrowser(w));});row.append(go);go.append(nm,inf);
+      row.append(go);go.append(nm,inf);
       if(w.id)row.append(svLink('Delete','',()=>svAsk('Delete '+w.name+'?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDelete(w)))));}
     else{const r=x.r,sz=svSize(r.size);nm.textContent=r.name;
       inf.textContent=x.cur?['Playing',sz,SV.perm==='granted'?'saved '+(svWhen(SV.t)||'just now'):'click to let the game save to it'].filter(Boolean).join(' · '):['File',sz,'last played '+svWhen(r.t)].filter(Boolean).join(' · ');
-      go.append(nm,inf);go.addEventListener('click',()=>{if(x.cur){if(SV.perm!=='granted')svGo(()=>svConnect(true));return;}svGo(()=>svUseLocal(r,null));});row.append(go);
+      go.append(nm,inf);row.append(go);
       if(svCanRemove(r))row.append(svLink('Delete','',()=>svAsk('Delete '+r.name+' from your computer?'+(x.cur?" It's the world you're playing.":'')+" It can't be undone.",'Delete',()=>svGo(()=>svDeleteFile(r)))));
       row.append(svLink('Forget','Off this list: the file itself stays where it is',()=>x.cur?svAsk('Forget '+r.name+"? It's the world you're playing: another one is loaded instead.",'Forget',()=>svGo(()=>svForgetFile(r))):svGo(()=>svForgetFile(r))));}
+    go.addEventListener('click',()=>{SV.sel=key(x);svUi();svPlayFocus();});
+    if(on){const pb=document.createElement('button');pb.type='button';pb.className='sv-play';pb.textContent='Play';pb.disabled=SV.busy||netOn();pb.addEventListener('click',()=>svPlay(x));row.append(pb);}
     L.append(row);}
   const st=svEl('saveStatus');st.textContent=SV.busy?'Just a moment…':(SV.status||SV.err||SV.ok||'');
   st.classList.toggle('bad',!!(SV.status||SV.err)&&!SV.busy);
@@ -298,11 +322,29 @@ function seedLine(){const sn=svEl('seedNote');if(!sn)return;
   const where=SV.mode==='local'&&SV.rec?(SV.perm==='granted'&&!SV.block?' · saving to '+SV.rec.name:' · saving in this browser until '+SV.rec.name+' can be reached'):'';   // (a browser save goes without saying)
   const t=TENV?`Testing Environment · ${TENV.boxes.length} structure${TENV.boxes.length===1?'':'s'} spawned · seed ${seed}`:`World seed ${seed}${worldCfgSent()?' · custom':''} · endless${where}`;
   sn.textContent='';const v=document.createElement('span');v.className='sn-ver';v.textContent='Version '+GAME_VER+' · ';sn.append(v,t);}
+// ---- The title screen's Play and Split screen (SV.coop): the worlds to choose from. A row clicked is picked, and its Play (at the row's right end)
+// starts it: the one loaded just starts, another is brought in (a reload) and started as the page comes back (SV_GO).
+// Online, in the Testing Environment, or with no list to keep (no IndexedDB), Play just starts ----
+const svPlayList=()=>atTitle&&!!window.indexedDB&&!TENV&&!netOn();
+function svListToggle(coop){
+  if(!svEl('savePanel').hidden&&SV.coop===!!coop){titlePop(null);return;}
+  SV.coop=!!coop;svAskClose();SV.ok='';SV.status='';SV.sel=null;titlePop('savePanel');svUi();svMeasure();
+  if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
+  svPlayFocus();}
+function svPlayFocus(){const b=svEl('saveList').querySelector('.sv-play');if(!b)return;if(inputKind==='pad')padFocus(b);else b.focus({preventScroll:true});}
+function svPlay(x){
+  if(x.cur){const go=()=>{titlePop(null);startPlay(SV.coop?'coop':'solo',inputKind==='pad');};
+    if(x.r&&SV.perm!=='granted'){svGo(()=>svConnect(true)).then(go);return;}
+    go();return;}
+  svGoOn();svGo(()=>x.w?svUseBrowser(x.w):svUseLocal(x.r,null));}
+// (a world chosen, or a new one made, reloads the page: it's started as the page comes back, if that's within a minute)
+const SV_GO='gsg-play-on-load';
+// (with how: Split screen's in co-op)
+function svGoOn(){try{sessionStorage.setItem(SV_GO,Date.now()+(SV.coop?' coop':''));}catch(e){}}
+{let v='';try{v=sessionStorage.getItem(SV_GO)||'';sessionStorage.removeItem(SV_GO);}catch(e){}
+  const t=parseInt(v,10)||0;
+  if(t&&Date.now()-t<60000)setTimeout(()=>{if(atTitle&&menuOpen)startPlay(/coop$/.test(v)?'coop':'solo');},0);}
 {
-  const pan=svEl('savePanel'),wb=svEl('worldsBtn');
-  wb.addEventListener('click',()=>{const open=pan.hidden;svAskClose();SV.ok='';SV.status='';titlePop(open?'savePanel':null);
-    if(open){svUi();svMeasure();if(SV.mode==='local'&&SV.perm!=='granted')svConnect(true);
-      if(!atTitle)try{pan.scrollIntoView({block:'nearest'});}catch(e){}}});   // (paused, it opens in the menu's own row, further down)
   svEl('saveAskYes').addEventListener('click',()=>{const fn=SV.ask;svAskClose();if(fn)fn();});
   svEl('saveAskNo').addEventListener('click',()=>{svAskClose();const b=svEl('newWorld');if(inputKind==='pad')padFocus(b);else b.focus();});
   // (the picker must open straight from the click, before anything's waited for)
@@ -318,14 +360,14 @@ function svPersist(){if(svPersistAsked)return;svPersistAsked=true;try{if(navigat
 function svExportName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'gus-world-'+seed+'-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json';}
 async function svExport(){
   if(saveBlocked)throw new Error("In someone else's online game it's their world: they can export it.");
-  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(new Blob([svText(svData(),Date.now())],{type:'application/json'}));
+  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(await svPack(svText(svData(),Date.now())));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   SV.status='';SV.ok='Exported '+name+' (look in your Downloads).';
 }
 // (an imported file becomes a world of its own in this browser, beside the others, and is played straight away)
 async function svImport(f){
   if(!f)return;if(f.size>200e6)throw new Error("That file's too big to be a save.");
-  const o=svParse(await f.text());if(o.empty)throw new Error("That file's empty.");
+  const o=svParse(await svFileText(f));if(o.empty)throw new Error("That file's empty.");
   if(!window.indexedDB)throw new Error("This browser can't keep another world.");
   const now=await svLeave(),w={id:svNewId(),name:String(f.name).replace(/\.json$/i,'').slice(0,40)||svName(''),seed:svSeedOf(o.data),t:Date.now(),size:f.size};
   try{await svApply(o.data);}catch(e){try{await svApply(now);}catch(e2){}throw new Error("This browser hasn't room to load "+f.name+'.');}
@@ -336,19 +378,6 @@ async function svImport(f){
  svEl('saveExport').addEventListener('click',()=>{if(SV.busy)return;svPersist();svGo(svExport);});
  svEl('saveImport').addEventListener('click',()=>{if(SV.busy)return;svPersist();inp.value='';inp.click();});
  inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];svGo(()=>svImport(f));});}
-// Save now (the pause menu): everything saved this moment, to the file too in Local save, and it says whether it worked
-{const b=svEl('saveNow');let tm=null;
- const say=(t,cls,why)=>{b.textContent=t;b.classList.remove('ok','bad');if(cls)b.classList.add(cls);b.title=why||'';clearTimeout(tm);tm=setTimeout(()=>{b.textContent='Save now';b.classList.remove('ok','bad');},why?8000:2500);};
- b.addEventListener('click',async()=>{
-   if(saveBlocked){say('Not saved','bad',"In someone else's online game it's their world, saved on their computer.");return;}
-   if(WB.pending){say('Still loading','bad','The world is still being read back in. Try again in a moment.');return;}
-   b.textContent='Saving…';svPersist();
-   try{await svFlushAll();}catch(e){say("Couldn't save",'bad',"The browser's storage is full"+(SV.can?': in View Worlds, save it as a file instead.':'.'));return;}
-   if(SV.mode==='local'&&SV.rec&&!TENV){
-     if(SV.perm!=='granted'||SV.block){say('Saved in browser','bad',SV.err||('The game isn\'t allowed to change '+SV.rec.name+' yet.'));return;}
-     try{const t=Date.now(),d=svData();await svWrite(SV.rec.handle,svText(d,t));SV.last=JSON.stringify(d);SV.t=t;svSaveMode();svUi();}
-     catch(e){say('Saved in browser','bad',"Couldn't write "+SV.rec.name+(e&&e.message?': '+e.message:''));return;}}
-   say('Saved','ok');});}
 // (getting going: the known files and browser worlds, and the one in use. The first time, the browser's one world goes in
 // the list, and so does one an older version put aside while a file was in use)
 async function svWorldsInit(){

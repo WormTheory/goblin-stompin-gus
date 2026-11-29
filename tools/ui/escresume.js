@@ -1,5 +1,5 @@
-// Esc in the pause menu: carries on playing, does nothing on the title screen, backs out of New world's settings and
-// then View Worlds first, and is ignored straight after pausing (the same press). The stub-THREE page, so only the menus are real.
+// Esc in the pause menu: carries on playing, does nothing on the title screen but close Play's worlds, the pause menu has
+// no worlds or Save now, and is ignored straight after pausing (the same press). The stub-THREE page, so only the menus are real.
 // Usage: python3 tools/build_ui.py game/index.html tools/ui/ui.html, then from tools/ui: node escresume.js
 // (Chat isn't checked: it only opens in an online game.)
 const {chromium}=require('playwright');
@@ -12,8 +12,12 @@ let bad=0;const check=(name,ok,s)=>{if(!ok)bad++;console.log((ok?'ok   ':'BAD  '
 let s;
 await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
 check('title screen: Esc leaves the menu up',s.pause,s);
-await p.click('#play');await p.waitForTimeout(400);s=await st();
-check('Play hides the menu',!s.pause,s);
+await p.click('#play');await p.waitForTimeout(400);s=await p.evaluate(()=>({pause:!document.getElementById('pause').hidden,worlds:!document.getElementById('savePanel').hidden,focus:document.activeElement&&document.activeElement.className}));
+check('Play shows the worlds, focus on the picked one\'s Play',s.pause&&s.worlds&&s.focus==='sv-play',s);
+await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await p.evaluate(()=>({pause:!document.getElementById('pause').hidden,worlds:!document.getElementById('savePanel').hidden,focus:document.activeElement&&document.activeElement.id}));
+check('Esc closes the worlds, back on Play',s.pause&&!s.worlds&&s.focus==='play',s);
+await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(300);await p.click('#saveList .sv-play');await p.waitForTimeout(400);s=await st();
+check("the world's Play starts it",!s.pause,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(100);s=await st();
 check('Esc while playing pauses',s.pause,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(100);s=await st();
@@ -21,14 +25,8 @@ check('a second Esc within 300 ms is ignored',s.pause,s);
 await p.waitForTimeout(400);await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
 check('Esc in the pause menu resumes',!s.pause,s);
 await p.keyboard.press('Escape');await p.waitForTimeout(500);
-await p.click('#worldsBtn');await p.waitForTimeout(200);await p.click('#newWorld');await p.waitForTimeout(200);s=await st();
-check('New world opens its settings',s.pause&&s.confirm,s);
-await p.keyboard.press('Escape');await p.waitForTimeout(200);s=await st();
-check('Esc on the question answers No, menu stays',s.pause&&!s.confirm,s);
-const foc=await p.evaluate(()=>document.activeElement&&document.activeElement.id);
-check('focus back on New world, in View Worlds',foc==='newWorld',{focus:foc});
-await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await p.evaluate(()=>({pause:!document.getElementById('pause').hidden,worlds:!document.getElementById('savePanel').hidden}));
-check('then Esc closes View Worlds',s.pause&&!s.worlds,s);
-await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
+s=await p.evaluate(()=>({pause:!document.getElementById('pause').hidden,worlds:!!document.querySelector('#savePanel:not([hidden])')||!!document.getElementById('worldsBtn'),saveNow:!!document.getElementById('saveNow')}));
+check('paused: no View Worlds, no Save now',s.pause&&!s.worlds&&!s.saveNow,s);
+await p.waitForTimeout(400);await p.keyboard.press('Escape');await p.waitForTimeout(300);s=await st();
 check('then Esc resumes',!s.pause,s);
 console.log(errs.join('\n')||'no errors');console.log(bad?bad+' BAD':'all ok');await b.close();})();

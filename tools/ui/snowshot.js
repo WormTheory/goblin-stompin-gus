@@ -12,7 +12,7 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 await p.addInitScript(([k,s])=>{window.GSG_TEST=1;localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(3000);
 if(process.env.OLD)await p.evaluate(()=>window.__gsg('snowRoads=false'));
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(6000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(6000);
 await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}'});
 await p.evaluate(()=>{const g=window.__gsg;g('wxSet')('clear',true);g('setTodHour')(13);g('setTodStop')(true);});
 const scenes=await p.evaluate(()=>{const g=window.__gsg,G=window.__G,P=G.players[0],o=P.pos,S=[],CELL=g('CELL'),Gy=g('G');

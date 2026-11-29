@@ -11,7 +11,7 @@ const p=await b.newPage({viewport:{width:1280,height:720}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:s}));localStorage.setItem('goblin-stompin-gus-character','goblin');},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html',{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction(()=>window.__G,null,{timeout:120000});await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 console.log('goblin mode',await p.evaluate(()=>window.__G.DT.gob));
 await p.evaluate(()=>{const P=window.__G.players[0];P.wpns=['club','dagger','rifle','grenade'];P.wpn='club';P.gren=5;P.cam.pitch=-0.1;});
 const shot=async(nm,wpn,attack,wait)=>{await p.evaluate(w=>{const P=window.__G.players[0];P.wpn=w;P.wpnT=-9;},wpn);await p.waitForTimeout(600);

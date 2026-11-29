@@ -16,7 +16,7 @@ await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem
   window.requestAnimationFrame=f=>raf(t=>{const t0=performance.now();f(t);const ms=performance.now()-t0;if(window.__rec){const i=window.__G.renderer.info;window.__fr.push([ms,i.render.calls,i.render.triangles,i.memory.geometries]);}});
 },[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(6000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(6000);
 const info=await p.evaluate(nth=>{const G=window.__G,P=G.players[0],list=[];const pcx=Math.floor(P.pos.x/G.CELL),pcz=Math.floor(P.pos.z/G.CELL);
   for(let px=pcx-30;px<=pcx+30;px++)for(let pz=pcz-30;pz<=pcz+30;pz++){(G.plotInfo(px,pz).b||[]).forEach((b,i)=>{if(b.top>G.G+6)list.push({b,i,px,pz});});}
   list.sort((a,c)=>c.b.top-a.b.top);const E=list[nth],B=E.b,x=E.px*G.CELL+(B.x0+B.x1)/2,z=E.pz*G.CELL+(B.z0+B.z1)/2;

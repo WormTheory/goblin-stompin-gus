@@ -16,7 +16,7 @@ const st=()=>p.evaluate(()=>{const G=window.__G,[P1,P2]=G.players,r=q=>[...docum
   return {rows:r('#seatRows .seatrow').map(e=>e.querySelector('.seatname').textContent+'='+(e.querySelector('[aria-checked=true]')||{dataset:{seat:'-'}}).dataset.seat+(e.classList.contains('live')?'*':'')).join(' | '),
     auto:document.getElementById('seatAuto').hidden?'auto':'manual',p2active:P2.active,p2view:P2.ui.view.ownerDocument===document?'here':'window',
     p1:[P1.pos.x.toFixed(1),P1.pos.z.toFixed(1)].join(','),p2:[P2.pos.x.toFixed(1),P2.pos.z.toFixed(1)].join(','),p1pad:!!P1.pad,p2pad:!!P2.pad,divider:!document.getElementById('divider').hidden};});
-await p.click('#play');await p.waitForTimeout(1500);
+await p.click('#play');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(1500);
 await p.keyboard.press('Escape');await p.waitForTimeout(400);
 await p.evaluate(()=>document.getElementById('tabBtnMulti').click());await p.waitForTimeout(300);
 console.log('controls, auto, alone',JSON.stringify(await st()));

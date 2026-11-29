@@ -27,7 +27,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let code='';for(let i=0;i<20&&!code;i++){await wait(250);code=(await A.textContent('#netCodeShow')).trim();}
   console.log('host room code',code||'(none)');
   await A.screenshot({path:out+'/0-host-menu.png'});if(!code){console.log('host status:',await A.textContent('#netStatus'));}
-  await A.click('#play');await wait(1500);
+  await A.click('#play');await A.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await wait(1500);
   const B=await ctx.newPage();watch(B,'guest');await B.goto(url);await wait(3000);
   await B.click('#onlineBtn');if(!P2P)await B.check('#netLocal');await B.fill('#netCode',code);await B.click('#netJoin');
   // (it reloads into the host's city, then joins again by itself)
@@ -43,7 +43,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   // the guest walks forward
   await B.bringToFront();
   // (a tab that's lost the mouse pauses itself, as it would for anyone; Play carries on in the same online game)
-  await B.evaluate(()=>{if(!document.getElementById('pause').hidden)document.getElementById('play').click();});await wait(300);
+  await B.evaluate(()=>{if(!document.getElementById('pause').hidden)(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());});await wait(300);
   await B.keyboard.down('KeyW');await wait(1800);await B.keyboard.up('KeyW');await wait(600);
   console.log('after the guest walked:',await where());
   await A.screenshot({path:out+'/2-host.png'});await B.screenshot({path:out+'/2-guest.png'});

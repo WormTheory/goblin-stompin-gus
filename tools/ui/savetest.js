@@ -8,7 +8,7 @@ const SAVE_KEY=fs.readFileSync('t3.html','utf8').match(/SAVE_KEY='([^']+)'/)[1];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const c=await b.newContext({viewport:{width:320,height:180}});const p=await c.newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
-const open=async()=>{await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(1500);await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(1500);};
+const open=async()=>{await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(1500);await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(1500);};
 await p.addInitScript(([k])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));},[SAVE_KEY]);
 await open();
 // smashes round Gus, including negative coordinates and a pit deep enough to reach water and earth

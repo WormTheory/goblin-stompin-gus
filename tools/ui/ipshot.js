@@ -15,7 +15,7 @@ const p=await b.newPage({viewport:{width:1280,height:720}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
 await p.addInitScript(([k])=>{window.GSG_TEST=true;if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({seed:12345}));},[SAVE_KEY]);
 await p.goto('file:///'+path.resolve(__dirname,'ip.html').replace(/\\/g,'/'));await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(12000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(12000);
 const st=i=>p.evaluate(i=>{const G=window.__gsg,P=G('players')[i],e=P.prm&&P.prm.el;
   const feed=Array.from((P.ui.feed||{children:[]}).children).map(c=>c._s).join(' / ');
   if(!e)return{shown:false,feed};const r=e.getBoundingClientRect(),v=P.ui.view.getBoundingClientRect();

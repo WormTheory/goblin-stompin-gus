@@ -755,7 +755,8 @@ body.calm *{animation-duration:0s!important;animation-iteration-count:1!importan
 
 /* ================= UI overhaul: the title screen (docs/ui-overhaul/Main.html) ================= */
 /* (behind it, Gus stomps along in front of the city: ui/title-scene.js draws that on the game's own canvas) */
-body.attitle #hud{visibility:hidden}
+/* (the page opens with the menu in its title-screen look, so the pause menu never shows while the script is still starting; the HUD stays hidden then too) */
+body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title{background:none;padding:0}
 .pause.title .tabs{display:none}
 .pause.title.home .card{width:100%;height:100%;max-height:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;display:block}
@@ -785,7 +786,7 @@ body.attitle #hud{visibility:hidden}
 .pause.title.home .tmenu::-webkit-scrollbar{display:none}
 .tmenu .ck{width:100%;height:62px;font-size:28px;flex:none}
 .tmenu .ck.tbig{height:82px;font-size:40px}
-.tmenu .tm2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tmenu .tm2{display:grid;grid-template-columns:1fr;gap:14px}
 .tmenu .tm2 .ck{height:54px;font-size:22px;padding:6px}
 .tmenu .tm2 .ck:nth-child(even){border-radius:30px 20px 32px 22px/20px 30px 22px 32px}
 .tmenu .tfull{height:54px;font-size:22px;padding:6px}
@@ -861,8 +862,6 @@ body.attitle #hud{visibility:hidden}
 }
 @keyframes popIn{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
-.pause.title #saveNow{display:none}   /* (paused only: on the title screen nothing's changed since it last saved) */
-#saveNow.ok{background:var(--gus)}#saveNow.bad{background:var(--tomato)}
 /* the View Worlds card */
 .tmenu .online.savepanel{background:#fdf0d2}
 .sv-list{display:flex;flex-direction:column;gap:8px}
@@ -873,6 +872,11 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .sv-file small{font:400 12px/1.3 var(--f-body);color:#4a3a4e}
 .sv-row.cur .sv-file{background:#d9f3b8;box-shadow:inset 6px 0 0 var(--gus)}
 .sv-file:hover:not(:disabled),.sv-file.padfocus{background:#fff2b8}
+/* (the world picked: highlighted, with its Play at the row's right end) */
+.sv-row.sel .sv-file{background:#fff2b8;outline:3px solid var(--yolk);outline-offset:-6px}
+.sv-play{flex:0 0 auto;font:400 18px/1 var(--f-px);text-transform:uppercase;background:var(--gus);color:var(--ink);border:3px solid var(--ink);border-radius:8px;box-shadow:0 3px 0 var(--ink);padding:0 16px;margin-bottom:3px;cursor:pointer}
+.sv-play:hover:not(:disabled){filter:brightness(1.08)}
+.sv-play.padfocus,.sv-play:focus-visible{outline:3px dashed var(--ink);outline-offset:2px}
 .sv-x{font:600 12px var(--f-body);background:none;border:0;color:#7a2e5a;text-decoration:underline;cursor:pointer;padding:0 4px}
 .sv-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sv-btns .on-b{flex:1 1 auto}
@@ -1017,7 +1021,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .gamemain{align-items:stretch;text-align:left;gap:0}
 .pause:not(.title) .tmenu{width:100%;padding:12px 0 0;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center;background:none;border:0;border-top:3px dashed rgba(43,27,46,.3);border-radius:0;box-shadow:none;transform:none}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
-.pause:not(.title) .tmenu .tm2{display:flex;gap:10px}
+.pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
 .pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}

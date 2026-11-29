@@ -15,7 +15,7 @@ await p.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem
   window.requestAnimationFrame=f=>raf(t=>{const t0=performance.now();f(t);if(window.__rec)window.__fr.push(performance.now()-t0);});
 },[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(2000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(10000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(10000);
 if(mode==='run'){await p.evaluate(()=>{const G=window.__G,P=G.players[0];let a=0;window.__hold=setInterval(()=>{a+=0.02;P.pos.x+=1.2;P.pos.z+=Math.sin(a)*0.5;P.pos.y=G.G+1.5;P.vy=0;P.hp=999;},20);});}
 if(mode==='fall'){await p.evaluate(()=>{const G=window.__G,P=G.players[0],list=[];const pcx=Math.floor(P.pos.x/G.CELL),pcz=Math.floor(P.pos.z/G.CELL);
   for(let px=pcx-30;px<=pcx+30;px++)for(let pz=pcz-30;pz<=pcz+30;pz++){(G.plotInfo(px,pz).b||[]).forEach((b,i)=>{if(b.top>G.G+6)list.push({b,i,px,pz});});}

@@ -12,7 +12,7 @@ const p=await b.newPage({viewport:{width:1280,height:720}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300));});
 await p.addInitScript(([k,s])=>{window.GSG_TEST=1;localStorage.setItem(k,JSON.stringify({seed:s}));},[SAVE_KEY,seed]);
 await p.goto('file://'+process.cwd()+'/t3.html');await p.waitForTimeout(3000);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(5000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(5000);
 await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:visible!important}'});
 await p.evaluate(lv=>{const g=window.__gsg;g('wxSet')('clear',true);g('setTodHour')(13);g('setTodStop')(true);
   const f=()=>g('(v=>{WX.snowP=WX.snowC=WX.snowCover=WX.snowW=v;WX.snowClock=50;})')(lv);f();window.__snow=setInterval(f,15);},lv);

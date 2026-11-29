@@ -19,7 +19,7 @@ await p.goto('file://'+page);
 if(process.env.NOMW)await p.evaluate(()=>{window.__gsg('mwFail')('NOMW');});await p.waitForTimeout(2500);
 const gpu=await p.evaluate(()=>{const c=document.createElement('canvas'),g=c.getContext('webgl2')||c.getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown';});
 console.log('card:',gpu);
-await p.evaluate(()=>document.getElementById('play').click());await p.waitForTimeout(5000);
+await p.evaluate(()=>(document.getElementById('play').click(),(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click()));await p.waitForTimeout(5000);
 await p.evaluate(nth=>{const G=window.__G,P=G.players[0],list=[];const pcx=Math.floor(P.pos.x/G.CELL),pcz=Math.floor(P.pos.z/G.CELL);
   for(let px=pcx-30;px<=pcx+30;px++)for(let pz=pcz-30;pz<=pcz+30;pz++){(G.plotInfo(px,pz).b||[]).forEach((b,i)=>{if(b.top>G.G+6)list.push({b,i,px,pz});});}
   list.sort((a,c)=>c.b.top-a.b.top);const E=list[nth],B=E.b,x=E.px*G.CELL+(B.x0+B.x1)/2,z=E.pz*G.CELL+(B.z0+B.z1)/2;
