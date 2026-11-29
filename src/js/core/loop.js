@@ -192,7 +192,8 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(bg)return;   // (nobody's looking: no drawing, and no next frame asked for, the browser having stopped giving this tab any)
   const w=innerWidth,h=innerHeight;
   // (the title screen draws its own backdrop instead of the city: see ui/title-scene.js)
-  if(atTitle&&menuOpen){let drew=false;safe('title',()=>{drew=titleDraw(dt,w,h);});if(drew){profEnd();return;}}
+  if(atTitle&&menuOpen){let drew=false;safe('title',()=>{drew=titleDraw(dt,w,h);});if(drew){profEnd();bootDone();return;}}
+  bootDone();
   let views;
   safe('batDraw',batDraw);safe('fxDraw',fxDraw);
   aaBegin(AA_MAIN,renderer);   // (ANTI-ALIASING: the views go into the frame's target, and aaEnd puts it on screen, render/view.js)

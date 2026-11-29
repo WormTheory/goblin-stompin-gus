@@ -380,7 +380,7 @@
 
 ### Fixes
 
-- The pause menu no longer flashes up for a moment before the title screen when the game first opens.
+- The game opens on a loading screen until the title screen is ready, so the pause menu, a blank background or the wrong font no longer flash up first.
 - The minimap's arrow now shows which way you're facing while you're in a vehicle.
 - The airliners have their windows and coloured stripe back.
 - Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.
