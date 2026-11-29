@@ -1,5 +1,5 @@
-// Split-screen co-op pause menus, in the real page (stub 3D): each player's own pause panel opens the whole menu as
-// theirs; player two's is just Resume, Map, Obituary, Character and Controls (no Options, Patch notes, Dev, Testing
+// Split-screen co-op pause menus, in the real page (stub 3D): each player's Start opens the whole menu as theirs, over
+// their own half (halfmenu.js checks that side of it); player two's is just Resume, Map, Obituary, Character and Controls (no Options, Patch notes, Dev, Testing
 // Environment or Quit to title, none of the Game tab's new city, solo, online or hostility controls; its Character
 // screen has player two's own ability switches, see abilshot.js); each player picks their own character in their own menu's Character screen, all four for each, and picking
 // the other player's character swaps you. (From the title screen, the Character screen opens from the menu card's
@@ -25,19 +25,18 @@ const st=()=>p.evaluate(()=>{const vis=id=>{const e=document.getElementById(id);
 console.log('title screen',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-title.png'});
 await p.evaluate(()=>document.getElementById('tabBtnCustom').click());await p.waitForTimeout(200);await p.screenshot({path:out+'/coop-character-tab.png'});
-await p.click('#subBack');
+await p.click('#subBack',{force:true});
 await p.click('#playCoop');await p.evaluate(()=>(document.querySelector('#savePanel:not([hidden]) .sv-play')||{click(){}}).click());await p.waitForTimeout(500);console.log('playing co-op',JSON.stringify(await st()));
-await tap(1,9);await p.waitForTimeout(200);console.log('player two pressed Start',JSON.stringify(await st()));
-await tap(1,3);await p.waitForTimeout(300);console.log('player two pressed Y',JSON.stringify(await st()));
+await tap(1,9);await p.waitForTimeout(300);console.log('player two pressed Start: their menu, on their half',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-p2-menu.png'});
 await tap(0,5);await p.waitForTimeout(200);console.log('player one pressed RB (ignored)',JSON.stringify(await st()));
-for(let k=0;k<4;k++)await tap(1,5);await p.waitForTimeout(200);console.log('player two RB x4',JSON.stringify(await st()),await p.evaluate(()=>document.querySelector('.tabs [aria-selected=true]').textContent));
+for(let k=0;k<4;k++)await tap(1,5);await p.waitForTimeout(200);console.log('player two RB x4',JSON.stringify(await st()),await p.evaluate(()=>document.getElementById('pause').dataset.tab));
 await goChar();await p.waitForTimeout(200);
 await p.click('#charSel .cs-row[data-seat="1"] .cs-card[data-c="grizzle"]');await p.waitForTimeout(200);console.log('player two picked Grizzle',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-p2-character.png'});
 await p.click('#charSel .cs-row[data-seat="1"] .cs-card[data-c="gus"]');await p.waitForTimeout(200);console.log('player two picked Gus (player one\'s): swapped',JSON.stringify(await st()));
 await tap(1,9);await p.waitForTimeout(400);console.log('player two pressed Start: playing',JSON.stringify(await st()));
-await tap(0,9);await p.waitForTimeout(200);await tap(0,3);await p.waitForTimeout(300);console.log('player one Start, Y',JSON.stringify(await st()));
+await tap(0,9);await p.waitForTimeout(300);console.log('player one Start',JSON.stringify(await st()));
 await p.screenshot({path:out+'/coop-p1-menu.png'});
 await goChar();await p.waitForTimeout(200);
 await p.click('#charSel .cs-row[data-seat="0"] .cs-card[data-c="gnash"]');await p.waitForTimeout(200);console.log('player one picked Gnash',JSON.stringify(await st()));

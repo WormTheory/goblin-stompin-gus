@@ -82,7 +82,7 @@ function menuNav(dir){
   if(!moveFocus(dx,dy)&&dy){const pane=document.querySelector('.main .tabpane:not([hidden])');if(pane)pane.scrollTop+=dy*80;}
 }
 addEventListener('keydown',e=>{
-  if(!menuOpen||BIND_CAP)return;const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.code];if(!d)return;
+  if(!kbMenu()||BIND_CAP)return;const d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.code];if(!d)return;
   const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='range'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
   menuNav(d);
 });
@@ -98,6 +98,7 @@ function menuPad(st,dt){
   if(dir!==navHeld){navHeld=dir;navT=0.38;if(dir)menuNav(dir);}
   else if(dir){navT-=dt;if(navT<=0){navT=0.09;menuNav(dir);}}
   for(const s of st){
+    if(curTab==='map'&&MAP_DIRECT&&!atTitle&&BINDS.map.pad.some(k=>s.pr[k])){startPlay(null,true);return;}   // (the map's button again: back to the game)
     if(s.pr[4])subStep(-1);
     if(s.pr[5])subStep(1);
     // (Y on the character cards: down to the ability switches)
@@ -190,7 +191,8 @@ function setPrompts(el,items){
 }
 // what each input does on the pause screen right now: which tab, what's highlighted, which device is in use
 function menuPromptItems(){
-  const kind=inputKind,pane=document.querySelector('.main .tabpane:not([hidden])'),act=document.activeElement;
+  // (beside a keyboard player, a menu on the other half is a controller's)
+  const kind=menuHalfOn()&&menuBy!==kbP()?'pad':inputKind,pane=document.querySelector('.main .tabpane:not([hidden])'),act=document.activeElement;
   const scrolls=pane&&pane.scrollHeight>pane.clientHeight+4,inPane=pane&&act&&pane.contains(act),cf=!document.getElementById('confirm').hidden;
   const range=act&&act.matches&&act.matches('input[type=range]')&&menuCard.contains(act);
   const out=[];

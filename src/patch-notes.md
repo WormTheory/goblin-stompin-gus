@@ -87,6 +87,13 @@
 - Save now is gone from the pause menu: the game keeps saving by itself as you play.
 - Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.
 
+### The map and split-screen menus
+
+- M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.
+- The online quick chat no longer has D-pad up: give it a button in Controls if you use it.
+- In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.
+- Both players can be in their menus at once, and only then does the game pause.
+
 ### Hardware acceleration
 
 - If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.

@@ -122,8 +122,9 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(TS.search)safe('tenv',tenvTick);
   readInputs(dt);
   safe('net',()=>netTick(now,dt));   // (online: a guest's controls into its seat on the host; a guest's own sent on)
-  // (online the city never stops for one player's menu: the others are still playing)
-  playing=!menuOpen&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
+  // (online the city never stops for one player's menu: the others are still playing; nor in split screen, where a
+  // menu is over its own half)
+  playing=(!menuOpen||menuHalfOn())&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
   const netG=netGuest()&&NET.joined;if(netG){safe('dress',()=>netGuestDress(dt));safe('net',()=>netGuestFrame(dt));}
   // game time: scaled by the debug speed (0 when paused, or one 60th of a second for a single step), and cut
   // into short steps so a fast setting doesn't make things tunnel through walls

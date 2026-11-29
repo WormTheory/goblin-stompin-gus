@@ -35,7 +35,8 @@ const ACTS=[
   {id:'weaponPrev',n:'Previous weapon (as Gnash)',c:'#b0b8c0',kb:['MouseWheelUp'],pad:[14]},   // (D-pad left, which was push to talk's)
   {id:'reload',n:'Reload (as Gnash)',c:'#d0b070',kb:['KeyX'],pad:[13]},   // (D-pad down: a gun's next magazine)
   {id:'talk',n:'Push to talk (online voice chat)',c:'#7fc8a0',kb:['KeyT'],pad:[]},   // (no button free on a controller: set one in the Controls tab)
-  {id:'quickChat',n:'Quick chat message (online)',c:'#8fb8e0',kb:[],pad:[12]},
+  {id:'quickChat',n:'Quick chat message (online)',c:'#8fb8e0',kb:[],pad:[]},   // (D-pad up is the map's now: set one in the Controls tab)
+  {id:'map',n:'Map',c:'#7fb0d8',kb:['KeyM'],pad:[12]},   // (straight to the pause menu's Map, see openMapFor; it works in a vehicle too)
   // (piloting a Mobile Gear: its own set, which only counts while you're in one, so these can share keys and buttons
   // with the ones above. mg: one of these; see mech.js. The weapons are named by where they're carried, since the
   // loadout picks what each slot holds)
@@ -134,6 +135,8 @@ function loadBinds(){BINDS=defaultBinds();
     // (Next weapon was on R as well as the wheel: saved controls from then let R go, once, and keep the wheel)
     if(v&&typeof v==='object'&&!localStorage.getItem(BIND_KEY+'-noR')){const W=BINDS.weapon.kb,i=W.indexOf('KeyR');if(i>=0)W.splice(i,1);
       if(!W.length&&!ACTS.some(o=>!o.ctx&&BINDS[o.id].kb.includes('MouseWheelDown')))W.push('MouseWheelDown');localStorage.setItem(BIND_KEY+'-noR','1');}
+    // (saved before the Map had a button: the online quick chat still on its old D-pad up gives it to the map)
+    if(v&&typeof v==='object'&&!v.map){const Q=BINDS.quickChat.pad;if(Q.length===1&&Q[0]===12)BINDS.quickChat.pad=[];}
     if(v&&typeof v==='object')for(const a of ACTS){if(v[a.id])continue;const cx=a.ctx||'';
       for(const dev of ['kb','pad'])BINDS[a.id][dev]=BINDS[a.id][dev].filter(c=>!ACTS.some(o=>o!==a&&v[o.id]&&(o.ctx||'')===cx&&BINDS[o.id][dev].includes(c)));}}catch(e){}}
 const MG_PAD_WAS={mgArmL:6,mgArmR:7,mgShL:4,mgShR:5};
@@ -258,7 +261,7 @@ function padSVG(ps){
 // the legend beside the picture: each action and what it's bound to
 function legendRows(dev,gb,gs,gk,or){
   const ps=padStyle==='ps',hv=ABILS[abilSeat()].trample?'trample':'sprint';   // (whoever's menu it is: their own switches)
-  const DESC={jump:'Jump',bite:'Bite',stomp:'Stomp',dashSprint:'Tap: dash · Hold: '+hv+' · In mid-air: air dash',dash:'Dash · In mid-air: air dash',sprint:'Hold: '+hv+' · In mid-air: air dash',lock:'Lock on',climb:'Spider Climb (hold)',talk:'Push to talk (online)',quickChat:'Quick chat (online)'};
+  const DESC={jump:'Jump',bite:'Bite',stomp:'Stomp',dashSprint:'Tap: dash · Hold: '+hv+' · In mid-air: air dash',dash:'Dash · In mid-air: air dash',sprint:'Hold: '+hv+' · In mid-air: air dash',lock:'Lock on',climb:'Spider Climb (hold)',talk:'Push to talk (online)',quickChat:'Quick chat (online)',map:'Map'};
   const chip=(a,v)=>dev==='kb'?(String(v).startsWith('Mouse')?gs(keyLabel(v),a.c):gk(keyLabel(v))):(v<4?gb(padLabel(v,ps),a.c):gs(padLabel(v,ps),a.c));
   let out='';
   if(dev==='kb'){const w=['fwd','left','back','right'].map(id=>BINDS[id].kb[0]).filter(Boolean);if(w.length)out+=`<dt>${w.map(c=>gk(keyLabel(c))).join('')}</dt><dd>Walk</dd>`;}
