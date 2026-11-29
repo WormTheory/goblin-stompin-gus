@@ -102,7 +102,7 @@
           <div class="on-h">Worlds <small id="saveIntro"></small></div>
           <div class="sv-list" id="saveList"></div>
           <div class="sv-btns"><button type="button" class="on-b" id="newWorld">New world</button></div>
-          <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b" id="saveNewCopy">New file: this world</button><button type="button" class="on-b" id="saveNewFresh">New file: new world</button><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
+          <div class="sv-btns" id="saveFileBtns"><button type="button" class="on-b sv-open" id="saveOpen">Open a save file</button></div>
           <div class="sv-btns sv-xfer"><button type="button" class="on-b" id="saveExport">Export this world</button><button type="button" class="on-b sv-open" id="saveImport">Import a save file</button><input type="file" id="saveImportFile" accept=".json,application/json" hidden></div>
           <div class="sv-ask" id="saveAsk" hidden><span id="saveAskTxt"></span><button type="button" class="on-b" id="saveAskYes">Load it</button><button type="button" class="on-b sv-open" id="saveAskNo">Cancel</button></div>
           <div class="note on-st" id="saveStatus" role="status"></div>
@@ -110,6 +110,8 @@
         <button type="button" class="ck set tfull" id="fullBtn">Full screen</button>
         <div class="confirm" id="confirm" hidden>
         <span id="nwHead">New world</span>
+        <label class="nwseed" for="nwName">Name<input type="text" id="nwName" tabindex="0" maxlength="40" autocomplete="off" spellcheck="false"></label>
+        <div class="nwwhere" id="nwWhere" role="radiogroup" aria-label="Saved as"><button type="button" role="radio" id="nwSite" aria-checked="true">Site data</button><button type="button" role="radio" id="nwLocal" aria-checked="false">Local file</button></div>
         <label class="nwseed" for="nwSeed">Seed<input type="text" id="nwSeed" tabindex="0" maxlength="40" placeholder="Random" autocomplete="off" spellcheck="false"></label><div class="nwcode"><input type="text" id="nwCode" tabindex="0" aria-label="World code" placeholder="World code" autocomplete="off" spellcheck="false"><button type="button" id="nwPaste">Paste settings</button><span id="nwCodeMsg" role="status"></span></div><div class="nwset" id="nwSet"></div>
         <button class="yes" id="confirmYes">Create</button>
         <button id="confirmNo">Cancel</button>
