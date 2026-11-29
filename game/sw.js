@@ -5,7 +5,7 @@
 // its own folder, so they install as separate apps with separate caches. The root's worker covers those folders' addresses
 // too, so it answers only for its own few files and leaves everything else (other folders, old versions, version.json,
 // the World Generator) to the network.
-const SW_BUILD='68af504ead3f';
+const SW_BUILD='57e9a0cfe203';
 const SW_SCOPE=self.registration.scope;
 const SW_PRE='gsg|'+SW_SCOPE+'|';   // (caches are shared by the whole site, so each folder's are named by its scope)
 const SW_CACHE=SW_PRE+SW_BUILD;
