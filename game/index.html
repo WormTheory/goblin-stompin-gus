@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:2d209d916dec750c4276d00c8cce977030aff647bab9585572a62edf974615e2 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:8c7e424605b4e24afb2850c7bbba587dea08c1fa522948c8736edd673d3a3dd8 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -777,7 +777,7 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title.home #tabGame>*{margin:0!important}
 /* the ground along the bottom, with the button prompts on it */
 .pause.title.home::after{content:"";position:fixed;left:0;right:0;bottom:0;height:92px;background-color:#c98a4e;background-image:repeating-conic-gradient(rgba(43,27,46,.16) 0 25%,transparent 0 50%);background-size:8px 8px;border-top:4px solid var(--ink);z-index:-1;pointer-events:none}
-.pause.title.home #menuPrompts{position:fixed;left:0;right:0;bottom:26px;justify-content:center;gap:10px 30px;font-size:20px}
+.pause.title.home #menuPrompts{display:none}   /* (the title screen is kept bare along the bottom: no button prompts, controller note or seed line) */
 .pause.title .prompts .pl{text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink)}
 /* the logo, top left: GOBLIN-STOMPIN' over a big wiggling GUS */
 .tlogo{display:none}
@@ -852,7 +852,7 @@ body.attitle #hud,body:has(#pause.title:not([hidden])) #hud{visibility:hidden}
 .pause.title.home .gamefoot .pnlatest{align-self:flex-end;margin:0 8px 0 0!important}
 /* (the controller and city seed notes go down on the ground, bottom right, clear of the prompts in the middle) */
 .pause.title.home .gamefoot .note{position:fixed;right:max(16px,3vw);max-width:calc(50vw - 230px);z-index:1}
-.pause.title.home .gamefoot #padNote{bottom:50px}.pause.title.home .gamefoot #seedNote{bottom:22px}
+.pause.title.home .gamefoot #padNote,.pause.title.home .gamefoot #seedNote{display:none!important}
 @media (max-width:1100px){.pause.title.home .gamefoot .note{display:none}}
 .vertag{display:none}
 .pause.title.home .vertag{display:block;position:fixed;left:22px;bottom:30px;font:400 18px var(--f-px);color:var(--paper)}
@@ -1749,6 +1749,8 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <ul><li>M on the keyboard, or D-pad up on a controller, opens the map straight away. Press it again, or Back, to carry on playing. Both can be changed in Controls.</li><li>The online quick chat no longer has D-pad up: give it a button in Controls if you use it.</li><li>In split screen, Start opens your own pause menu on your own half of the screen, replacing the little Paused card. The other player keeps playing while you're in it.</li><li>Both players can be in their menus at once, and only then does the game pause.</li><li>With Second window, player two's pause menu opens full size in their own window.</li><li>Player two's pause menu has Leave game: player two drops out and player one carries on alone.</li></ul>
 <h3>Hardware acceleration</h3>
 <ul><li>If your browser has hardware acceleration turned off, the title screen now says so, with where to turn it back on in Chrome, Edge or Firefox. Without it the game runs very slowly. Dismiss it with the ×.</li></ul>
+<h3>Title screen</h3>
+<ul><li>The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.</li></ul>
 <h3>The world</h3>
 <ul><li>The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.</li><li>The sea is shallow over the continental shelf near the coast and deep out in the open ocean.</li><li>Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.</li><li>You now always start on a continent, never on an island off one.</li><li>The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.</li><li>The World Generator has Land &amp; sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.</li><li>This makes a new world, so a saved city starts afresh.</li><li>The World Generator can show the climate over the land, as temperature or moisture: the groundwork for biomes. It doesn't change the game's world yet.</li></ul>
 <h3>Biomes</h3>
@@ -2504,7 +2506,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='823c3ff0d3a8';
+const GAME_VER='0.5.1',GAME_BUILD='5677ced34c55';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v112'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=14;
@@ -21632,7 +21634,7 @@ try{const d=location.pathname.replace(/[^\/]*$/,'').replace(/(test|v\/[^\/]+)\/$
 }catch(e){}
 document.getElementById('pnLatest').addEventListener('click',()=>openSub('notes','pnLatest'));
 // (the version in the title screen's corner, from the newest patch notes' heading)
-{const m=/Version\s+(\S+)/.exec(document.getElementById('pnLatest').textContent||''),v=document.getElementById('verTag');if(v&&m)v.textContent='v'+m[1];}
+{const m=/Version\s+(\S+)/.exec(document.getElementById('pnLatest').textContent||''),v=document.getElementById('verTag');if(v&&m)v.textContent='GSG v'+m[1];}
 
 // ---- button prompts: a row along the bottom of each menu showing just the inputs that do something there ----
 // glyph ids: A B X Y (face buttons), LB RB LT RT, LS/RS (':v' up-down, ':h' left-right), DPAD (':v'/':h'),

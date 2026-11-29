@@ -149,7 +149,7 @@ try{const d=location.pathname.replace(/[^\/]*$/,'').replace(/(test|v\/[^\/]+)\/$
 }catch(e){}
 document.getElementById('pnLatest').addEventListener('click',()=>openSub('notes','pnLatest'));
 // (the version in the title screen's corner, from the newest patch notes' heading)
-{const m=/Version\s+(\S+)/.exec(document.getElementById('pnLatest').textContent||''),v=document.getElementById('verTag');if(v&&m)v.textContent='v'+m[1];}
+{const m=/Version\s+(\S+)/.exec(document.getElementById('pnLatest').textContent||''),v=document.getElementById('verTag');if(v&&m)v.textContent='GSG v'+m[1];}
 
 // ---- button prompts: a row along the bottom of each menu showing just the inputs that do something there ----
 // glyph ids: A B X Y (face buttons), LB RB LT RT, LS/RS (':v' up-down, ':h' left-right), DPAD (':v'/':h'),
