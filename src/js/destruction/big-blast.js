@@ -196,7 +196,7 @@ function bbTick(dt){
 function bbEnd(J,host){
   BB.jobs.splice(BB.jobs.indexOf(J),1);J.done=true;
   for(const k of J.pend){const e=J.byK.get(k);bbPrune(J.C,e.cx,e.cz);}J.pend.clear();   // (anything left over: chunks never loaded)
-  if(host&&J.nVap&&J.fresh)award(J.nVap*400,'Town flattened',J.C.x,J.C.y+6,J.C.z);
+  if(host&&J.nVap&&J.fresh)award(J.nVap*400,null,J.C.x,J.C.y+6,J.C.z);
   farDirty=true;destroyVer++;if(host)save();
 }
 // the plots the ring has reached: their buildings sorted into vaporised (wholly inside the flattened zone: gone, counted

@@ -12,11 +12,10 @@ const HELI={top:16,acc:9,lag:0.35,vy:8,drag:0.35,tilt:0.32,yaw:1.4,rest:-0.25,ag
 // R: Simple or Agile
 function heliMode(M,p,i){if(!i.hcModeP)return;M.agile=!M.agile;
   if(audio)sfx('Flight mode',()=>tone('square',M.agile?660:440,M.agile?660:440,0.07,0.03));
-  flashLabel(M.agile?'Agile: W/S collective, A/D pedals, the camera tilts it':'Simple: it goes the way you push',p);}
+}
 // the engine failing at a quarter of its health: true while it's autorotating
 function heliAuto(M,p){if(M.dead)return false;
-  if(!M.auto&&M.hp<=MIL.heli.hp*HELI.autoHp){M.auto=true;if(audio)sfx('Engine failure',()=>{tone('sawtooth',220,60,0.9,0.12);noise(0.6,0.15,400,'lowpass');});
-    flashLabel('Engine out! Autorotating: hold '+actMark(p,'hcUp')+' near the ground to flare',p);}
+  if(!M.auto&&M.hp<=MIL.heli.hp*HELI.autoHp){M.auto=true;if(audio)sfx('Engine failure',()=>{tone('sawtooth',220,60,0.9,0.12);noise(0.6,0.15,400,'lowpass');});}
   return !!M.auto;}
 // the flying: sets M.hv, M.vy, M.h, M.pitch and M.roll; returns whether the rotor's lifting
 function heliFly(M,p,i,dt){const auto=heliAuto(M,p);
@@ -57,7 +56,7 @@ function heliFly(M,p,i,dt){const auto=heliAuto(M,p);
 // touching down while autorotating: a rough landing it survives, unless it's coming down too fast
 function heliTouch(M,p,vy){if(vy>-2.5)return;
   if(vy<HELI.hardVy){airCrash(M.x,M.y+1,M.z,4,'Killed when a helicopter crashed');milHit(M,MIL.heli.hp*99);return;}
-  milHit(M,Math.round(-vy*1.5));clang();addShake(0.4,M.x,M.z,20);if(!M.dead)flashLabel('Rough landing!',p);}
+  milHit(M,Math.round(-vy*1.5));clang();addShake(0.4,M.x,M.z,20);}
 // the rotor's whine as it spools up
 function heliSpool(M,dt){if(!(M.spin<0.97&&M.spin>0.05)||!audio||!playing)return;M.whT=(M.whT||0)-dt;
   if(M.whT<=0){M.whT=0.12;const f=250+M.spin*650;sfx('Rotor spooling up',()=>tone('sine',f,f*1.04,0.12,0.03));}}

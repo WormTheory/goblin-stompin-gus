@@ -9,15 +9,15 @@
 const TANK={acc:2.6,brk:6,pivot:0.9,turnK:0.45,settle:1,spread:[0.004,0.05],zoomFov:22,apDepth:9};
 // the tracks: returns how fast the hull turns
 function tankDrive(M,p,i,dt){const top=handOf('tank').top;
-  if(i.tkCruiseP){M.cruise=((M.cruise||0)+1)%4;if(audio)sfx('Cruise step',()=>tone('square',300+M.cruise*120,300+M.cruise*120,0.06,0.03));flashLabel(M.cruise?'Cruise: '+['','slow','half','full'][M.cruise]:'Cruise off',p);}
+  if(i.tkCruiseP){M.cruise=((M.cruise||0)+1)%4;if(audio)sfx('Cruise step',()=>tone('square',300+M.cruise*120,300+M.cruise*120,0.06,0.03));}
   let thr=-i.z;if(thr<-0.1&&M.cruise)M.cruise=0;if(Math.abs(thr)<0.1&&M.cruise)thr=M.cruise/3;
   const want=thr*top,r=(Math.abs(want)>Math.abs(M.sv)&&want*M.sv>=0?TANK.acc:TANK.brk)*dt;
   M.sv+=Math.max(-r,Math.min(r,want-M.sv));
   return -i.x*TANK.pivot*(1-TANK.turnK*Math.min(1,Math.abs(M.sv)/top));}
 // the gun's own switches, pressed by whoever has the gun (g): hull lock and the shell type
 function tankSwitches(M,g,i){
-  if(i.tkHullP){M.hullLock=!M.hullLock;flashLabel(M.hullLock?'Hull lock: the turret stays straight ahead':'Hull lock off',g);}
-  if(i.tkShellP){M.shell=M.shell==='ap'?'he':'ap';if(audio)sfx('Shell loaded',()=>{clang();tone('square',M.shell==='ap'?520:380,0,0.05,0.03);});flashLabel(M.shell==='ap'?'AP shells: punch deep, hit vehicles hard':'HE shells: a wide crater',g);}}
+  if(i.tkHullP){M.hullLock=!M.hullLock;}
+  if(i.tkShellP){M.shell=M.shell==='ap'?'he':'ap';if(audio)sfx('Shell loaded',()=>{clang();tone('square',M.shell==='ap'?520:380,0,0.05,0.03);});}}
 // the hull tilted to the ground under its tracks
 function tankTilt(M,dt){const I=MIL[M.kind],fx=Math.sin(M.h),fz=Math.cos(M.h),lx=fz,lz=-fx,a=I.hz*0.8,b=I.hx*0.8,y=M.y+1.5;
   const gf=groundAt(M.x+fx*a,M.z+fz*a,y),gb=groundAt(M.x-fx*a,M.z-fz*a,y),gl=groundAt(M.x+lx*b,M.z+lz*b,y),gr=groundAt(M.x-lx*b,M.z-lz*b,y);

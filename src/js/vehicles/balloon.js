@@ -110,9 +110,8 @@ function balWeight(B){return(BAL.bags-(B.bags??BAL.bags))*BAL.bagK-(B.climb?B.cl
 function balControls(B,p,i){if(B.bags===undefined)B.bags=BAL.bags;
   if(i.blBagP){if(B.bags>0){B.bags--;B.vy+=BAL.bagLift;const m=new THREE.Mesh(LM_BOX,BALM.rim);m.scale.set(0.5,0.45,0.5);scene.add(m);
       (B.V.bags||(B.V.bags=[])).push({m,x:B.x+0.4,y:B.y-0.3,z:B.z,vx:B.vx,vy:Math.min(0,B.vy)-1,vz:B.vz,by:p,t:0,down:false});
-      if(audio)sfx('Sandbag dropped',()=>noise(0.2,0.08,400,'lowpass'));flashLabel(B.bags+' sandbag'+(B.bags===1?'':'s')+' left',p);}
-    else flashLabel('No sandbags left',p);}
-  if(i.blRopeP){B.rope=!B.rope;if(audio)sfx('Rope',()=>noise(0.3,0.06,900,'bandpass'));flashLabel(B.rope?'Rope down: goblins can climb it':'Rope up',p);if(!B.rope)balLetGo(B,true);}}
+      if(audio)sfx('Sandbag dropped',()=>noise(0.2,0.08,400,'lowpass'));}}
+  if(i.blRopeP){B.rope=!B.rope;if(audio)sfx('Rope',()=>noise(0.3,0.06,900,'bandpass'));if(!B.rope)balLetGo(B,true);}}
 // the sandbags falling and lying where they land (cleared away after a while)
 function balBags(V,dt){if(!V.bags)return;
   for(const b of V.bags){b.t+=dt;if(b.down)continue;b.vy-=20*dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.vx*=Math.exp(-dt*0.5);b.vz*=Math.exp(-dt*0.5);const ny=b.y+b.vy*dt,gy=groundAt(b.x,b.z,b.y+0.5);

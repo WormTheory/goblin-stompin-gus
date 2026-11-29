@@ -114,6 +114,12 @@
 - The combo system is gone: no combo counter or score multiplier, no milestone names, and no Best combo in the pause menu. Every kill and smash is worth its own points.
 - Shouts are gone too, along with their switch in Options: no more SPLAT!, CHOMP! and friends over flattened goblins, and a fully charged stomp just says FULL.
 
+### A quieter feed
+
+- Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. A nuked town gives its points without a line of its own.
+- Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.
+- When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.
+
 ### Obituary
 
 - The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.

@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:3bca6741fb200624d74aaa04c0d71c2627a8c7344d03bc4116c63868e46e8b31 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:25268374903ee131a559841ef4a0ab45108407b20658ab79906c08be94d4f8c6 -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1740,6 +1740,8 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <ul><li>The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.</li></ul>
 <h3>Combos and shouts are gone</h3>
 <ul><li>The combo system is gone: no combo counter or score multiplier, no milestone names, and no Best combo in the pause menu. Every kill and smash is worth its own points.</li><li>Shouts are gone too, along with their switch in Options: no more SPLAT!, CHOMP! and friends over flattened goblins, and a fully charged stomp just says FULL.</li></ul>
+<h3>A quieter feed</h3>
+<ul><li>Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. A nuked town gives its points without a line of its own.</li><li>Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.</li><li>When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.</li></ul>
 <h3>Obituary</h3>
 <ul><li>The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.</li><li>Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".</li><li>A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.</li><li>Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.</li><li>Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".</li></ul>
 <h3>The world</h3>
@@ -2497,7 +2499,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='bc86fab7a288';
+const GAME_VER='0.5.1',GAME_BUILD='4613f3707bd2';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v115'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=15;
@@ -14788,7 +14790,7 @@ function activateP2(){
   if(P2.active)return;
   P2.active=true;P2.heading=P1.heading;
   placePlayer(P2,findStreet(P1.pos.x,P1.pos.z,3,6));
-  viewR=VIEW_COOP();layout();flashLabel('Gertie joined');
+  viewR=VIEW_COOP();layout();flashLabel(charName(P2)+' joined');
 }
 function deactivateP2(){P2.paused=false;P2.ui.ppause.hidden=true;P2.active=false;P2.root.visible=false;P2.pool.visible=false;viewR=VIEW_SOLO();layout();}
 function shove(p,dx,dz){const nx=p.pos.x+dx,nz=p.pos.z+dz;if(groundAt(nx,nz,p.pos.y)-p.pos.y<1.05){p.pos.x=nx;p.pos.z=nz;}}
@@ -16123,7 +16125,6 @@ function drvExit(p,thrown){
   if(!spot)spot={x:S.x,y:S.y+S.hy+0.2,z:S.z};
   p.pos.set(spot.x,spot.y,spot.z);p.vy=thrown?6:0;p.grounded=false;p.peakY=p.pos.y;p.state='walk';p.t=0;p.mvx=p.mvz=0;
   p.heading=p.cam.yaw+Math.PI;p.cam.pitch=camPitch(p.cam.pitch,p);
-  if(thrown)flashLabel('Thrown clear of the wreck',p);
 }
 // each step, before the goblin's own moves: in or out, and (while you're in) nothing else
 function drvTick(p,dt){
@@ -17313,7 +17314,7 @@ function forkPost(c,dt){const F=c.fork;if(!F)return;const M=forkMid(c),L=F.load;
   if(!c.tipR&&r>=1&&hf>0.3&&Math.abs(c.speed)>FORK.tipV)forkTip(c,Math.sign(angDiff(c.heading,F.lastH0===undefined?c.heading:F.lastH0))||1);F.lastH0=c.heading;}
 // over it goes, toward the outside of the turn: the load thrown, the driver too
 function forkTip(c,side){c.tipV=side*0.01;c.tipR=side*0.06;c.tipFall=true;const F=c.fork;F.risk=1;forkDrop(c,false);c.speed*=0.3;
-  const p=c.drv;if(p){drvExit(p);p.vy=5;p.grounded=false;flashLabel('The forklift tipped over!',p);}if(audio){thud(0.6);clang();}}
+  const p=c.drv;if(p){drvExit(p);p.vy=5;p.grounded=false;}if(audio){thud(0.6);clang();}}
 // on its side (falling, then lying there), or rocked back on to its wheels once someone's got back in
 function tipPost(c,dt){if(!c.tipR)return;const s=Math.sign(c.tipR);if(c.drv)c.tipFall=false;
   if(c.tipFall){if(Math.abs(c.tipR)<Math.PI/2){c.tipV+=s*dt*7;c.tipR+=c.tipV*dt;if(Math.abs(c.tipR)>=Math.PI/2){c.tipR=s*Math.PI/2;c.tipV=0;puff(c.pos.x,c.pos.y+0.3,c.pos.z,8,0x9a948a,0.8);if(audio)thud(0.5);}}}
@@ -17327,7 +17328,7 @@ function farmDrive(c,i,thr,top){const F=farmState(c);
   if(i.fmCruiseP){F.cr=Math.min(3,F.cr+1);if(audio)tone('square',500+F.cr*120,500+F.cr*120,0.05,0.03);}
   if(i.fmCruiseDnP){F.cr=Math.max(0,F.cr-1);if(audio)tone('square',500+F.cr*120,500+F.cr*120,0.05,0.03);}
   if(i.fmImpP){F.down=!F.down;if(audio)sfx('Tractor hitch',()=>tone('sawtooth',F.down?140:90,F.down?70:150,0.25,0.03));}
-  if(i.fmSwapP){F.imp={plough:'mower',mower:'none',none:'plough'}[F.imp];flashLabel(F.imp==='none'?'Nothing on the hitch':'The '+F.imp+' on the hitch',c.drv);}
+  if(i.fmSwapP){F.imp={plough:'mower',mower:'none',none:'plough'}[F.imp];}
   if(thr<-0.1)F.cr=0;   // (the brake knocks the hand throttle off)
   if(Math.abs(thr)<0.1&&F.cr>0){const want=FARM.cruise[F.cr]*top*(farmWorking(c)?FARM.slow:1);thr=Math.max(-0.4,Math.min(1,(want-c.speed)*0.8));}
   return thr;}
@@ -17393,7 +17394,7 @@ function roadDrive(c,i,thr,dt,Hd,top,acc){
   // (launch control, a supercar's: handbrake on and the throttle down at a standstill, then let the handbrake go)
   if(c.veh==='super'&&Math.abs(c.speed)<0.6&&hb&&thr>0.5){c.launch=Math.min(1,(c.launch||0)+dt*1.2);c.speed=0;thr=0;
     if(audio&&Math.random()<dt*8)tone('sawtooth',120+c.launch*260,140+c.launch*260,0.08,0.025);return{thr,top,acc,yaw,grip:1};}
-  if(c.launch&&!hb){if(c.launch>0.9){c.speed=Math.max(c.speed,top*0.3);c.boostT=Math.max(c.boostT||0,1);if(p)flashLabel('Perfect launch',p);}c.launch=0;}
+  if(c.launch&&!hb){if(c.launch>0.9){c.speed=Math.max(c.speed,top*0.3);c.boostT=Math.max(c.boostT||0,1);}c.launch=0;}
   else if(!hb)c.launch=0;
   // (the drift: the handbrake held through a turn at speed; the charge builds while it lasts)
   const drifts=Hd.drift!==false,fast=Math.abs(c.speed)>ROAD.dMin;
@@ -17423,7 +17424,7 @@ function roadSpecial(c,i,dt,thr){const k=roadKind(c),pr=!!i.rdSpecP,h=!!i.rdSpec
   else if(k==='hop'){if(c.hopHeld&&!h&&c.grounded){c.vy=ROAD.hop;c.grounded=false;c.pos.y+=0.05;if(audio)thud(0.15);}c.hopHeld=h;}
   else if(k==='air'){if(h&&Math.abs(c.speed)>0.3){c.airBrake=true;if(pr&&audio)sfx('Air brakes',()=>noise(0.6,0.06,3500,'highpass'));}}
   else if(k==='hazard'){if(pr){c.hazard=!c.hazard;c.hazG.visible=c.hazard;if(audio)tone('square',900,900,0.04,0.03);}}
-  else if(k==='siren'){if(pr){c.siren=!c.siren;if(p)flashLabel(c.siren?'Siren on: traffic pulls over':'Siren off',p);}}
+  else if(k==='siren'){if(pr){c.siren=!c.siren;}}
   else if(k==='flash'){if(pr){c.flashT=0.35;if(audio)tone('square',1500,1500,0.03,0.03);const fx=Math.sin(c.heading),fz=Math.cos(c.heading);
     // (goblins in the beams, ahead and near: dazzled a moment)
     for(const g of goblins){if(g.state!=='chase'||!g.root.visible)continue;const ox=g.pos.x-c.pos.x,oz=g.pos.z-c.pos.z,al=ox*fx+oz*fz;if(al<1||al>ROAD.flash||Math.abs(ox*fz-oz*fx)>2+al*0.3)continue;g.stun=Math.max(g.stun||0,0.8);}}}
@@ -17684,7 +17685,7 @@ function coAfter(c,o,d,struck){
   if(light&&c.drv){const p=c.drv;drvExit(p,true);p.vy=Math.max(p.vy||0,4+dv*0.3);p.grounded=false;}
   if(light){c.vy=Math.max(c.vy||0,2.5+dv*0.35);c.grounded=false;c.spinR=(c.spinR||0)+(Math.random()<0.5?-1:1)*(6+dv*0.4);c.spinP=(c.spinP||0)+(Math.random()-0.5)*6;return;}
   if(side>0.7&&dv>CO.tipAt&&(c.hy||1.4)/Math.max(0.3,c.hx||1)>CO.tipTall&&!c.tipR){const s=Math.sign(d.dx*fz-d.dz*fx)||1;c.tipR=-s*0.06;c.tipV=-s*0.02;c.tipFall=true;c.tipT=0;
-    if(c.drv)flashLabel('Over it goes!',c.drv);sfx('Vehicle tips over',()=>{thud(0.6);clang();});return;}
+    sfx('Vehicle tips over',()=>{thud(0.6);clang();});return;}
   if(struck&&mr>=CO.flipK&&dv>CO.flipV){c.vy=Math.max(c.vy||0,3+dv*0.3);c.grounded=false;c.spinP=(c.spinP||0)-Math.sign(d.dx*fx+d.dz*fz||1)*(3+dv*0.4);return;}
 }
 // ---- the big vehicles (bigCrashes, carsOutOfBig, wrecks): each one's mass, from the same HANDLING numbers (a train's
@@ -17923,7 +17924,7 @@ function pfAir(pl,dt,C){
   F.gl=L/PLANE_G;   // (the load on it, in G: 1 in level flight)
   // (the airliner pulled too hard: its wings creak, then give)
   if(!pl.jet&&!pl.light){if(F.gl>PLANE_STRESS){F.stress=(F.stress||0)+dt*(F.gl-PLANE_STRESS);F.crT=(F.crT||0)-dt;
-      if(F.crT<=0){F.crT=0.9;if(audio)sfx('Airframe creaking',()=>{tone('sawtooth',70,55,0.5,0.05);noise(0.3,0.04,300,'lowpass');});if(p)flashLabel('The wings are creaking: ease off',p);}
+      if(F.crT<=0){F.crT=0.9;if(audio)sfx('Airframe creaking',()=>{tone('sawtooth',70,55,0.5,0.05);noise(0.3,0.04,300,'lowpass');});}
       if(F.stress>1.5)planeHit(pl,4*dt*(F.gl-PLANE_STRESS));}
     else F.stress=Math.max(0,(F.stress||0)-dt*0.5);}
   // (the two-seater's smoke trail)
@@ -17959,18 +17960,18 @@ function pfBarrel(pl,F,i,dt){const d=i.x>0.5?-1:i.x<-0.5?1:0;
 // the airliner's autopilot (right click): on, holding the height and heading it has now; a chime either way
 function planeAP(pl,p,on){pl.ap=on?{alt:pl.g.position.y,h:pl.g.rotation.y}:null;
   if(audio)sfx('Cabin chime',()=>{tone('sine',on?660:880,on?660:880,0.35,0.05);tone('sine',on?880:660,on?880:660,0.5,0.05,0.3);});
-  if(p)flashLabel(on?'Autopilot on: holding '+Math.round(pl.g.position.y-G)+' m':'Autopilot off',p);}
+}
 // right click in a plane: the jet fires a missile (jetGuns), the two-seater's smoke trail on and off, the airliner's autopilot
 function planeSpecial(pl,p,i){const pr=i.stomp&&!pl.spHeld;pl.spHeld=i.stomp;if(!pr||pl.jet)return;
-  if(pl.light){pl.free.smoke=!pl.free.smoke;if(p)flashLabel(pl.free.smoke?'Smoke on':'Smoke off',p);}
+  if(pl.light){pl.free.smoke=!pl.free.smoke;}
   else if(pl.free.air)planeAP(pl,p,!pl.ap);}
 // touching down with the gear up (not the jet, which has none to raise): on its belly, which it survives, but not the plane
 function pfBelly(pl,p){const F=pl.free;if(!F.gearUp||pl.jet||F.belly)return;F.belly=true;planeHit(pl,planeMax(pl)*0.7);
-  if(audio)sfx('Belly landing',()=>{noise(1.4,0.3,500,'lowpass');thud(0.6);});if(p)flashLabel("Belly landing! That plane won't fly again",p);}
+  if(audio)sfx('Belly landing',()=>{noise(1.4,0.3,500,'lowpass');thud(0.6);});}
 // R: the undercarriage up or down (the jet's R is its hook: jetHookSwap). Not on the ground
-function planeGear(pl,p){const F=pl.free;if(!F||!F.air){if(p)flashLabel('Not on the ground!',p);return;}
+function planeGear(pl,p){const F=pl.free;if(!F||!F.air)return;
   F.gearUp=!F.gearUp;if(audio)sfx('Undercarriage',()=>{noise(0.6,0.05,400,'lowpass');tone('square',F.gearUp?300:200,F.gearUp?200:300,0.5,0.02);});
-  if(p)flashLabel(F.gearUp?'Gear up':'Gear down',p);}
+}
 // a hard pull greys the edges of the view (the jet's G-vignette): from drvCamera
 function planeVignette(p){const D=p.drv,F=D&&D.k==='plane'&&D.o.jet&&D.o.free,k=F?Math.max(0,Math.min(0.85,((F.gl||1)-4.5)/5)):0;
   let v=p.ui.gvig;if(!v){if(!k)return;v=p.ui.gvig=document.createElement('div');v.className='gvig';v.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(20,20,22,.95) 100%)';p.ui.view.append(v);}
@@ -17993,15 +17994,15 @@ function planeHow(p,D,armed,G){const A=id=>actMark(p,id),pl=D.o,m=planeMode(p),a
 const TANK={acc:2.6,brk:6,pivot:0.9,turnK:0.45,settle:1,spread:[0.004,0.05],zoomFov:22,apDepth:9};
 // the tracks: returns how fast the hull turns
 function tankDrive(M,p,i,dt){const top=handOf('tank').top;
-  if(i.tkCruiseP){M.cruise=((M.cruise||0)+1)%4;if(audio)sfx('Cruise step',()=>tone('square',300+M.cruise*120,300+M.cruise*120,0.06,0.03));flashLabel(M.cruise?'Cruise: '+['','slow','half','full'][M.cruise]:'Cruise off',p);}
+  if(i.tkCruiseP){M.cruise=((M.cruise||0)+1)%4;if(audio)sfx('Cruise step',()=>tone('square',300+M.cruise*120,300+M.cruise*120,0.06,0.03));}
   let thr=-i.z;if(thr<-0.1&&M.cruise)M.cruise=0;if(Math.abs(thr)<0.1&&M.cruise)thr=M.cruise/3;
   const want=thr*top,r=(Math.abs(want)>Math.abs(M.sv)&&want*M.sv>=0?TANK.acc:TANK.brk)*dt;
   M.sv+=Math.max(-r,Math.min(r,want-M.sv));
   return -i.x*TANK.pivot*(1-TANK.turnK*Math.min(1,Math.abs(M.sv)/top));}
 // the gun's own switches, pressed by whoever has the gun (g): hull lock and the shell type
 function tankSwitches(M,g,i){
-  if(i.tkHullP){M.hullLock=!M.hullLock;flashLabel(M.hullLock?'Hull lock: the turret stays straight ahead':'Hull lock off',g);}
-  if(i.tkShellP){M.shell=M.shell==='ap'?'he':'ap';if(audio)sfx('Shell loaded',()=>{clang();tone('square',M.shell==='ap'?520:380,0,0.05,0.03);});flashLabel(M.shell==='ap'?'AP shells: punch deep, hit vehicles hard':'HE shells: a wide crater',g);}}
+  if(i.tkHullP){M.hullLock=!M.hullLock;}
+  if(i.tkShellP){M.shell=M.shell==='ap'?'he':'ap';if(audio)sfx('Shell loaded',()=>{clang();tone('square',M.shell==='ap'?520:380,0,0.05,0.03);});}}
 // the hull tilted to the ground under its tracks
 function tankTilt(M,dt){const I=MIL[M.kind],fx=Math.sin(M.h),fz=Math.cos(M.h),lx=fz,lz=-fx,a=I.hz*0.8,b=I.hx*0.8,y=M.y+1.5;
   const gf=groundAt(M.x+fx*a,M.z+fz*a,y),gb=groundAt(M.x-fx*a,M.z-fz*a,y),gl=groundAt(M.x+lx*b,M.z+lz*b,y),gr=groundAt(M.x-lx*b,M.z-lz*b,y);
@@ -18056,11 +18057,10 @@ const HELI={top:16,acc:9,lag:0.35,vy:8,drag:0.35,tilt:0.32,yaw:1.4,rest:-0.25,ag
 // R: Simple or Agile
 function heliMode(M,p,i){if(!i.hcModeP)return;M.agile=!M.agile;
   if(audio)sfx('Flight mode',()=>tone('square',M.agile?660:440,M.agile?660:440,0.07,0.03));
-  flashLabel(M.agile?'Agile: W/S collective, A/D pedals, the camera tilts it':'Simple: it goes the way you push',p);}
+}
 // the engine failing at a quarter of its health: true while it's autorotating
 function heliAuto(M,p){if(M.dead)return false;
-  if(!M.auto&&M.hp<=MIL.heli.hp*HELI.autoHp){M.auto=true;if(audio)sfx('Engine failure',()=>{tone('sawtooth',220,60,0.9,0.12);noise(0.6,0.15,400,'lowpass');});
-    flashLabel('Engine out! Autorotating: hold '+actMark(p,'hcUp')+' near the ground to flare',p);}
+  if(!M.auto&&M.hp<=MIL.heli.hp*HELI.autoHp){M.auto=true;if(audio)sfx('Engine failure',()=>{tone('sawtooth',220,60,0.9,0.12);noise(0.6,0.15,400,'lowpass');});}
   return !!M.auto;}
 // the flying: sets M.hv, M.vy, M.h, M.pitch and M.roll; returns whether the rotor's lifting
 function heliFly(M,p,i,dt){const auto=heliAuto(M,p);
@@ -18101,7 +18101,7 @@ function heliFly(M,p,i,dt){const auto=heliAuto(M,p);
 // touching down while autorotating: a rough landing it survives, unless it's coming down too fast
 function heliTouch(M,p,vy){if(vy>-2.5)return;
   if(vy<HELI.hardVy){airCrash(M.x,M.y+1,M.z,4,'Killed when a helicopter crashed');milHit(M,MIL.heli.hp*99);return;}
-  milHit(M,Math.round(-vy*1.5));clang();addShake(0.4,M.x,M.z,20);if(!M.dead)flashLabel('Rough landing!',p);}
+  milHit(M,Math.round(-vy*1.5));clang();addShake(0.4,M.x,M.z,20);}
 // the rotor's whine as it spools up
 function heliSpool(M,dt){if(!(M.spin<0.97&&M.spin>0.05)||!audio||!playing)return;M.whT=(M.whT||0)-dt;
   if(M.whT<=0){M.whT=0.12;const f=250+M.spin*650;sfx('Rotor spooling up',()=>tone('sine',f,f*1.04,0.12,0.03));}}
@@ -18166,8 +18166,8 @@ function boatRow(bo,i,dt,top){const R=bo.row||(bo.row={l:0,r:0,ok:0,tl:0,tr:0,tp
 // the boat's own special (right click), by kind
 function boatSpecial(V,bo,p){const g=bo.g,K=bo.K,h=g.rotation.y,tx=Math.sin(h),tz=Math.cos(h),x=g.position.x,z=g.position.z,k=bo.k;
   if((bo.spT||0)>0)return;
-  if(k==='speed'){bo.boostT=2.2;bo.spT=6;if(audio)sfx('Boost',()=>noise(0.8,0.2,600,'bandpass'));flashLabel('Boost!',p);return;}
-  if(k==='tug'){bo.push=!bo.push;flashLabel(bo.push?'Push mode: shove what you touch':'Push mode off',p);return;}
+  if(k==='speed'){bo.boostT=2.2;bo.spT=6;if(audio)sfx('Boost',()=>noise(0.8,0.2,600,'bandpass'));return;}
+  if(k==='tug'){bo.push=!bo.push;return;}
   if(k==='pedalo'){bo.spT=0.6;if(audio)sfx('Bell',()=>{tone('triangle',1500,1500,0.4,0.05);tone('triangle',1880,1880,0.3,0.03);});return;}
   if(k==='launch'||k==='ferry'||k==='cargo'){bo.spT=3;const R=k==='launch'?16:26;
     if(audio)sfx('Horn blast',()=>{tone('sawtooth',110,108,1.4,0.12);tone('sawtooth',139,137,1.4,0.09);});addShake(0.3,x,z,40);
@@ -18188,14 +18188,14 @@ function boatSpecial(V,bo,p){const g=bo.g,K=bo.K,h=g.rotation.y,tx=Math.sin(h),t
     for(const q of goblins){if(q.state!=='chase'&&q.state!=='civ')continue;if(q.pos.y>G+1.5||Math.hypot(q.pos.x-sx,q.pos.z-sz)>10)continue;
       q.state==='civ'?(q.hp=0,q.state='dead'):damageGoblin(q,99,q.pos.clone(),new V3(sx-q.pos.x,0.5,sz-q.pos.z).normalize(),by,p);n++;}
     for(const q of pvpFoes(p)){if(q.pos.y>G+1.5||Math.hypot(q.pos.x-sx,q.pos.z-sz)>10)continue;pvpHurt(p,q,4,q.pos.clone(),null,by,{cd:2});}
-    flashLabel(n?'Net cast: '+n+' caught':'Net cast: nothing',p);return;}
+    return;}
   if(k==='navy'){bo.spT=1.6;const A=drvAim(p,60),mx=x+tx*bo.L*0.3,my=G+K.fb+2,mz=z+tz*bo.L*0.3,L=Math.hypot(A.x-mx,A.y-my,A.z-mz)||1,sp=50;
     shot({kind:'shell',x:mx,y:my,z:mz,vx:(A.x-mx)/L*sp,vy:(A.y-my)/L*sp+3,vz:(A.z-mz)/L*sp,grav:2,fuse:4,R:4,dmg:4,cause:"Shelled by a goblin's warship",by:pvpBy(p),crush:3,vd:60,own:bo});
     smoke(mx,my,mz,3,0x8a8a80);if(audio)sfx('Deck gun',()=>{noise(0.5,0.5,350,'lowpass');tone('sawtooth',80,40,0.4,0.12);});addShake(0.25,x,z,30);}}
 // the driving: returns its speed
 function boatDrive(V,bo,p,i,dt){const g=bo.g,K=bo.K,fast=BOAT_FAST(K),oars=bo.k==='row'||bo.k==='pedalo';
   let top=Math.max(6,K.sp*1.6),turn=-i.x;
-  if(i.seAnchorP){bo.anchor=!bo.anchor;if(audio)sfx('Anchor',()=>{noise(0.9,0.18,250,'lowpass');clang();});flashLabel(bo.anchor?'Anchor down':'Anchor up',p);if(bo.anchor)bo.anT=Math.sign(bo.sp||0)*(turn||(Math.random()<0.5?-1:1));}
+  if(i.seAnchorP){bo.anchor=!bo.anchor;if(audio)sfx('Anchor',()=>{noise(0.9,0.18,250,'lowpass');clang();});if(bo.anchor)bo.anT=Math.sign(bo.sp||0)*(turn||(Math.random()<0.5?-1:1));}
   if(i.seSpecP&&!oars||bo.k==='pedalo'&&i.seSpecP)boatSpecial(V,bo,p);
   bo.spT=(bo.spT||0)-dt;bo.boostT=Math.max(0,(bo.boostT||0)-dt);if(bo.boom>0)bo.boom=Math.max(0,bo.boom-dt*2);
   const w=windNow(dt);
@@ -18239,9 +18239,8 @@ function trainLever(T,p,i,dt,v){const R=T.rail||(T.rail={n:0,rev:1,bp:0,lim:null
   if(!d){R.dT=0;R.dD=0;}
   else{let go=false;if(d!==R.dD){R.dD=d;R.dT=TRAIN_DRV.hold;go=true;}else{R.dT-=dt;if(R.dT<=0){R.dT=TRAIN_DRV.sweep;go=true;}}
     if(go){const n=Math.max(-5,Math.min(5,R.n+d));if(n!==R.n){R.n=n;if(d>0)R.eb=false;if(audio)sfx('Lever notch',()=>{clang();tone('square',200+(n+5)*30,200+(n+5)*30,0.04,0.02);});}}}
-  if(i.rlEmergP&&!R.eb){R.eb=true;R.n=-5;if(audio)sfx('Emergency brake',()=>noise(1.2,0.25,2500,'highpass'));flashLabel('Emergency brake!',p);}
-  if(i.rlRevP){if(Math.abs(v)>0.3)flashLabel('Stop the train before moving the reverser',p);
-    else{R.rev=R.rev===1?0:R.rev===0?-1:1;if(audio)sfx('Reverser',()=>clang());flashLabel('Reverser: '+(R.rev>0?'forward':R.rev<0?'reverse':'neutral'),p);}}
+  if(i.rlEmergP&&!R.eb){R.eb=true;R.n=-5;if(audio)sfx('Emergency brake',()=>noise(1.2,0.25,2500,'highpass'));}
+  if(i.rlRevP){if(Math.abs(v)<=0.3){R.rev=R.rev===1?0:R.rev===0?-1:1;if(audio)sfx('Reverser',()=>clang());}}
   // (the horn: a toot, or a long blast held; the bell)
   T.hornT=(T.hornT||0)-dt;if(i.rlHorn&&T.hornT<=0){T.hornT=i.rlHornP?0.45:0.3;sfx('Train horn',()=>{tone('sawtooth',311,300,0.5,0.07);tone('sawtooth',370,360,0.5,0.06);});}
   if(i.rlBellP)sfx('Train bell',()=>{tone('triangle',1250,1250,0.5,0.05);tone('triangle',1250,1250,0.5,0.04);});
@@ -18260,12 +18259,12 @@ function trainBends(T,p,R,v,lead,dir,dt){const C=T.C;let lim=Infinity;
   for(let d=4;d<=TRAIN_DRV.look;d+=4){const s=lead+dir*d;if(s<1||s>C.L-2)break;lim=Math.min(lim,trainSafe(C,s));}
   R.lim=lim<TRAIN_DRV.top?lim*BPS_KMH:null;
   const here=trainSafe(C,lead),sp=Math.abs(v);if(sp<=here*1.12){R.sq=0;return false;}
-  R.sq=(R.sq||0)-dt;if(R.sq<=0){R.sq=0.35;if(audio)sfx('Wheels squealing',()=>tone('sawtooth',1900,2100,0.3,0.04));if(p)flashLabel('Too fast for the bend!',p);}
+  R.sq=(R.sq||0)-dt;if(R.sq<=0){R.sq=0.35;if(audio)sfx('Wheels squealing',()=>tone('sawtooth',1900,2100,0.3,0.04));}
   if(sp<here*TRAIN_DRV.derail)return false;
   // (off the rails: the leading car goes up, and the rest pile in behind)
   const P=railPt(C,lead),g=T.cars&&T.cars[0];airCrash(P.x,(g?g.position.y:G)+1.5,P.z,4,'Killed when a train came off the rails');
   for(let ci=0;ci<(T.cars?T.cars.length:0);ci++)trainHit(T,CAR_HP*3,null,ci);
-  if(p)flashLabel('Derailed!',p);return true;}
+  return true;}
 // the controls, for the column down the left
 function trainHow(p,D){const A=id=>actMark(p,id),R=D.o.rail||{rev:1};
   return actPair(p,'fwd','back')+' lever: power / brake, a notch a tap  ·  '+A('rlRev')+' reverser ('+(R.rev>0?'forward':R.rev<0?'reverse':'neutral')+')  ·  '+A('rlEmerg')+' emergency brake  ·  '+A('rlHorn')+' horn (hold: long)  ·  '+A('rlBell')+' bell'+'  ·  ';}
@@ -19359,7 +19358,7 @@ function movePlayer(p,dt){
       if(!LT&&!p.gob){diff=Math.atan2(wx,wz)-p.heading;while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;p.heading+=Math.max(-4.5*dt,Math.min(4.5*dt,diff));if(!(inp.climb&&p.grounded))bodyFree(p);}   // (climb held: turning to face a pillar on a narrow ledge mustn't shove him out from in front of it)
       const charge=inp.charge&&!p.exhausted&&p.stam>0,tramp=charge&&ABIL.trample;p.sprinting=charge&&!ABIL.trample;   // (trample switched off: holding B is just a sprint -- no damage, no smashing)
       if(tramp){p.trNow=true;if(!p.trWas)hbStart(p,'trample');}
-      if(charge){charging=true;if(!p.wasCharging&&tramp)p.roarBurst=0.5;p.stam-=AB.trample.stamina*(tramp?1:0.6)*dt;if(p.stam<=0){p.stam=0;p.exhausted=true;flashLabel('Out of breath',p);}}
+      if(charge){charging=true;if(!p.wasCharging&&tramp)p.roarBurst=0.5;p.stam-=AB.trample.stamina*(tramp?1:0.6)*dt;if(p.stam<=0){p.stam=0;p.exhausted=true;}}
       const sp=PSPEEDS[DT.psI]*(charge?AB.trample.speed:AB.walk.speed)*(Math.abs(diff)>1.5?0.35:1)*(0.6+0.4*p.hp/20)*Math.max(0.35,mag)*Math.max(0.04,(p.walkRamp??1))*(p.wadeK??1);
       const hx=Math.sin(p.heading),hz=Math.cos(p.heading),frontX=p.pos.x+hx*1.8,frontZ=p.pos.z+hz*1.8;
       // locked: the stick works relative to the target (up = toward it, sideways = around it), not the trailing camera
@@ -22478,7 +22477,7 @@ function damageGoblin(g,n,pt,dir,cause,by){
     if(by){g.vendor=null;}
     else reportCrime(g.pos.x,g.pos.z);
     if(by){}
-    else if(g.civ){g.vendor=null;award(25,'Civilian flattened',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}else{kills++;award(100,g.cultist?'Cultist slain':g.foeKind?FOES[g.foeKind].label:'Goblin flattened',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}
+    else if(g.civ){g.vendor=null;award(25,'Civilian slain',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}else{kills++;award(100,g.cultist?'Cultist slain':g.foeKind?FOES[g.foeKind].label:'Goblin slain',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}
     tone('sawtooth',620,110,0.45,0.1);splat(g.pos.x,g.pos.z,g.pos.y+0.5,0.6);}
 }
 function knockMove(o,dt){
@@ -22501,24 +22500,24 @@ function knockMove(o,dt){
 const FOES={
   thief:{name:'Thief',label:'Thief slain',tunic:0x18181c,pants:0x101012,hat:'bandana',hatc:0x0c0c0e,weapons:['dagger'],hp:3,spd:3.5,hitBy:'Stabbed by a thief',
     jobs:['Burglar','Cat burglar','Pickpocket','Fence','Safecracker','Lookout','Getaway runner','Second-storey man']},
-  prepper:{name:'Prepper',label:'Prepper killed',tunic:0x7a6a4a,pants:0x3a3020,hat:'cap',hatc:0x5a4a2a,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.6,hitBy:'Clubbed with a rifle butt',
+  prepper:{name:'Prepper',label:'Prepper slain',tunic:0x7a6a4a,pants:0x3a3020,hat:'cap',hatc:0x5a4a2a,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.6,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.7,cause:'Shot by a prepper'},bomb:{near:6,far:18,every:[7,11],cause:'Blown up by a grenade'},
     jobs:['Prepper','Doomsday prepper','Bunker quartermaster','Canned-goods hoarder','Off-grid survivalist','Water-filter enthusiast']},
-  militia:{name:'Militiaman',label:'Militiaman killed',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.8,hitBy:'Clubbed with a rifle butt',
+  militia:{name:'Militiaman',label:'Militiaman slain',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.8,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.55,cause:'Shot by the militia'},bomb:{near:6,far:24,every:[6,9],cause:'Blown up by a grenade'},
     jobs:['Militiaman','Weekend warrior','Self-styled colonel','Sentry','Rifleman','Camo enthusiast','Drill sergeant (unpaid)']},
   // (an airport's security officers, posted at the checkpoint in each terminal hall: no guns, but they'll tackle you)
-  security:{name:'Security officer',label:'Security officer down',tunic:0x2a3550,pants:0x1c2233,hat:'cap',hatc:0x1c2233,weapons:[],hp:4,spd:3.3,melee:{dmg:1,every:1.0,cause:'Tackled by airport security',w:'Fists'},
+  security:{name:'Security officer',label:'Security officer slain',tunic:0x2a3550,pants:0x1c2233,hat:'cap',hatc:0x1c2233,weapons:[],hp:4,spd:3.3,melee:{dmg:1,every:1.0,cause:'Tackled by airport security',w:'Fists'},
     jobs:['Airport security officer','Bag screener','Checkpoint supervisor','Behaviour detection officer','Security dog handler (no dog)']},
   // (the aircraft carrier's crew: see carrier-crew.js)
-  deckhand:{name:'Deckhand',label:'Deckhand killed',tunic:0xe0c020,pants:0x2a2e3a,hat:'cap',hatc:0xe0c020,weapons:[],hp:3,spd:3.4,melee:{dmg:1,every:1.0,cause:'Punched by a deckhand',w:'Fists'},
+  deckhand:{name:'Deckhand',label:'Deckhand slain',tunic:0xe0c020,pants:0x2a2e3a,hat:'cap',hatc:0xe0c020,weapons:[],hp:3,spd:3.4,melee:{dmg:1,every:1.0,cause:'Punched by a deckhand',w:'Fists'},
     jobs:['Aircraft handler','Catapult crewman','Plane captain','Fuel handler','Ordnanceman','Chock runner','Landing signal officer','Safety observer']},
-  sailor:{name:'Sailor',label:'Sailor killed',tunic:0x3a5a8a,pants:0x22324a,hat:'cap',hatc:0xeef0f2,weapons:['rifle'],hp:4,spd:3.0,hitBy:'Clubbed with a rifle butt',
+  sailor:{name:'Sailor',label:'Sailor slain',tunic:0x3a5a8a,pants:0x22324a,hat:'cap',hatc:0xeef0f2,weapons:['rifle'],hp:4,spd:3.0,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.7,cause:'Shot by a sailor'},jobs:['Seaman','Boatswain\'s mate','Machinist\'s mate','Cook','Radioman','Fire controlman','Gunner\'s mate','Yeoman']},
-  marine:{name:'Marine',label:'Marine killed',tunic:0x5a6a3a,pants:0x3a4428,hat:'hardhat',hatc:0x4a5630,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x2a2a2a],hp:6,spd:3.2,hitBy:'Clubbed with a rifle butt',
+  marine:{name:'Marine',label:'Marine slain',tunic:0x5a6a3a,pants:0x3a4428,hat:'hardhat',hatc:0x4a5630,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x2a2a2a],hp:6,spd:3.2,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.5,cause:'Shot by a marine'},bomb:{near:6,far:20,every:[8,12],cause:'Blown up by a marine\'s grenade'},jobs:['Marine','Lance corporal','Sergeant of the guard','Sentry','Rifleman','Ship\'s guard']},
   // (the bases' soldiers, who crew the tanks and helicopters and come out of them on foot: see crews.js and carjack.js)
-  soldier:{name:'Soldier',label:'Soldier killed',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle'],pack:['grenade'],hp:5,spd:3.0,
+  soldier:{name:'Soldier',label:'Soldier slain',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle'],pack:['grenade'],hp:5,spd:3.0,
     hitBy:'Clubbed with a rifle butt',gun:{near:3,aim:0.5,cause:'Shot by a soldier'},jobs:['Tank crewman','Gunner','Driver','Corporal','Private first class','Helicopter pilot']}};
 const FOE_JIT=0.4;   // (see above: the most a shot comes later than the weapon's every)
 const foeMade={};
@@ -24912,7 +24911,7 @@ function hearthBurn(H,dt){
   // burns whoever's right in it: their middle within a little over half a block of the wood's, at the wood's height
   H.hurt-=dt;if(H.hurt>0)return;H.hurt=0.9;
   for(const q of players){if(!q.active||q.state==='dead'||q.drv)continue;const dx=q.pos.x-H.x,dz=q.pos.z-H.z,dy=q.pos.y-H.y;
-    if(Math.hypot(dx,dz)<HEARTH_HURT&&dy>-0.6&&dy<1.6){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');flashLabel('Burning!',q);}}
+    if(Math.hypot(dx,dz)<HEARTH_HURT&&dy>-0.6&&dy<1.6){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');}}
   for(const g of goblins){if(g.state!=='chase')continue;const dx=g.pos.x-H.x,dz=g.pos.z-H.z,dy=g.pos.y-H.y,d=Math.hypot(dx,dz);
     if(d<HEARTH_HURT&&dy>-0.6&&dy<1.6)damageGoblin(g,1,new V3(g.pos.x,g.pos.y+0.8,g.pos.z),new V3(dx/(d||1),0.6,dz/(d||1)),H.why);}
 }
@@ -24953,7 +24952,7 @@ function updateFires(dt){
       // burns whoever stands in it (and goblins)
       F.hurt-=dt;
       if(F.hurt<=0&&k>0.3){F.hurt=0.9;
-        for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-F.x,dz=q.pos.z-F.z,dy=q.pos.y-F.y;if(Math.hypot(dx,dz)<R*0.85&&dy>-1.5&&dy<2.5){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');flashLabel('Burning!',q);}}
+        for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-F.x,dz=q.pos.z-F.z,dy=q.pos.y-F.y;if(Math.hypot(dx,dz)<R*0.85&&dy>-1.5&&dy<2.5){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');}}
         withBlame(F.blame,()=>hitGoblins(F.x,F.z,R*0.85,1,'Burned in the wreckage',F.y));}
     }
     // (a very thick plume puts out bigger puffs rather than ever more of them)
@@ -25478,7 +25477,7 @@ function explodeCar(c){const w=DBG_WHO;DBG_WHO='n';try{return withBlame(carIsPla
 function explodeCar0(c){
   c.alive=false;c.g.visible=false;c.respawnT=6;c.hunter=false;
   const p=c.pos.clone();reportNews(p.x,p.z,'car crash');
-  const pts=c.police?500:300;if(BLAME!=='acc'){reportCrime(p.x,p.z);RAMP.cars++;award(pts,c.police?'Police car tossed':c.crew&&CREW_NAME[c.veh]?CREW_NAME[c.veh]+' destroyed':'Car tossed',p.x,p.y+2,p.z);}
+  const pts=c.police?500:300;if(BLAME!=='acc'){reportCrime(p.x,p.z);RAMP.cars++;award(pts,c.police?'Police car destroyed':c.crew&&CREW_NAME[c.veh]?CREW_NAME[c.veh]+' destroyed':'Car destroyed',p.x,p.y+2,p.z);}
   if(c.police&&c.spot){policeDown[c.spot.split(':')[0]]=playTime+90;c.spot=null;}c.parked=false;
   if(c.svcPool&&c.svc){const keep=c.alive;svcDone(c,true);}
   // (inside a big blast: just gone, with no blast of its own and nothing set off round it, big-blast.js)
@@ -25701,7 +25700,7 @@ function bbTick(dt){
 function bbEnd(J,host){
   BB.jobs.splice(BB.jobs.indexOf(J),1);J.done=true;
   for(const k of J.pend){const e=J.byK.get(k);bbPrune(J.C,e.cx,e.cz);}J.pend.clear();   // (anything left over: chunks never loaded)
-  if(host&&J.nVap&&J.fresh)award(J.nVap*400,'Town flattened',J.C.x,J.C.y+6,J.C.z);
+  if(host&&J.nVap&&J.fresh)award(J.nVap*400,null,J.C.x,J.C.y+6,J.C.z);
   farDirty=true;destroyVer++;if(host)save();
 }
 // the plots the ring has reached: their buildings sorted into vaporised (wholly inside the flattened zone: gone, counted
@@ -28634,7 +28633,7 @@ function animalHit(A,n,dir){
   if(A.hp>0)return;
   A.dead=true;A.deadT=0;A.pr.alive=false;A.vy=h>0.05?5:2;A.fy=y;A.fall=Math.random()<.5?1:-1;wrecked[A.wk]=1;save();
   reportNews(A.x,A.z,'killing');
-  if(BLAME!=='acc'){reportCrime(A.x,A.z);award(I.pts,I.name+' killed',A.x,y+I.hy+0.5,A.z);}
+  if(BLAME!=='acc'){reportCrime(A.x,A.z);award(I.pts,I.name+' poached',A.x,y+I.hy+0.5,A.z);}
   tone('sawtooth',620,110,0.45,0.1);splat(A.x,A.z,y+0.5,0.3+I.hx*0.5);
 }
 // (a dead one's thrown by the blow, keels over on its side, and lies where it lands)
@@ -29175,9 +29174,8 @@ function balWeight(B){return(BAL.bags-(B.bags??BAL.bags))*BAL.bagK-(B.climb?B.cl
 function balControls(B,p,i){if(B.bags===undefined)B.bags=BAL.bags;
   if(i.blBagP){if(B.bags>0){B.bags--;B.vy+=BAL.bagLift;const m=new THREE.Mesh(LM_BOX,BALM.rim);m.scale.set(0.5,0.45,0.5);scene.add(m);
       (B.V.bags||(B.V.bags=[])).push({m,x:B.x+0.4,y:B.y-0.3,z:B.z,vx:B.vx,vy:Math.min(0,B.vy)-1,vz:B.vz,by:p,t:0,down:false});
-      if(audio)sfx('Sandbag dropped',()=>noise(0.2,0.08,400,'lowpass'));flashLabel(B.bags+' sandbag'+(B.bags===1?'':'s')+' left',p);}
-    else flashLabel('No sandbags left',p);}
-  if(i.blRopeP){B.rope=!B.rope;if(audio)sfx('Rope',()=>noise(0.3,0.06,900,'bandpass'));flashLabel(B.rope?'Rope down: goblins can climb it':'Rope up',p);if(!B.rope)balLetGo(B,true);}}
+      if(audio)sfx('Sandbag dropped',()=>noise(0.2,0.08,400,'lowpass'));}}
+  if(i.blRopeP){B.rope=!B.rope;if(audio)sfx('Rope',()=>noise(0.3,0.06,900,'bandpass'));if(!B.rope)balLetGo(B,true);}}
 // the sandbags falling and lying where they land (cleared away after a while)
 function balBags(V,dt){if(!V.bags)return;
   for(const b of V.bags){b.t+=dt;if(b.down)continue;b.vy-=20*dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.vx*=Math.exp(-dt*0.5);b.vz*=Math.exp(-dt*0.5);const ny=b.y+b.vy*dt,gy=groundAt(b.x,b.z,b.y+0.5);
@@ -29483,7 +29481,7 @@ function shipHelmIn(S,dt){
   if(Math.abs(st)>0.2)S.rud=Math.max(-1,Math.min(1,S.rud+st*dt*0.55));
   if(i.climb&&S.rud)S.rud-=Math.sign(S.rud)*Math.min(Math.abs(S.rud),dt*1.2);
   if(i.bitePress&&!(S.hornT>0)){horn(0.1);S.hornT=0.6;}
-  if(i.seAnchorP){S.anchor=!S.anchor;if(audio)sfx('Anchor',()=>{noise(1.6,0.2,200,'lowpass');clang();});flashLabel(S.anchor?'Anchor down: the engines are held':'Anchor up',S.drv);if(S.anchor)S.anT=(S.rud||(Math.random()<0.5?-1:1))>0?1:-1;}
+  if(i.seAnchorP){S.anchor=!S.anchor;if(audio)sfx('Anchor',()=>{noise(1.6,0.2,200,'lowpass');clang();});if(S.anchor)S.anT=(S.rud||(Math.random()<0.5?-1:1))>0?1:-1;}
 }
 // the telegraph's bell, rung on the bridge for each new order (lower for one astern)
 function shipBell(S){sfx('Ship telegraph',()=>{const f=S.ord<0?990:1320;tone('triangle',f,f-20,0.35,0.05);tone('sine',f*1.5,f*1.5-30,0.25,0.02);});}
@@ -29510,7 +29508,6 @@ function shipAground(S){
   const np=nearestPlayer(c.x,c.z,false),k=np?Math.max(0.15,1-np.d/220):0.15;
   sfx('Ship aground',()=>{noise(1.6,0.35*k,160,'lowpass');tone('sawtooth',62,30,1.4,0.12*k);thud(0.8*k);});
   const sh=Math.min(1.2,v*0.15);addShake(sh,c.x,c.z,K.hp>=1000?260:60);for(const p of players)if(p.active&&(shipOf(p)===S||p.drv&&p.drv.o===S))p.shake=Math.max(p.shake,sh);   // (everyone aboard feels it)
-  if(S.drv)flashLabel('Run aground! Ring astern ('+actMark(S.drv,'back')+') to back off',S.drv);
 }
 // the helm's controls (the order rung, the speed and the rudder are on its instrument: inShip)
 function shipHow(p,S){
@@ -30340,7 +30337,7 @@ function mountPlayer(Mt,p,dt){
   else if(press&&wpnFire(Mt,'rkt')){
     // (the Sea Sparrow wants a lock first; RAM takes whatever's nearest the crosshair if there's no lock)
     let T=p.lockT&&lockAlive(p.lockT)?p.lockT:null;if(!T&&Mt.kind==='ram')T=mountPick(p);
-    if(!T&&Mt.kind==='sparrow'){Mt.wpn.rkt.n++;Mt.wpn.rkt.cd=0.3;flashLabel('Lock on first ('+actMark(p,'lock')+')',p);tone('square',180,140,0.06,0.03);}
+    if(!T&&Mt.kind==='sparrow'){Mt.wpn.rkt.n++;Mt.wpn.rkt.cd=0.3;tone('square',180,140,0.06,0.03);}
     else mountMissile(Mt,p,T?{t:T}:null,A);}
 }
 // RAM's quick lock: whatever's nearest the crosshair, within about 25 degrees and its reach
@@ -30451,7 +30448,7 @@ function jetCatCheck(pl,p){
   for(const c of CV_CATS){const [s0,w0,h,len]=c,du=-(J.s-s0),dw=J.w-w0,al=du*Math.sin(h)+dw*Math.cos(h),ac=du*Math.cos(h)-dw*Math.sin(h);
     if(al<-6||al>10||Math.abs(ac)>2.5||Math.abs(angDiff(J.h,h))>0.45)continue;
     pl.cat={S:J.S,c,ph:'wait',t:0,d:Math.max(0,al)};F.v=0;
-    if(p)flashLabel('On the catapult: open the throttle wide to launch',p);if(audio)sfx('Catapult hooked on',()=>{thud(0.4);tone('square',300,260,0.08,0.03);});return;}
+    if(audio)sfx('Catapult hooked on',()=>{thud(0.4);tone('square',300,260,0.08,0.03);});return;}
 }
 // one step on the catapult (from drvPlane, in place of its own): held, then down the track, building to CAT_V by the
 // end, and let go there. True while it's still on it
@@ -30468,7 +30465,7 @@ function jetCatTick(pl,dt){
   return true;
 }
 // ---- the hook and the wires ----
-function jetHookSwap(pl,p){pl.hook=!pl.hook;jetHookPose(pl);if(p)flashLabel(pl.hook?'Hook down: land on the angled strip to catch a wire':'Hook up',p);
+function jetHookSwap(pl,p){pl.hook=!pl.hook;jetHookPose(pl);
   if(audio)sfx('Arresting hook',()=>tone('square',pl.hook?520:700,pl.hook?380:900,0.08,0.03));}
 // (the hook itself, under the tail: made the first time it's lowered)
 function jetHookPose(pl){const m=pl.g.children[0];if(!pl.hookM){const k=new THREE.Group();k.position.set(0,1.1,-6.6);
@@ -30480,7 +30477,6 @@ function jetHookPose(pl){const m=pl.g.children[0];if(!pl.hookM){const k=new THRE
 function jetTrapCheck(pl,p){
   if(!pl.hook||pl.trap||pl.free.v<8)return;const J=jetOnShip(pl);if(!J)return;const tw=J.w-Math.cos(J.h)*5,ts=J.s+Math.sin(J.h)*5;   // (where the hook is: off the tail)
   const k=CV_WIRES.findIndex(w=>Math.abs(tw-w)<1.6);if(k<0||Math.abs(ts-cvAng(tw))>8.5)return;pl.trap={n:k+1,v0:pl.free.v};
-  if(p)flashLabel('Trapped! Caught the '+['first','second','third','fourth'][k]+' wire',p);
   if(audio)sfx('Arresting wire',()=>{thud(0.9);noise(0.5,0.25,400,'lowpass');tone('sawtooth',240,60,0.7,0.06);});
 }
 // caught: stopped in a few lengths whatever the throttle's doing
@@ -31692,7 +31688,7 @@ function updateCars(dt){
     if(c.police){const on=Math.floor(clock*6.5)%2===0,lit=c.hunter||c.pullLit||c.siren||(c.svcPool&&c.svc&&c.svc.st!=='parked'&&c.svc.st!=='leave');c.lightR.color.setHex(lit?(on?0xff2a2a:0x501010):0x401010);c.lightB.color.setHex(lit?(on?0x101a50:0x3a7aff):0x101a40);}
     if(c.hazard){const on=Math.floor(clock*1.7)%2===0;c.hazM.color.setHex(on?0xffa024:0x3a2408);}
     if(c.flash&&(c.svcPool||c.siren!==undefined)){const on=Math.floor(clock*5.5)%2===0&&(c.siren||c.svc&&c.svc.st!=='parked');c.flash[0].color.setHex(on?0xff2a2a:0x501010);c.flash[1].color.setHex(on?0x303030:(c.svcPool==='amb'?0xffffff:0x3a7aff));}
-    if(!c.police&&!c.parkPool&&!c.hwPool&&!c.crew&&!c.hunter&&!c.hw&&!c.rt&&!c.path&&!calmNow()&&playing&&tgt&&tgt.d<22&&hunters<2&&Math.random()<dt*0.07){c.hunter=true;hunters++;flashLabel('A car is coming for you',tgt.p);sfx('A car comes for you (horn)',()=>{horn(0.08);});}
+    if(!c.police&&!c.parkPool&&!c.hwPool&&!c.crew&&!c.hunter&&!c.hw&&!c.rt&&!c.path&&!calmNow()&&playing&&tgt&&tgt.d<22&&hunters<2&&Math.random()<dt*0.07){c.hunter=true;hunters++;sfx('A car comes for you (horn)',()=>{horn(0.08);});}
     if(c.hunter&&!tgt)c.hunter=false;
     // a highway car that's come down into town drives the streets for a while, then slips away once nobody's looking
     if(c.leaving&&c.hwPool&&!c.drv){c.leaveT=(c.leaveT||0)+dt;if(c.leaveT>14&&!visibleToAny(c.pos.x,c.pos.y+1,c.pos.z)&&!carUnderPlayer(c)){c.alive=false;c.g.visible=false;c.respawnT=0.5;c.leaving=false;c.leaveT=0;continue;}}
@@ -31992,7 +31988,6 @@ function updateCars(dt){
         {const J=coImpulse(coBody(c),{m:q.gob?CO.gob:CO.hippo,I:Infinity,x:q.pos.x,z:q.pos.z,vx:0,vz:0,w:0},fx*dir,fz*dir,q.pos.x,q.pos.z,CO.e,CO.mu);
           if(J){coApply(c,J.a,J.j,null);shove(q,J.b.dx*0.28,J.b.dz*0.28);}else shove(q,fx*dir*1.4,fz*dir*1.4);}
         if(c.speed*dir<0.5)c.reverseT=0.9;c.ramCD=1.2;sfx('Vehicle rams a hippo',()=>{thud(0.8);clang();});addShake(0.4,q.pos.x,q.pos.z,10);
-        flashLabel(fast?'Run down':'Hit by traffic',q);
         damageCar(c,2,undefined,'acc');
       }
     }
@@ -33149,8 +33144,7 @@ function worldEdgeTick(){
   for(const p of players){if(!p.active||!(p.pos.x<SHIP_X0))continue;   // (aboard a ship, in its pocket: that's a place of its own)
     const x=p.pos.x,z=p.pos.z;if(!isFinite(x)||!isFinite(z)||Math.abs(x)<=WORLD_EDGE&&Math.abs(z)<=WORLD_EDGE)continue;
     if(p.drv)drvExit(p);
-    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;
-    const t=performance.now();if(!(t-p.edgeSaid<5000)){p.edgeSaid=t;flashLabel('The edge of the world',p);}}
+    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;}
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
@@ -36250,7 +36244,7 @@ async function vcStart(){
   VC.want=true;
   const md=typeof navigator!=='undefined'&&navigator.mediaDevices;
   if(!VC.talk)return vcBegin(null,VC.hear?'Voice chat is on, with your microphone off.':'Voice chat is on, with your microphone and the others both off.');
-  if(!md||!md.getUserMedia)return vcBegin(null,"No microphone: listening only. (This browser won't let the game use one here: it needs the game's website, rather than a file opened from disk.)",true);
+  if(!md||!md.getUserMedia)return vcBegin(null,"No microphone: listening only. (This browser won't let the game use one here: it needs the game's website, rather than a file opened from disk.)");
   VC.busy=true;vcNote('Asking for the microphone...');vcOptsDraw();
   let st=null;
   try{st=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
@@ -36258,12 +36252,12 @@ async function vcStart(){
     // (no microphone, or not allowed one: voice goes on anyway, to hear the others)
     return vcBegin(null,'No microphone: listening only. '+(n==='NotAllowedError'||n==='SecurityError'?"The microphone wasn't allowed: allow it from the browser's address bar, then switch voice chat off and on again to talk."
       :n==='NotFoundError'||n==='OverconstrainedError'||n==='NotReadableError'?'None could be used.'
-      :"Couldn't start it ("+((e&&e.message)||n||e)+').'),true);}
+      :"Couldn't start it ("+((e&&e.message)||n||e)+').'));}
   VC.busy=false;
   vcBegin(st,VC.ptt?'Voice chat is on. Hold '+vcTalkKeys()+' to talk.':'Voice chat is on, with an open microphone.');
 }
 // (voice on: with the microphone's stream, or none for listening only)
-function vcBegin(st,msg,flash){
+function vcBegin(st,msg){
   // (switched off again, or out of the game, while the browser was asking: let it go at once)
   if(!VC.want||!vcCan()){if(st)for(const t of st.getTracks())t.stop();VC.want=false;vcNote(vcCan()?'':'Voice chat works in an online game: host one or join one first.');vcOptsDraw();return;}
   VC.mic=st;VC.out=st;VC.lo=!st;VC.talking=!!st&&!VC.ptt;
@@ -36276,7 +36270,7 @@ function vcBegin(st,msg,flash){
       VC.an=VC.ctx.createAnalyser();VC.an.fftSize=512;VC.gain.connect(VC.an);VC.buf=new Uint8Array(VC.an.fftSize);}
     catch(e){VC.an=null;VC.buf=null;VC.gain=null;VC.out=st;}}
   VC.on=true;VC.tr=null;VC.said=null;
-  vcNote(msg);if(flash)flashLabel('No microphone: listening only',P1);
+  vcNote(msg);
   vcSync();vcAnnounce();vcHudDraw();vcOptsDraw();chatVis();
 }
 // (the AudioContext, made when first wanted: it measures how loud someone is, carries My voice through its gain node, and

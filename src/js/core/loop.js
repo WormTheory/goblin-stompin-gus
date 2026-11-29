@@ -5,8 +5,7 @@ function worldEdgeTick(){
   for(const p of players){if(!p.active||!(p.pos.x<SHIP_X0))continue;   // (aboard a ship, in its pocket: that's a place of its own)
     const x=p.pos.x,z=p.pos.z;if(!isFinite(x)||!isFinite(z)||Math.abs(x)<=WORLD_EDGE&&Math.abs(z)<=WORLD_EDGE)continue;
     if(p.drv)drvExit(p);
-    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;
-    const t=performance.now();if(!(t-p.edgeSaid<5000)){p.edgeSaid=t;flashLabel('The edge of the world',p);}}
+    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;}
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();

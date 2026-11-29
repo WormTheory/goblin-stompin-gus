@@ -248,7 +248,7 @@ function activateP2(){
   if(P2.active)return;
   P2.active=true;P2.heading=P1.heading;
   placePlayer(P2,findStreet(P1.pos.x,P1.pos.z,3,6));
-  viewR=VIEW_COOP();layout();flashLabel('Gertie joined');
+  viewR=VIEW_COOP();layout();flashLabel(charName(P2)+' joined');
 }
 function deactivateP2(){P2.paused=false;P2.ui.ppause.hidden=true;P2.active=false;P2.root.visible=false;P2.pool.visible=false;viewR=VIEW_SOLO();layout();}
 function shove(p,dx,dz){const nx=p.pos.x+dx,nz=p.pos.z+dz;if(groundAt(nx,nz,p.pos.y)-p.pos.y<1.05){p.pos.x=nx;p.pos.z=nz;}}

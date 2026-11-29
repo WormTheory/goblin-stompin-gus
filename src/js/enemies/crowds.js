@@ -225,7 +225,7 @@ function damageGoblin(g,n,pt,dir,cause,by){
     if(by){g.vendor=null;}
     else reportCrime(g.pos.x,g.pos.z);
     if(by){}
-    else if(g.civ){g.vendor=null;award(25,'Civilian flattened',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}else{kills++;award(100,g.cultist?'Cultist slain':g.foeKind?FOES[g.foeKind].label:'Goblin flattened',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}
+    else if(g.civ){g.vendor=null;award(25,'Civilian slain',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}else{kills++;award(100,g.cultist?'Cultist slain':g.foeKind?FOES[g.foeKind].label:'Goblin slain',g.pos.x,g.pos.y+1.4,g.pos.z,n2&&n2.p||null);}
     tone('sawtooth',620,110,0.45,0.1);splat(g.pos.x,g.pos.z,g.pos.y+0.5,0.6);}
 }
 function knockMove(o,dt){

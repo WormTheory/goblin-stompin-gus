@@ -190,7 +190,7 @@ function mountPlayer(Mt,p,dt){
   else if(press&&wpnFire(Mt,'rkt')){
     // (the Sea Sparrow wants a lock first; RAM takes whatever's nearest the crosshair if there's no lock)
     let T=p.lockT&&lockAlive(p.lockT)?p.lockT:null;if(!T&&Mt.kind==='ram')T=mountPick(p);
-    if(!T&&Mt.kind==='sparrow'){Mt.wpn.rkt.n++;Mt.wpn.rkt.cd=0.3;flashLabel('Lock on first ('+actMark(p,'lock')+')',p);tone('square',180,140,0.06,0.03);}
+    if(!T&&Mt.kind==='sparrow'){Mt.wpn.rkt.n++;Mt.wpn.rkt.cd=0.3;tone('square',180,140,0.06,0.03);}
     else mountMissile(Mt,p,T?{t:T}:null,A);}
 }
 // RAM's quick lock: whatever's nearest the crosshair, within about 25 degrees and its reach

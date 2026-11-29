@@ -39,7 +39,7 @@ function jetCatCheck(pl,p){
   for(const c of CV_CATS){const [s0,w0,h,len]=c,du=-(J.s-s0),dw=J.w-w0,al=du*Math.sin(h)+dw*Math.cos(h),ac=du*Math.cos(h)-dw*Math.sin(h);
     if(al<-6||al>10||Math.abs(ac)>2.5||Math.abs(angDiff(J.h,h))>0.45)continue;
     pl.cat={S:J.S,c,ph:'wait',t:0,d:Math.max(0,al)};F.v=0;
-    if(p)flashLabel('On the catapult: open the throttle wide to launch',p);if(audio)sfx('Catapult hooked on',()=>{thud(0.4);tone('square',300,260,0.08,0.03);});return;}
+    if(audio)sfx('Catapult hooked on',()=>{thud(0.4);tone('square',300,260,0.08,0.03);});return;}
 }
 // one step on the catapult (from drvPlane, in place of its own): held, then down the track, building to CAT_V by the
 // end, and let go there. True while it's still on it
@@ -56,7 +56,7 @@ function jetCatTick(pl,dt){
   return true;
 }
 // ---- the hook and the wires ----
-function jetHookSwap(pl,p){pl.hook=!pl.hook;jetHookPose(pl);if(p)flashLabel(pl.hook?'Hook down: land on the angled strip to catch a wire':'Hook up',p);
+function jetHookSwap(pl,p){pl.hook=!pl.hook;jetHookPose(pl);
   if(audio)sfx('Arresting hook',()=>tone('square',pl.hook?520:700,pl.hook?380:900,0.08,0.03));}
 // (the hook itself, under the tail: made the first time it's lowered)
 function jetHookPose(pl){const m=pl.g.children[0];if(!pl.hookM){const k=new THREE.Group();k.position.set(0,1.1,-6.6);
@@ -68,7 +68,6 @@ function jetHookPose(pl){const m=pl.g.children[0];if(!pl.hookM){const k=new THRE
 function jetTrapCheck(pl,p){
   if(!pl.hook||pl.trap||pl.free.v<8)return;const J=jetOnShip(pl);if(!J)return;const tw=J.w-Math.cos(J.h)*5,ts=J.s+Math.sin(J.h)*5;   // (where the hook is: off the tail)
   const k=CV_WIRES.findIndex(w=>Math.abs(tw-w)<1.6);if(k<0||Math.abs(ts-cvAng(tw))>8.5)return;pl.trap={n:k+1,v0:pl.free.v};
-  if(p)flashLabel('Trapped! Caught the '+['first','second','third','fourth'][k]+' wire',p);
   if(audio)sfx('Arresting wire',()=>{thud(0.9);noise(0.5,0.25,400,'lowpass');tone('sawtooth',240,60,0.7,0.06);});
 }
 // caught: stopped in a few lengths whatever the throttle's doing

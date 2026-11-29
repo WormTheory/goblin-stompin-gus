@@ -81,7 +81,7 @@ function updateCars(dt){
     if(c.police){const on=Math.floor(clock*6.5)%2===0,lit=c.hunter||c.pullLit||c.siren||(c.svcPool&&c.svc&&c.svc.st!=='parked'&&c.svc.st!=='leave');c.lightR.color.setHex(lit?(on?0xff2a2a:0x501010):0x401010);c.lightB.color.setHex(lit?(on?0x101a50:0x3a7aff):0x101a40);}
     if(c.hazard){const on=Math.floor(clock*1.7)%2===0;c.hazM.color.setHex(on?0xffa024:0x3a2408);}
     if(c.flash&&(c.svcPool||c.siren!==undefined)){const on=Math.floor(clock*5.5)%2===0&&(c.siren||c.svc&&c.svc.st!=='parked');c.flash[0].color.setHex(on?0xff2a2a:0x501010);c.flash[1].color.setHex(on?0x303030:(c.svcPool==='amb'?0xffffff:0x3a7aff));}
-    if(!c.police&&!c.parkPool&&!c.hwPool&&!c.crew&&!c.hunter&&!c.hw&&!c.rt&&!c.path&&!calmNow()&&playing&&tgt&&tgt.d<22&&hunters<2&&Math.random()<dt*0.07){c.hunter=true;hunters++;flashLabel('A car is coming for you',tgt.p);sfx('A car comes for you (horn)',()=>{horn(0.08);});}
+    if(!c.police&&!c.parkPool&&!c.hwPool&&!c.crew&&!c.hunter&&!c.hw&&!c.rt&&!c.path&&!calmNow()&&playing&&tgt&&tgt.d<22&&hunters<2&&Math.random()<dt*0.07){c.hunter=true;hunters++;sfx('A car comes for you (horn)',()=>{horn(0.08);});}
     if(c.hunter&&!tgt)c.hunter=false;
     // a highway car that's come down into town drives the streets for a while, then slips away once nobody's looking
     if(c.leaving&&c.hwPool&&!c.drv){c.leaveT=(c.leaveT||0)+dt;if(c.leaveT>14&&!visibleToAny(c.pos.x,c.pos.y+1,c.pos.z)&&!carUnderPlayer(c)){c.alive=false;c.g.visible=false;c.respawnT=0.5;c.leaving=false;c.leaveT=0;continue;}}
@@ -381,7 +381,6 @@ function updateCars(dt){
         {const J=coImpulse(coBody(c),{m:q.gob?CO.gob:CO.hippo,I:Infinity,x:q.pos.x,z:q.pos.z,vx:0,vz:0,w:0},fx*dir,fz*dir,q.pos.x,q.pos.z,CO.e,CO.mu);
           if(J){coApply(c,J.a,J.j,null);shove(q,J.b.dx*0.28,J.b.dz*0.28);}else shove(q,fx*dir*1.4,fz*dir*1.4);}
         if(c.speed*dir<0.5)c.reverseT=0.9;c.ramCD=1.2;sfx('Vehicle rams a hippo',()=>{thud(0.8);clang();});addShake(0.4,q.pos.x,q.pos.z,10);
-        flashLabel(fast?'Run down':'Hit by traffic',q);
         damageCar(c,2,undefined,'acc');
       }
     }
