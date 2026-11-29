@@ -79,6 +79,7 @@
 - Importing a save file adds it to the list as a world of its own.
 - This replaces the menu's New world button and the Browser save / Local save switch.
 - Save now is gone from the pause menu: the game keeps saving by itself as you play.
+- Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.
 
 ### Hardware acceleration
 

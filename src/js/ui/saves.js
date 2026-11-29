@@ -121,26 +121,46 @@ async function svApply(d){
   for(const k of SV_KEYS()){if(k===SAVE_KEY)continue;if(d&&typeof d[k]==='string')localStorage.setItem(k,d[k]);else localStorage.removeItem(k);}
   if(d&&typeof d[SAVE_KEY]==='string')await worldPut(JSON.parse(d[SAVE_KEY]));else localStorage.removeItem(SAVE_KEY);
 }
-const svText=(d,t)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:d});
+// (ds: the data already as JSON, when it's been made once for something else: a big city's is tens of megabytes)
+const svText=(d,t,ds)=>JSON.stringify({game:"Goblin-Stompin' Gus",kind:'save',version:GAME_VER,key:SAVE_KEY,t,data:0}).replace(/0\}$/,()=>(ds||JSON.stringify(d))+'}');
+// (a save file is written gzipped, where the browser can (CompressionStream: Chrome, Edge, Firefox, Safari 16.4 on): a city's
+// smashed blocks pack down to about a sixth, so a long rampage's world that came to 20 MB or more is a few MB on disk, quicker
+// to write and read and kinder to the browser. Reading takes either, gzipped or plain JSON as before, told apart by the first
+// two bytes, which no JSON starts with.)
+async function svPack(text){const b=new Blob([text],{type:'application/json'});if(typeof CompressionStream!=='function')return b;
+  try{return await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).blob();}catch(e){return b;}}
+async function svFileText(f){const h=new Uint8Array(await f.slice(0,2).arrayBuffer());
+  if(h[0]!==0x1f||h[1]!==0x8b)return f.text();
+  if(typeof DecompressionStream!=='function')throw new Error("This browser can't read a packed save file.");
+  try{return await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text();}catch(e){throw new Error("That save file is damaged: it couldn't be unpacked.");}}
 // (a file read back: {empty} for a new file, otherwise its contents; a file that isn't a save, or is one from a version whose
 // cities are built differently, throws with a reason to show)
 function svParse(text){if(!String(text||'').trim())return {empty:true};let o=null;try{o=JSON.parse(text);}catch(e){}
   if(!o||o.kind!=='save'||!o.data||typeof o.data!=='object')throw new Error("That file isn't a Goblin-Stompin' Gus save.");
   if(o.key!==SAVE_KEY)throw new Error('That save is from version '+(o.version||'?')+", whose worlds are built differently, so it can't be opened in this version.");
   return o;}
-async function svRead(h){const f=await h.getFile();return svParse(await f.text());}
+async function svRead(h){const f=await h.getFile();return svParse(await svFileText(f));}
 let svQ=Promise.resolve();   // (one write at a time, in order)
-function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const w=await h.createWritable();try{await w.write(text);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (written as one blob: a string that size went across to the browser in one piece; packed first, see svPack)
+function svWrite(h,text){const q=svQ.catch(()=>{}).then(async()=>{const data=await svPack(text);text=null;const w=await h.createWritable();try{await w.write(data);await w.close();}catch(e){try{await w.abort();}catch(e2){}throw e;}});svQ=q;return q;}
+// (what went wrong, in a few words for the menu: the error's own name too, as a message alone can be empty)
+const svWhy=e=>e?[e.name&&e.name!=='Error'?e.name:'',e.message||''].filter(Boolean).join(': '):'';
 async function svPerm(h,ask){const o={mode:'readwrite'};try{let s=await h.queryPermission(o);if(s!=='granted'&&ask)s=await h.requestPermission(o);return s;}catch(e){return 'denied';}}
 function svReload(){clearTimeout(saveTimer);saveBlocked=true;location.reload();}
 // ---- Local save, while playing: the working copy goes to the file whenever the game saves, and every few seconds if
 // anything else has changed (where you're standing, the obituary, the map). Not in the Testing Environment, whose
 // empty world isn't the city in the file, and not as a guest in someone else's online game. ----
+// (One write in flight at most: a big city's file takes a moment to pack and write, and ticks coming quicker than that used to
+// queue up copy after copy of it, tens of megabytes each. One asked for meanwhile is made once that's done, with the world as
+// it is then.)
 function svTick(force){
   if(SV.mode!=='local'||!SV.rec||SV.perm!=='granted'||SV.block||SV.busy||saveBlocked||WB.pending||TENV||netGuest())return;
-  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now();
-  svWrite(SV.rec.handle,svText(d,t)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
-    if(!SV.err){SV.err="Couldn't save to "+SV.rec.name+(e&&e.message?' ('+e.message+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}});
+  if(SV.writing){SV.again=SV.again||force||1;return;}
+  const d=svData(),s=JSON.stringify(d);if(s===SV.last&&!force)return;SV.last=s;const t=Date.now(),rec=SV.rec;
+  SV.writing=true;
+  svWrite(rec.handle,svText(d,t,s)).then(()=>{SV.t=t;svSaveMode();if(SV.err){SV.err='';svUi();}},e=>{SV.last=null;
+    if(!SV.err){SV.err="Couldn't save to "+rec.name+(e?' ('+svWhy(e)+')':'')+'. Your game is still kept in this browser.';svUi();try{flashLabel("Can't save to your save file");}catch(e2){}}})
+  .finally(()=>{SV.writing=false;const a=SV.again;SV.again=0;if(a)svTick(a===true);});
 }
 {const s0=save;let t=null;save=function save(){s0();if(SV.mode==='local'){clearTimeout(t);t=setTimeout(()=>svTick(),1500);}};}
 {const iv=setInterval(()=>svTick(),10000);if(iv&&iv.unref)iv.unref();}   // (unref: the tests' Node can still finish)
@@ -149,7 +169,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){svFlush();
 // another computer; otherwise what's kept here is written to it)
 async function svSync(){
   if(!SV.rec)return;let o;
-  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(e&&e.message||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
+  try{o=await svRead(SV.rec.handle);}catch(e){SV.block=true;SV.err="Can't use "+SV.rec.name+': '+(svWhy(e)||'it could not be read')+' Pick another file, or switch to Browser save.';svUi();return;}
   if(!o.empty&&(+o.t||0)>SV.t&&JSON.stringify(o.data)!==JSON.stringify(svData())){
     try{await svApply(o.data);}catch(e){SV.block=true;SV.err="This browser hasn't room to load "+SV.rec.name+'.';svUi();return;}
     SV.t=+o.t||Date.now();svSaveMode();try{flashLabel('Loading '+SV.rec.name+', saved more recently than this copy');}catch(e){}
@@ -338,14 +358,14 @@ function svPersist(){if(svPersistAsked)return;svPersistAsked=true;try{if(navigat
 function svExportName(){const d=new Date(),z=n=>String(n).padStart(2,'0');return 'gus-world-'+seed+'-'+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.json';}
 async function svExport(){
   if(saveBlocked)throw new Error("In someone else's online game it's their world: they can export it.");
-  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(new Blob([svText(svData(),Date.now())],{type:'application/json'}));
+  await svFlushAll();const name=svExportName(),url=URL.createObjectURL(await svPack(svText(svData(),Date.now())));
   const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   SV.status='';SV.ok='Exported '+name+' (look in your Downloads).';
 }
 // (an imported file becomes a world of its own in this browser, beside the others, and is played straight away)
 async function svImport(f){
   if(!f)return;if(f.size>200e6)throw new Error("That file's too big to be a save.");
-  const o=svParse(await f.text());if(o.empty)throw new Error("That file's empty.");
+  const o=svParse(await svFileText(f));if(o.empty)throw new Error("That file's empty.");
   if(!window.indexedDB)throw new Error("This browser can't keep another world.");
   const now=await svLeave(),w={id:svNewId(),name:String(f.name).replace(/\.json$/i,'').slice(0,40)||svName(''),seed:svSeedOf(o.data),t:Date.now(),size:f.size};
   try{await svApply(o.data);}catch(e){try{await svApply(now);}catch(e2){}throw new Error("This browser hasn't room to load "+f.name+'.');}
