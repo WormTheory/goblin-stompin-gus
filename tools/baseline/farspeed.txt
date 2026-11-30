@@ -1,26 +1,26 @@
-speed   20 blocks/s | updateFar avg N ms worst 11.0 | streets asked for unfinished 0 times, longest N ms
-    near uncovered   0% of the time | furthest from its build    29 (margin 88 ) | builds  14 | longest wait 1.4 s | boxes 26670
-    mid  uncovered   0% of the time | furthest from its build   199 (margin 256 ) | builds   2 | longest wait 9.6 s | boxes 17070
+speed   20 blocks/s | updateFar avg N ms worst 9.9 | streets asked for unfinished 0 times, longest N ms
+    near uncovered   0% of the time | furthest from its build    28 (margin 88 ) | builds  15 | longest wait 1.4 s | boxes 28508
+    mid  uncovered   0% of the time | furthest from its build   199 (margin 256 ) | builds   2 | longest wait 9.7 s | boxes 19044
     far  uncovered   0% of the time | furthest from its build     0 (margin -1 ) | builds   0 | longest wait 0.0 s | boxes 0
     back uncovered   0% of the time | furthest from its build   412 (margin 2048 ) | builds   0 | longest wait 0.0 s | boxes 9358
     backdrop uncovered 0% of the time
-speed   90 blocks/s | updateFar avg N ms worst 29.8 | streets asked for unfinished 0 times, longest N ms
-    near uncovered   0% of the time | furthest from its build    37 (margin 89.63526468168602 ) | builds  58 | longest wait 20.0 s | boxes 32256
-    mid  uncovered   0% of the time | furthest from its build   216 (margin 286.1264285468964 ) | builds  10 | longest wait 20.0 s | boxes 16345
+speed   90 blocks/s | updateFar avg N ms worst 46.0 | streets asked for unfinished 0 times, longest N ms
+    near uncovered   0% of the time | furthest from its build    44 (margin 90.67680862416975 ) | builds  58 | longest wait 20.0 s | boxes 33934
+    mid  uncovered   0% of the time | furthest from its build   230 (margin 298.80584655333655 ) | builds  10 | longest wait 20.0 s | boxes 19005
     far  uncovered   0% of the time | furthest from its build     0 (margin -1 ) | builds   0 | longest wait 0.0 s | boxes 0
-    back uncovered   0% of the time | furthest from its build   524 (margin 2054.595358412853 ) | builds   4 | longest wait 20.0 s | boxes 9875
+    back uncovered   0% of the time | furthest from its build   527 (margin 2057.8567993862416 ) | builds   4 | longest wait 20.0 s | boxes 9915
     backdrop uncovered 0% of the time
-speed  213 blocks/s | updateFar avg N ms worst 11.4 | streets asked for unfinished 0 times, longest N ms
-    near uncovered   0% of the time | furthest from its build    40 (margin 92.23927887085993 ) | builds 171 | longest wait 20.0 s | boxes 19435
-    mid  uncovered   0% of the time | furthest from its build   273 (margin 295.9626231385139 ) | builds  22 | longest wait 20.0 s | boxes 20580
+speed  213 blocks/s | updateFar avg N ms worst 17.3 | streets asked for unfinished 0 times, longest N ms
+    near uncovered   0% of the time | furthest from its build   103 (margin 92.82191284600133 ) | builds 165 | longest wait 20.0 s | boxes 20117
+    mid  uncovered   1% of the time | furthest from its build   334 (margin 342.1896063289039 ) | builds  21 | longest wait 20.0 s | boxes 24172
     far  uncovered   0% of the time | furthest from its build     0 (margin -1 ) | builds   0 | longest wait 0.0 s | boxes 0
-    back uncovered   0% of the time | furthest from its build   520 (margin 2052.9029432781163 ) | builds   9 | longest wait 20.0 s | boxes 10209
+    back uncovered   0% of the time | furthest from its build   523 (margin 2056.3592921541203 ) | builds   9 | longest wait 20.0 s | boxes 10225
     backdrop uncovered 0% of the time
-speed  600 blocks/s | updateFar avg N ms worst 107.5 | streets asked for unfinished 11 times, longest N ms
-    near uncovered  63% of the time | furthest from its build  4379 (margin 408 ) | builds  68 | longest wait 20.0 s | boxes 59913
-    mid  uncovered  63% of the time | furthest from its build  5227 (margin 750.1522466398927 ) | builds  24 | longest wait 20.0 s | boxes 49915
+speed  600 blocks/s | updateFar avg N ms worst 160.3 | streets asked for unfinished 9 times, longest N ms
+    near uncovered  65% of the time | furthest from its build  5532 (margin 408 ) | builds  59 | longest wait 20.0 s | boxes 74103
+    mid  uncovered  64% of the time | furthest from its build  6380 (margin 725.0077477726368 ) | builds  21 | longest wait 20.0 s | boxes 47383
     far  uncovered   0% of the time | furthest from its build     0 (margin -1 ) | builds   0 | longest wait 0.0 s | boxes 0
-    back uncovered   0% of the time | furthest from its build   588 (margin 2073.3371411180947 ) | builds  22 | longest wait 20.0 s | boxes 9706
+    back uncovered   0% of the time | furthest from its build   593 (margin 2095.6948105634992 ) | builds  22 | longest wait 20.0 s | boxes 9826
     backdrop uncovered 0% of the time
 errors 0
 farspeed ok

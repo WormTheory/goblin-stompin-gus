@@ -1,12 +1,12 @@
-at 300,300, street level:        7466 boxes in sight of 124461 worked out in full; with the horizon rule 49553 are built (60% fewer), 0 missing, 0 that should not show
-at 300,300, 120 up:             32483 boxes in sight of 124461 worked out in full; with the horizon rule 63540 are built (49% fewer), 0 missing, 0 that should not show
-at 300,300, the ceiling:        34308 boxes in sight of 124461 worked out in full; with the horizon rule 67246 are built (46% fewer), 0 missing, 0 that should not show
-at 2500,-1800, street level:     4216 boxes in sight of 139673 worked out in full; with the horizon rule 47212 are built (66% fewer), 0 missing, 0 that should not show
-at 2500,-1800, 120 up:          36080 boxes in sight of 139673 worked out in full; with the horizon rule 69514 are built (50% fewer), 0 missing, 0 that should not show
-at 2500,-1800, the ceiling:     38179 boxes in sight of 139673 worked out in full; with the horizon rule 73786 are built (47% fewer), 0 missing, 0 that should not show
+at 300,300, street level:        7678 boxes in sight of 133249 worked out in full; with the horizon rule 52257 are built (61% fewer), 0 missing, 0 that should not show
+at 300,300, 120 up:             33897 boxes in sight of 133249 worked out in full; with the horizon rule 67630 are built (49% fewer), 0 missing, 0 that should not show
+at 300,300, the ceiling:        35943 boxes in sight of 133249 worked out in full; with the horizon rule 71470 are built (46% fewer), 0 missing, 0 that should not show
+at 2500,-1800, street level:     4216 boxes in sight of 145817 worked out in full; with the horizon rule 48894 are built (66% fewer), 0 missing, 0 that should not show
+at 2500,-1800, 120 up:          36879 boxes in sight of 145817 worked out in full; with the horizon rule 71972 are built (51% fewer), 0 missing, 0 that should not show
+at 2500,-1800, the ceiling:     39012 boxes in sight of 145817 worked out in full; with the horizon rule 76433 are built (48% fewer), 0 missing, 0 that should not show
 level at 213 blocks a second, 120 up:           no stand-in in sight (a ring was left behind for N ms of it, not counted)
 a helicopter climbing 8 a second at 16:         no stand-in in sight
-a jet at 213 pulled up to climb 150 a second:   no stand-in in sight
+a jet at 213 pulled up to climb 150 a second:   no stand-in in sight (a ring was left behind for N ms of it, not counted)
 thrown up at 40 a second for a second:          no stand-in in sight
 shot up at 120 a second on foot:                stand-ins in sight for about N ms
-PASS: the far rings show the same boxes with the horizon rule as without (152732 in sight compared), and no stand-in shows in flight
+PASS: the far rings show the same boxes with the horizon rule as without (157625 in sight compared), and no stand-in shows in flight
