@@ -1,4 +1,4 @@
-<!-- Built by tools/build.py from src/: edit there, not here. sha256:5a34a391485db89f91ed2a85cfbfbd898f20aaea153aecf201dd2d042ccc16b2 -->
+<!-- Built by tools/build.py from src/: edit there, not here. sha256:30f0ab075e4c6bbf6137ec8060355f6680fea128b862afc535267800f12e523a -->
 <title>Goblin-Stompin' Gus</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1741,7 +1741,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
 <h3>Combos and shouts are gone</h3>
 <ul><li>The combo system is gone: no combo counter or score multiplier, no milestone names, and no Best combo in the pause menu. Every kill and smash is worth its own points.</li><li>Shouts are gone too, along with their switch in Options: no more SPLAT!, CHOMP! and friends over flattened goblins, and a fully charged stomp just says FULL.</li></ul>
 <h3>A quieter feed</h3>
-<ul><li>Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. A nuked town gives its points without a line of its own.</li><li>Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.</li><li>When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.</li></ul>
+<ul><li>Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. Buildings vaporised by a nuke or a meltdown no longer give points (they still count as demolished).</li><li>Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.</li><li>When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.</li></ul>
 <h3>Obituary</h3>
 <ul><li>The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.</li><li>Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".</li><li>A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.</li><li>Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.</li><li>Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".</li></ul>
 <h3>The world</h3>
@@ -2499,7 +2499,7 @@ function horizHidden(cx,cy,cz,hr,top){
     sp.center.y-=(lo+hi)/2;sp.radius+=Math.abs(hi-lo)/2;return this.intersectsSphere(sp);};}}
 // (this build's version, from the newest "## Version X" in the patch notes, and an id for this exact build: both filled in by
 // tools/build.py, which writes the same two into game/version.json so a running game can tell when there's a newer one)
-const GAME_VER='0.5.1',GAME_BUILD='cc77b56f4684';
+const GAME_VER='0.5.1',GAME_BUILD='af46946498d0';
 let posSaveT=0;const CS=16, H=200, G=44, CELL=32, ROADW=8, SAVE_KEY='goblin-city-v116'+assetSiteSig(ASSETS);   // (a world built with sites from the editor's Structures tab is a world of its own: core/assets.js)
 // (which generation of world generation a save was made by, kept in it: a save from another is never loaded into this one)
 const WORLD_GEN=15;
@@ -25709,7 +25709,6 @@ function bbTick(dt){
 function bbEnd(J,host){
   BB.jobs.splice(BB.jobs.indexOf(J),1);J.done=true;
   for(const k of J.pend){const e=J.byK.get(k);bbPrune(J.C,e.cx,e.cz);}J.pend.clear();   // (anything left over: chunks never loaded)
-  if(host&&J.nVap&&J.fresh)award(J.nVap*400,null,J.C.x,J.C.y+6,J.C.z);
   farDirty=true;destroyVer++;if(host)save();
 }
 // the plots the ring has reached: their buildings sorted into vaporised (wholly inside the flattened zone: gone, counted

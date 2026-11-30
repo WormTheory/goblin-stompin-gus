@@ -116,7 +116,7 @@
 
 ### A quieter feed
 
-- Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. A nuked town gives its points without a line of its own.
+- Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. Buildings vaporised by a nuke or a meltdown no longer give points (they still count as demolished).
 - Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.
 - When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.
 
