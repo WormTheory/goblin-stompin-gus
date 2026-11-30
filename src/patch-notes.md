@@ -1,6 +1,6 @@
 # Patch notes
 
-## Version 0.5.1
+## Version 0.5
 
 ### Install it as an app
 
@@ -113,7 +113,7 @@
 
 ### Title screen
 
-- The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.
+- The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.
 
 ### Combos and shouts are gone
 
