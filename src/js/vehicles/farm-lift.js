@@ -98,7 +98,7 @@ function forkPost(c,dt){const F=c.fork;if(!F)return;const M=forkMid(c),L=F.load;
   if(!c.tipR&&r>=1&&hf>0.3&&Math.abs(c.speed)>FORK.tipV)forkTip(c,Math.sign(angDiff(c.heading,F.lastH0===undefined?c.heading:F.lastH0))||1);F.lastH0=c.heading;}
 // over it goes, toward the outside of the turn: the load thrown, the driver too
 function forkTip(c,side){c.tipV=side*0.01;c.tipR=side*0.06;c.tipFall=true;const F=c.fork;F.risk=1;forkDrop(c,false);c.speed*=0.3;
-  const p=c.drv;if(p){drvExit(p);p.vy=5;p.grounded=false;flashLabel('The forklift tipped over!',p);}if(audio){thud(0.6);clang();}}
+  const p=c.drv;if(p){drvExit(p);p.vy=5;p.grounded=false;}if(audio){thud(0.6);clang();}}
 // on its side (falling, then lying there), or rocked back on to its wheels once someone's got back in
 function tipPost(c,dt){if(!c.tipR)return;const s=Math.sign(c.tipR);if(c.drv)c.tipFall=false;
   if(c.tipFall){if(Math.abs(c.tipR)<Math.PI/2){c.tipV+=s*dt*7;c.tipR+=c.tipV*dt;if(Math.abs(c.tipR)>=Math.PI/2){c.tipR=s*Math.PI/2;c.tipV=0;puff(c.pos.x,c.pos.y+0.3,c.pos.z,8,0x9a948a,0.8);if(audio)thud(0.5);}}}
@@ -112,7 +112,7 @@ function farmDrive(c,i,thr,top){const F=farmState(c);
   if(i.fmCruiseP){F.cr=Math.min(3,F.cr+1);if(audio)tone('square',500+F.cr*120,500+F.cr*120,0.05,0.03);}
   if(i.fmCruiseDnP){F.cr=Math.max(0,F.cr-1);if(audio)tone('square',500+F.cr*120,500+F.cr*120,0.05,0.03);}
   if(i.fmImpP){F.down=!F.down;if(audio)sfx('Tractor hitch',()=>tone('sawtooth',F.down?140:90,F.down?70:150,0.25,0.03));}
-  if(i.fmSwapP){F.imp={plough:'mower',mower:'none',none:'plough'}[F.imp];flashLabel(F.imp==='none'?'Nothing on the hitch':'The '+F.imp+' on the hitch',c.drv);}
+  if(i.fmSwapP){F.imp={plough:'mower',mower:'none',none:'plough'}[F.imp];}
   if(thr<-0.1)F.cr=0;   // (the brake knocks the hand throttle off)
   if(Math.abs(thr)<0.1&&F.cr>0){const want=FARM.cruise[F.cr]*top*(farmWorking(c)?FARM.slow:1);thr=Math.max(-0.4,Math.min(1,(want-c.speed)*0.8));}
   return thr;}

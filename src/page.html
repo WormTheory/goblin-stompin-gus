@@ -87,8 +87,7 @@ if(/^https?:$/.test(location.protocol)){
       <button type="button" class="ck set" id="fullBtnP">Full screen</button>
       <button type="button" class="ck quit" id="quitBtn">Quit to title</button>
       <button type="button" class="ck quit p2only" id="leaveBtn">Leave game</button>
-      <button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button>
-      <button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button>
+      <div class="corners"><button type="button" class="cornertag" id="testBtnP">Testing Environment</button><button type="button" role="tab" class="cornertag" id="tabBtnNotes" aria-selected="false" aria-controls="tabNotes">Patch notes</button><button type="button" role="tab" class="cornertag" id="tabBtnDev" aria-selected="false" aria-controls="tabDev">Dev</button></div>
     </div>
     <div class="subhead" id="subHead" hidden><button type="button" class="ck set subback" id="subBack"><span aria-hidden="true">‹</span> Back</button><h2 class="px out2" id="subTitle"></h2><span class="subwho" id="subWho"></span></div>
     <div class="settabs" id="setTabs" role="tablist" aria-label="Settings" hidden><button type="button" role="tab" id="tabBtnControls" aria-selected="false" aria-controls="tabControls">Controls</button><button type="button" role="tab" id="tabBtnGameplay" aria-selected="false" aria-controls="tabGameplay">Gameplay</button><button type="button" role="tab" id="tabBtnPerf" aria-selected="false" aria-controls="tabPerf">Performance</button><button type="button" role="tab" id="tabBtnDisplay" aria-selected="false" aria-controls="tabDisplay">Display</button><button type="button" role="tab" id="tabBtnMulti" aria-selected="false" aria-controls="tabMulti">Multiplayer</button></div>
@@ -135,7 +134,6 @@ if(/^https?:$/.test(location.protocol)){
         <div class="rp-tiles">
           <div class="rp-t t-gob wob2"><span>Goblins slain</span><b class="px" id="rpKills">0</b></div>
           <div class="rp-t t-score wob"><span>Score</span><b class="px" id="rpScore">0</b></div>
-          <div class="rp-t t-combo wob"><span>Best combo</span><b class="px" id="rpCombo">x0</b></div>
           <div class="rp-t t-cars wob2"><span>Vehicles destroyed</span><b class="px" id="rpCars">0</b></div>
           <div class="rp-t t-bldg wob"><span>Buildings demolished</span><b class="px" id="rpBldgs">0</b></div>
           <div class="rp-t t-razed wob2"><span>Settlements razed</span><b class="px" id="rpRazed">0</b></div>
@@ -279,7 +277,6 @@ if(/^https?:$/.test(location.protocol)){
       <div class="abil">
         <button type="button" class="tog" role="checkbox" id="scorePopTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Score numbers</span></button>
         <button type="button" class="tog" role="checkbox" id="dmgPopTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Damage numbers</span></button>
-        <button type="button" class="tog" role="checkbox" id="shoutTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Shouts</span></button>
         <button type="button" class="tog" role="checkbox" id="hpBarTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Health bars</span></button>
         <button type="button" class="tog" role="checkbox" id="bloodTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Hide blood</span></button>
         <button type="button" class="tog" role="checkbox" id="keysTog" aria-checked="false"><span class="box" aria-hidden="true"></span><span class="tl">Hide controls</span></button>

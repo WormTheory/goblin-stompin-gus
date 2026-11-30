@@ -112,7 +112,7 @@ function pfAir(pl,dt,C){
   F.gl=L/PLANE_G;   // (the load on it, in G: 1 in level flight)
   // (the airliner pulled too hard: its wings creak, then give)
   if(!pl.jet&&!pl.light){if(F.gl>PLANE_STRESS){F.stress=(F.stress||0)+dt*(F.gl-PLANE_STRESS);F.crT=(F.crT||0)-dt;
-      if(F.crT<=0){F.crT=0.9;if(audio)sfx('Airframe creaking',()=>{tone('sawtooth',70,55,0.5,0.05);noise(0.3,0.04,300,'lowpass');});if(p)flashLabel('The wings are creaking: ease off',p);}
+      if(F.crT<=0){F.crT=0.9;if(audio)sfx('Airframe creaking',()=>{tone('sawtooth',70,55,0.5,0.05);noise(0.3,0.04,300,'lowpass');});}
       if(F.stress>1.5)planeHit(pl,4*dt*(F.gl-PLANE_STRESS));}
     else F.stress=Math.max(0,(F.stress||0)-dt*0.5);}
   // (the two-seater's smoke trail)
@@ -148,18 +148,18 @@ function pfBarrel(pl,F,i,dt){const d=i.x>0.5?-1:i.x<-0.5?1:0;
 // the airliner's autopilot (right click): on, holding the height and heading it has now; a chime either way
 function planeAP(pl,p,on){pl.ap=on?{alt:pl.g.position.y,h:pl.g.rotation.y}:null;
   if(audio)sfx('Cabin chime',()=>{tone('sine',on?660:880,on?660:880,0.35,0.05);tone('sine',on?880:660,on?880:660,0.5,0.05,0.3);});
-  if(p)flashLabel(on?'Autopilot on: holding '+Math.round(pl.g.position.y-G)+' m':'Autopilot off',p);}
+}
 // right click in a plane: the jet fires a missile (jetGuns), the two-seater's smoke trail on and off, the airliner's autopilot
 function planeSpecial(pl,p,i){const pr=i.stomp&&!pl.spHeld;pl.spHeld=i.stomp;if(!pr||pl.jet)return;
-  if(pl.light){pl.free.smoke=!pl.free.smoke;if(p)flashLabel(pl.free.smoke?'Smoke on':'Smoke off',p);}
+  if(pl.light){pl.free.smoke=!pl.free.smoke;}
   else if(pl.free.air)planeAP(pl,p,!pl.ap);}
 // touching down with the gear up (not the jet, which has none to raise): on its belly, which it survives, but not the plane
 function pfBelly(pl,p){const F=pl.free;if(!F.gearUp||pl.jet||F.belly)return;F.belly=true;planeHit(pl,planeMax(pl)*0.7);
-  if(audio)sfx('Belly landing',()=>{noise(1.4,0.3,500,'lowpass');thud(0.6);});if(p)flashLabel("Belly landing! That plane won't fly again",p);}
+  if(audio)sfx('Belly landing',()=>{noise(1.4,0.3,500,'lowpass');thud(0.6);});}
 // R: the undercarriage up or down (the jet's R is its hook: jetHookSwap). Not on the ground
-function planeGear(pl,p){const F=pl.free;if(!F||!F.air){if(p)flashLabel('Not on the ground!',p);return;}
+function planeGear(pl,p){const F=pl.free;if(!F||!F.air)return;
   F.gearUp=!F.gearUp;if(audio)sfx('Undercarriage',()=>{noise(0.6,0.05,400,'lowpass');tone('square',F.gearUp?300:200,F.gearUp?200:300,0.5,0.02);});
-  if(p)flashLabel(F.gearUp?'Gear up':'Gear down',p);}
+}
 // a hard pull greys the edges of the view (the jet's G-vignette): from drvCamera
 function planeVignette(p){const D=p.drv,F=D&&D.k==='plane'&&D.o.jet&&D.o.free,k=F?Math.max(0,Math.min(0.85,((F.gl||1)-4.5)/5)):0;
   let v=p.ui.gvig;if(!v){if(!k)return;v=p.ui.gvig=document.createElement('div');v.className='gvig';v.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(20,20,22,.95) 100%)';p.ui.view.append(v);}

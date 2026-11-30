@@ -38,7 +38,7 @@ function playSave(){try{
   // (a seat whose player hasn't joined yet this time keeps what it had)
   if(PLAY_PEND)for(const r of PLAY_PEND)if(!pl.some(q=>q.i===r.i))pl.push(r);
   const s=JSON.stringify({seed,score,kills,playTime:plR(playTime,1),
-    ramp:{cars:RAMP.cars,best:RAMP.best,b:[...RAMP.bldgs],r:[...RAMP.razed],pre:[...RAMP.pre],seen:[...RAMP.seen]},clock:clockState(),pl});
+    ramp:{cars:RAMP.cars,b:[...RAMP.bldgs],r:[...RAMP.razed],pre:[...RAMP.pre],seen:[...RAMP.seen]},clock:clockState(),pl});
   if(s!==PLAY_LAST){localStorage.setItem(PLAY_KEY,s);PLAY_LAST=s;}}catch(e){}}
 addEventListener('pagehide',playSave);addEventListener('beforeunload',playSave);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)playSave();});
@@ -60,7 +60,7 @@ function playLoad(){
   let q=null;try{q=JSON.parse(localStorage.getItem(PLAY_KEY)||'null');}catch(e){}
   if(!q||typeof q!=='object'||q.seed!==seed)return;
   score=Math.max(0,plNum(q.score,0));kills=Math.max(0,Math.floor(plNum(q.kills,0)));playTime=Math.max(0,plNum(q.playTime,0));
-  const R=q.ramp;if(R&&typeof R==='object'){RAMP.cars=Math.max(0,plNum(R.cars,0));RAMP.best=Math.max(0,plNum(R.best,0));
+  const R=q.ramp;if(R&&typeof R==='object'){RAMP.cars=Math.max(0,plNum(R.cars,0));
     for(const [f,k] of [['b','bldgs'],['r','razed'],['pre','pre'],['seen','seen']]){RAMP[k].clear();if(Array.isArray(R[f]))for(const v of R[f])if(typeof v==='string')RAMP[k].add(v);}
     RAMP.nB=RAMP.bldgs.size;RAMP.nR=RAMP.razed.size;}
   playClock(q.clock);

@@ -147,7 +147,7 @@ function shipHelmIn(S,dt){
   if(Math.abs(st)>0.2)S.rud=Math.max(-1,Math.min(1,S.rud+st*dt*0.55));
   if(i.climb&&S.rud)S.rud-=Math.sign(S.rud)*Math.min(Math.abs(S.rud),dt*1.2);
   if(i.bitePress&&!(S.hornT>0)){horn(0.1);S.hornT=0.6;}
-  if(i.seAnchorP){S.anchor=!S.anchor;if(audio)sfx('Anchor',()=>{noise(1.6,0.2,200,'lowpass');clang();});flashLabel(S.anchor?'Anchor down: the engines are held':'Anchor up',S.drv);if(S.anchor)S.anT=(S.rud||(Math.random()<0.5?-1:1))>0?1:-1;}
+  if(i.seAnchorP){S.anchor=!S.anchor;if(audio)sfx('Anchor',()=>{noise(1.6,0.2,200,'lowpass');clang();});if(S.anchor)S.anT=(S.rud||(Math.random()<0.5?-1:1))>0?1:-1;}
 }
 // the telegraph's bell, rung on the bridge for each new order (lower for one astern)
 function shipBell(S){sfx('Ship telegraph',()=>{const f=S.ord<0?990:1320;tone('triangle',f,f-20,0.35,0.05);tone('sine',f*1.5,f*1.5-30,0.25,0.02);});}
@@ -174,7 +174,6 @@ function shipAground(S){
   const np=nearestPlayer(c.x,c.z,false),k=np?Math.max(0.15,1-np.d/220):0.15;
   sfx('Ship aground',()=>{noise(1.6,0.35*k,160,'lowpass');tone('sawtooth',62,30,1.4,0.12*k);thud(0.8*k);});
   const sh=Math.min(1.2,v*0.15);addShake(sh,c.x,c.z,K.hp>=1000?260:60);for(const p of players)if(p.active&&(shipOf(p)===S||p.drv&&p.drv.o===S))p.shake=Math.max(p.shake,sh);   // (everyone aboard feels it)
-  if(S.drv)flashLabel('Run aground! Ring astern ('+actMark(S.drv,'back')+') to back off',S.drv);
 }
 // the helm's controls (the order rung, the speed and the rudder are on its instrument: inShip)
 function shipHow(p,S){

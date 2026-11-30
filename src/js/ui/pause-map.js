@@ -5,7 +5,8 @@ const MAP_KEY='goblin-stompin-gus-map';let explored=new Set(),exploredSeed=null,
 const knownSets=new Map();
 function noteKnown(px,pz){const S=settlementAt(px,pz);if(S)knownSets.set(S.rx+','+S.rz,S);}
 function loadExplored(){explored=new Set();exploredSeed=seed;knownSets.clear();mapTileClear();try{const m=JSON.parse(localStorage.getItem(MAP_KEY)||'null');if(m&&m.seed===seed&&Array.isArray(m.cells)){explored=new Set(m.cells);for(const c of m.cells){const [a,b]=c.split(',');noteKnown(+a,+b);}}}catch(e){}}
-function saveExplored(){try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
+// (not while it's not been read in, before the world's built: there'd be nothing to write, and the saved one would go)
+function saveExplored(){if(exploredSeed!==seed)return;try{localStorage.setItem(MAP_KEY,JSON.stringify({seed,cells:[...explored]}));}catch(e){}}
 function updateExplore(dt){
   if(exploredSeed!==seed)loadExplored();
   exploreT-=dt;mapSaveT-=dt;
@@ -49,7 +50,7 @@ function ruinPat(x,px){   // px: stripe repeat in canvas pixels (the minimap dra
 // a building shows as a ruin on the maps only once it's actually destroyed (90% of it gone) -- a topple that leaves
 // most of it standing doesn't count. Untouched buildings are answered straight away, without working anything out.
 function ruinedB(ax,az,i){const key=ax+','+az+','+i;if(!destroyed[key])return false;return !bldgStanding(plotInfo(ax,az).b[i],ax,az,key);}
-function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;}const P=plotInfo(ax,az);if(!P.b.length)return false;
+function blockRuined(px,pz){const S=superOf(px,pz);let ax=px,az=pz;if(S){ax=S.ax;az=S.az;if(S.kind==='stadium')return stadRuined(S);}const P=plotInfo(ax,az);if(!P.b.length)return false;
   for(let i=0;i<P.b.length;i++)if(!ruinedB(ax,az,i))return false;return true;}
 // the wasteland: fully destroyed blocks, joined across the streets between them (and the junctions in the middle of four),
 // as fill rectangles plus the outline round the outside, in world coordinates. On a grid of half-cells: for each block,

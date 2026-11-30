@@ -7,7 +7,7 @@ function capitolPlan(){
   if(C===undefined){
     C=null;
     for(const [mx,mz] of [[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[0,2],[-2,0],[0,-2]]){
-      const S={ax:mx*6+1,az:mz*6,w:4,h:6,kind:'capitol',mx,mz};if(!rectRail(S.ax,S.az,S.w,S.h)&&!rectRiver(S.ax,S.az,S.w,S.h)&&!rectClover(S.ax,S.az,S.w,S.h)&&!rectRamp(S.ax,S.az,S.w,S.h)&&!rectHighway(S.ax,S.az,S.w,S.h)&&!rectPlains(S.ax,S.az,S.w,S.h)&&!rectCuts(S.ax,S.az,S.w,S.h)){C=S;break;}
+      const S={ax:mx*6+1,az:mz*6,w:4,h:6,kind:'capitol',mx,mz};if(!rectRail(S.ax,S.az,S.w,S.h)&&!rectRiver(S.ax,S.az,S.w,S.h)&&!rectSea(S.ax,S.az,S.w,S.h)&&!rectClover(S.ax,S.az,S.w,S.h)&&!rectRamp(S.ax,S.az,S.w,S.h)&&!rectHighway(S.ax,S.az,S.w,S.h)&&!rectPlains(S.ax,S.az,S.w,S.h)&&!rectCuts(S.ax,S.az,S.w,S.h)){C=S;break;}
     }
     superCache.set('capitol',C);
   }
@@ -18,6 +18,9 @@ function macroOf(px,pz){const M=macroOf1(px,pz);return M&&TEST_OFF.has(M.kind)?n
 const THEME_H=0.97,themeHash=(mx,mz)=>{const h=hash2(mx*613+11,mz*389+7);return h>=0.90&&h<THEME_H;};
 // (every block of it has to be free to be park: the sea, open country, a station and so on all win over a site, and a park
 // with a piece missing is left with half a coaster and a Ferris wheel over somebody's house)
+// (no other big site may have a block of it in the sea either: the sea's blocks are built as sea whatever's planned there,
+// which left a mall with a corner missing on the shore, or nearly all of one under the waves)
+const rectSea=(ax,az,w,h)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)if(seaPlot(ax+i,az+j))return true;return false;};
 const themeSea=(ax,az)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++)if(seaPlot(ax+i,az+j)||metroStation(ax+i,az+j))return true;return false;};
 // (an edge-of-town site, so where its own cell runs out of town it's moved along a little to find room: it can reach three blocks over)
 // (deciding a park asks what's on the blocks round it, and those answers can't see the park yet: they mustn't be remembered,
@@ -68,7 +71,7 @@ function macroOf1(px,pz){
       if(M&&!siteFits(M.kind,M.ax+M.w/2,M.az+M.h/2))M=null;
       {const ty=M&&setType(M.ax,M.az);if(M&&/^(school|ikea|hospital|campus|prison|factory|studio|power|zoo|theme)$/.test(M.kind)&&ty!=='city'&&ty!=='large'&&ty!=='suburb')M=null;if(M&&(M.kind==='museum'||M.kind==='aquarium'||M.kind==='cathedral')&&ty!=='city'&&ty!=='large')M=null;if(M&&(M.kind==='stadium'||M.kind==='bigpark')&&ty!=='city')M=null;if(M&&(M.kind==='mall'||M.kind==='bigbox')&&ty!=='city'&&ty!=='large'&&ty!=='suburb')M=null;if(M&&M.kind==='hood'&&ty==='village')M=null;
        if(!M&&h<0.62&&setType(mx*6+3,mz*6+3)==='suburb')M=hash2(mx+17,mz+19)<0.5?{ax:mx*6,az:mz*6,w:6,h:6,kind:'hood'}:{ax:mx*6+off,az:mz*6+off2,w:4,h:4,kind:'hood'};}   // suburbs: housing estates
-      if(M&&(rectRail(M.ax,M.az,M.w,M.h)||rectRiver(M.ax,M.az,M.w,M.h)||rectPlains(M.ax,M.az,M.w,M.h)||rectClover(M.ax,M.az,M.w,M.h)||rectRamp(M.ax,M.az,M.w,M.h)||rectCuts(M.ax,M.az,M.w,M.h)||M.kind!=='hood'&&rectHighway(M.ax,M.az,M.w,M.h)))M=null;
+      if(M&&(rectRail(M.ax,M.az,M.w,M.h)||rectRiver(M.ax,M.az,M.w,M.h)||M.kind!=='theme'&&M.kind!=='hood'&&rectSea(M.ax,M.az,M.w,M.h)||rectPlains(M.ax,M.az,M.w,M.h)||rectClover(M.ax,M.az,M.w,M.h)||rectRamp(M.ax,M.az,M.w,M.h)||rectCuts(M.ax,M.az,M.w,M.h)||M.kind!=='hood'&&rectHighway(M.ax,M.az,M.w,M.h)))M=null;
       // (nothing else where a neighbour's theme park has reached in)
       if(M&&M.kind!=='theme')for(const T of themeNear(mx,mz))if(M&&M.ax<T.ax+8&&M.ax+M.w>T.ax&&M.az<T.az+8&&M.az+M.h>T.az)M=null;
       // (its own park, if it has one, is already settled by themeOf: nothing here gets to knock out the middle and leave the rim)
@@ -105,7 +108,7 @@ function superOf(px,pz){
       const kind=gk.slice(0,-1),pair=hash2(gx*7+1,gz*5+3)<0.5
         ?{ax:gx*2,az:gz*2+(hash2(gx,gz+5)<0.5?0:1),w:2,h:1,kind}:{ax:gx*2+(hash2(gx+5,gz)<0.5?0:1),az:gz*2,w:1,h:2,kind};
       S=gk.endsWith('4')?{ax:gx*2,az:gz*2,w:2,h:2,kind}:pair;
-      if(rectRail(S.ax,S.az,S.w,S.h)||rectMetro(S.ax,S.az,S.w,S.h)||rectRiver(S.ax,S.az,S.w,S.h)||rectHighway(S.ax,S.az,S.w,S.h)||rectPlains(S.ax,S.az,S.w,S.h)||rectClover(S.ax,S.az,S.w,S.h)||rectRamp(S.ax,S.az,S.w,S.h)||rectCuts(S.ax,S.az,S.w,S.h))S=null;
+      if(rectRail(S.ax,S.az,S.w,S.h)||rectMetro(S.ax,S.az,S.w,S.h)||rectRiver(S.ax,S.az,S.w,S.h)||rectSea(S.ax,S.az,S.w,S.h)||rectHighway(S.ax,S.az,S.w,S.h)||rectPlains(S.ax,S.az,S.w,S.h)||rectClover(S.ax,S.az,S.w,S.h)||rectRamp(S.ax,S.az,S.w,S.h)||rectCuts(S.ax,S.az,S.w,S.h))S=null;
     }
     if(!themeBusy)superCache.set(k,S);
   }
@@ -559,7 +562,9 @@ function plotInfo(px,pz){
         // a university: round a central quad of lawns and paths -- the library under its dome at the head, lecture halls
         // down the sides, the dormitories at the foot, the bell tower at a corner of the quad
         const SW=W+PW,SD=D+PW,X1=PL0+SW-1,Z1=PL0+SD-1;
-        const lib=base({x0:PL0+14,x1:X1-14,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
+        // (on the big campus the gym and the science block stand at the two ends of the head of the quad, so the library
+        // stops short of them: it used to run on through both, which cut a corner off each, and half the science block's dome)
+        const lw=S.w>=6?28:14,lib=base({x0:PL0+lw,x1:X1-lw,z0:PL0+1,z1:PL0+15,gf:FH+2,top:G+FH+2+FH,wall:MARBLE,win:WIN_WARM,band:MARBLE,kind:'library',ground:'library',floor:PLANKS,door:3});
         lib.doorSpec={w:1,h:4,k:'wood'};lib.dome={r:Math.min(9,((lib.x1-lib.x0)>>1)-1)};lib.roof=lib.dome.r+2;lib.detailTop=lib.top-1;brandOn(lib,'campus',r(140));p.b.push(lib);
         for(const [x0,x1,dr] of [[PL0+1,PL0+13,1],[X1-12,X1,0]]){const h=base({x0,x1,z0:PL0+18,z1:Z1-16,top:G+3*FH,wall:BRICK,win:WIN_WARM,band:MOSSSTONE,kind:'school',ground:'lecture',floor:PLANKS,door:dr});h.doorSpec={w:1,h:4,k:'wood'};h.detailTop=h.top-1;p.b.push(h);}
         for(const [x0,x1] of [[PL0+4,PL0+18],[X1-17,X1-3]]){const d=base({x0,x1,z0:Z1-12,z1:Z1,top:G+5*FH,wall:BRICK,win:WIN_WARM,kind:'apartment',ground:'apartment',floor:PLANKS,door:2});d.doorSpec={w:0,h:3,k:'wood'};d.detailTop=d.top-1;p.b.push(d);}

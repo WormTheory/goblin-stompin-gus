@@ -51,6 +51,11 @@ function bigCell(i,ax,az){
     // (nor where the mountains, mesas or a cliff right round it stand high: it'd sit in a pit, cut faces all round. Mines
     // and quarries may go among taller ones, as they're dug in anyway)
     if(ok)ok=rlfLotOK(ax,az,K.w,K.h,K.kind==='mine'||K.kind==='quarry'?18:RLF_SITE);}
+  // (a ski slope only where the land across its front isn't high, biome-sites.js, with no farm round it; and of two
+  // side by side, only the one with the lower hash, not a row of them)
+  if(ok&&K.kind==='ski'){ok=skiLand(ax,az);for(let a=ax-6;a<ax+K.w+6&&ok;a++)for(let b=az-6;b<az+K.h+6&&ok;b++)if(farmK(a,b)!==null)ok=false;   // (no farm's fields where its mountainside goes)
+    const h=hash2(ax*389+K.salt,az*211+K.salt*3),p=K.p*WORLD_CFG.sites;
+    for(const d of [-K.w,K.w])if(ok){const a=ax+d,h2=hash2(a*389+K.salt,az*211+K.salt*3);if(h2<h&&h2<p*siteBioW(K,(a+K.w/2)*CELL,(az+K.h/2)*CELL)&&skiLand(a,az))ok=false;}}
   if(ok)for(let a=ax-2;a<ax+K.w+2&&ok;a++)for(let b=az-2;b<az+K.h+2&&ok;b++){const inR=a>=ax&&a<ax+K.w&&b>=az&&b<az+K.h;if(settlementAt(a,b)||seaPlot(a,b)||inR&&railPlot(a,b)||inR&&(farmK(a,b)!==null||tsPlot(a,b)||plotNearLines(a,b,2)||rivPlotNear(a,b)))ok=false;}
   if(ok)for(let a=ax;a<ax+K.w&&ok;a++)for(let b=az;b<az+K.h&&ok;b++)for(let i2=0;i2<i&&ok;i2++){const K2=BIGP[i2];if(i2===0?airportAt(a,b):bigCell(i2,Math.floor(a/K2.w)*K2.w,Math.floor(b/K2.h)*K2.h))ok=false;}
   if(!apBusy)bigOK.set(kk,ok);return ok;
@@ -228,6 +233,8 @@ function dumpGateAt(ix,iz){
   const A=dumpSite(Math.floor((ix-1)/4)*4,Math.floor(iz/4)*4);if(A&&A.side===1&&A.ax+4===ix&&A.az+A.i===iz)return true;
   const B=dumpSite(Math.floor(ix/4)*4,Math.floor((iz-1)/4)*4);return !!B&&B.side===3&&B.az+4===iz&&B.ax+B.i===ix;
 }
+// (what the heaps are made of: the far view colours them by it too, render/far-city.js)
+const DUMP_JUNK=[GRAVEL,GRAVEL,DIRT,PAINT_DARK,PAINT_DARK,CRATE,RUST,PAINT_GREEN,PLANKS,METAL,PAINT_WHITE,PAINT_BLUE];
 function dumpColumn(a,col,px,pz,rx,rz,lx,lz,x,z){
   const D=dumpAt(px,pz),SZ=4*CELL,U=x-D.ax*CELL,V=z-D.az*CELL,hs=(k,n)=>hash2(D.ax*(7+k)+n*3,D.az*(11+k)+n*5);
   col(G-1,DIRT);col(G,(U*3+V)%5===0?DIRT:GRAVEL);for(let y=G+1;y<G+18;y++)col(y,AIR);
@@ -245,8 +252,7 @@ function dumpColumn(a,col,px,pz,rx,rz,lx,lz,x,z){
   // (kept off the road and clear of the yard by the gate)
   {const off=Math.abs(w-(g+ROADW/2))-ROADW/2;if(d<26&&off<22)h=0;else if(d<96&&off<6)h=Math.min(h,off*0.8);else if(d<96)h=Math.min(h,Math.max(0,off*0.9));}
   h=Math.floor(h+hash2(x*5+1,z*7+3)*1.6);
-  const JUNK=[GRAVEL,GRAVEL,DIRT,PAINT_DARK,PAINT_DARK,CRATE,RUST,PAINT_GREEN,PLANKS,METAL,PAINT_WHITE,PAINT_BLUE];
-  for(let y=1;y<=h&&y<17;y++)col(G+y,JUNK[Math.floor(hash2(x*31+y*7,z*17+y*3)*JUNK.length)]);
+  for(let y=1;y<=h&&y<17;y++)col(G+y,DUMP_JUNK[Math.floor(hash2(x*31+y*7,z*17+y*3)*DUMP_JUNK.length)]);
   // bulldozers parked on the flat, by the road's far end
   for(const [ba,bb] of [[96,-2],[100,10],[84,-12],[88,14]]){const u=d-ba,v=w-(g+bb);if(u<0||u>2||v<-1||v>3||h>0)continue;
     if(v===-1){col(G+1,METAL);col(G+2,METAL);return;}   // the blade
@@ -341,6 +347,7 @@ function plainsH(x,z){
   // land depended on which way you came at it.)
   const px=Math.floor(x/CELL),pz=Math.floor(z/CELL),open=PLAINS_OPEN(px,pz)||SHORE_OPEN(px,pz);
   if(!open){RLF.cut=RLF.tun=RLF.ter=RLF.tw=RLF.salt=RLF.face=RLF.oas=false;RLF.r=RLF.dune=0;RLF.wl=-99;return 0;}
+  const skf=skiFlank(x,z);   // (a ski slope's mountainside, biome-sites.js: asked first, as it may ask the land elsewhere)
   const rx=x-px*CELL,rz=z-pz*CELL;let f=1,sw=1e9;
   roadNear(x,z);const rnRT=RN_RT,rnO=RN_O,rnN=RN_N,fr=Math.min(1,Math.max(0,rnRT)/14);
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz||LAND_OPEN(px+dx,pz+dz))continue;
@@ -351,7 +358,7 @@ function plainsH(x,z){
   // (a lake isn't faded out by a river: the two meet, the river running into it, buildings/roofs.js's plainsRiverColumn)
   const fn=Math.min(f,Math.max(0,rnN)/14);f=Math.min(f,Math.max(0,rnO)/14);
   RN_RT=rnRT;RN_O=rnO;RN_N=rnN;RLF.cut=RLF.tun=RLF.ter=RLF.tw=RLF.salt=RLF.face=RLF.oas=false;RLF.r=RLF.dune=0;RLF.wl=-99;
-  reliefNat(x,z,true);const mtn=RLF.mtn,hill=RLF.hill,lake=RLF.lake,s=Math.max(0,Math.min(1,(lake-2)/3)),fh=Math.min(f,fr),fl=Math.min(fn,fr+(1-fr)*s);
+  reliefNat(x,z,true);const mtn=Math.max(RLF.mtn,skf),hill=RLF.hill,lake=RLF.lake,s=Math.max(0,Math.min(1,(lake-2)/3)),fh=Math.min(f,fr),fl=Math.min(fn,fr+(1-fr)*s);
   RLF_SW=sw;const h=hill*fh-lake*fl+(mtn>0.5?reliefMask(x,z,px,pz,mtn,hill+mtn):mtn*fh);
   return h<-0.9?Math.max(-RLF_LAKE,Math.round(h)):Math.max(0,Math.round(h));
 }

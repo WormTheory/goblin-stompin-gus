@@ -37,7 +37,7 @@ function explodeCar(c){const w=DBG_WHO;DBG_WHO='n';try{return withBlame(carIsPla
 function explodeCar0(c){
   c.alive=false;c.g.visible=false;c.respawnT=6;c.hunter=false;
   const p=c.pos.clone();reportNews(p.x,p.z,'car crash');
-  const pts=c.police?500:300;if(BLAME!=='acc'){reportCrime(p.x,p.z);RAMP.cars++;award(pts,c.police?'Police car tossed':c.crew&&CREW_NAME[c.veh]?CREW_NAME[c.veh]+' destroyed':'Car tossed',p.x,p.y+2,p.z);}
+  const pts=c.police?500:300;if(BLAME!=='acc'){reportCrime(p.x,p.z);RAMP.cars++;award(pts,c.police?'Police car destroyed':c.crew&&CREW_NAME[c.veh]?CREW_NAME[c.veh]+' destroyed':'Car destroyed',p.x,p.y+2,p.z);}
   if(c.police&&c.spot){policeDown[c.spot.split(':')[0]]=playTime+90;c.spot=null;}c.parked=false;
   if(c.svcPool&&c.svc){const keep=c.alive;svcDone(c,true);}
   // (inside a big blast: just gone, with no blast of its own and nothing set off round it, big-blast.js)

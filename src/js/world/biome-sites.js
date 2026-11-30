@@ -177,25 +177,89 @@ function stiltColumn(col,B,U,V,x,z){
   for(const [hx,hz] of STILT_HUTS){if(V>=hz&&V<=hz+1&&U>=Math.min(hx,30)&&U<=Math.max(hx,31))walk=true;if(U>=30&&U<=31&&V>=Math.min(hz,28)&&V<=Math.max(hz,29))walk=true;}
   if(walk){col(G+1,PLANKS);if((U+V)%4===0)col(G,LOG);}
 }
-// ---- a ski slope in cold mountains: the piste rising across the site's back two thirds, a chairlift up it on pylons with
-// its stations top and bottom, a log lodge and the car park at the foot ----
-// (how high the piste stands V blocks from the front, and the chairlift's cable)
-const skiH=V=>{const s=nzClamp01((V-36)/88);return Math.round(30*s*Math.sqrt(s));};
-const skiCab=V=>G+5+Math.round(31*(V-32)/88);
+// ---- a ski slope on its mountain: the lodge and car park on the level at its foot, the piste climbing the site's back
+// three quarters, a chairlift up it on pylons with its stations top and bottom. The mountain is the site's own as much as
+// the land's: past the piste's sides and back edge the land falls away from it as a mountainside (skiFlank, which plainsH
+// adds to the mountains' part, so roads, rivers and anything built round about still cut it back as they do the
+// mountains), and where the land's own mountains stand higher the piste's edges ease up into them (skiGround). The back
+// three rows count as open land (skiOpen, rlfShut), so neither is terraced back from them; the front row is, like any
+// site's. bigCell asks skiLand: not where the land across the front row and the plot before it stands high ----
+const SKI_TOP0=30,SKI_TOP1=56,SKI_FALL=0.6;
+function skiLand(ax,az){
+  const X0=ax*CELL,Z0=az*CELL;
+  for(const u of [8,48,88])for(const v of [-16,4,28])if(rlfRoughAt(X0+u,Z0+v)>RLF_SITE)return false;
+  return true;
+}
+// is plot (px,pz) one of a ski slope's back three rows?
+function skiOpen(px,pz){const B=bigPlainsAt(px,pz);return !!B&&B.kind==='ski'&&pz>B.az;}
+// (how high the piste stands V blocks from the front, for a top T high)
+const skiP=(T,V)=>{const s=nzClamp01((V-36)/88);return Math.round(T*s*Math.sqrt(s));};
+// the land's own mountains just outside the piste, as plainsH lets them stand: cut back in terraces from the site's
+// front row (reliefMask's, rlfShut). V is blocks from the site's front edge
+function skiNat(x,z,V){
+  reliefNat(x,z,true);const mtn=RLF.mtn;if(mtn<=0.5)return 0;
+  const u=Math.max(0,V-33),lo=u<48,v=lo?u:u-48,k=Math.floor(v/4);
+  return Math.max(0,Math.min(mtn,lo?2*k:24+3*k));
+}
+// (the piste's top and the top station's floor, per site: SKI_TOP0, or the land's own height along the back edge if
+// that's higher, up to SKI_TOP1; the floor the ground's height where the station stands)
+var SKI_TC=new Map();
+function skiTop(B){
+  const k=B.ax*100003+B.az;let T=SKI_TC.get(k);if(T)return T;if(SKI_TC.size>2000)SKI_TC.clear();
+  let m=1e9;for(const u of [16,48,80])m=Math.min(m,skiNat(B.ax*CELL+u,B.az*CELL+B.h*CELL-1,B.h*CELL-1));
+  const top=Math.round(Math.max(SKI_TOP0,Math.min(SKI_TOP1,m)));T={top,y0:G};SKI_TC.set(k,T);
+  // (the top station's deck as high as the highest ground under it, as eased into the land behind: on a low plinth
+  // where it falls away, never up on a pillar or down in a pit)
+  let y=0;for(const [u,v] of [[66,116],[74,116],[66,124],[74,124],[70,120]])y=Math.max(y,skiEase(B,u,v,B.ax*CELL+u,B.az*CELL+v,top));
+  T.y0=G+y;return T;
+}
+// the ski slopes whose mountainside might reach plot (px,pz) (within two plots), kept per plot
+var SKI_NC=new Map();
+function skiNear(px,pz){
+  const k=px*100003+pz;let L=SKI_NC.get(k);if(L)return L;if(SKI_NC.size>40000)SKI_NC.clear();L=[];
+  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){const B=bigPlainsAt(px+a,pz+b);if(B&&B.kind==='ski'&&!L.some(q=>q.ax===B.ax&&q.az===B.az))L.push(B);}
+  SKI_NC.set(k,L);return L;
+}
+// how high a ski slope's mountainside stands at (x,z), out in the open beside it (0 where there's none): from the
+// piste's height at the nearest point of its sides or back edge, falling SKI_FALL a block, roughened a little away from
+// the edge
+function skiFlank(x,z){
+  const L=skiNear(Math.floor(x/CELL),Math.floor(z/CELL));if(!L.length)return 0;let h=0;
+  for(const B of L){const U=x-B.ax*CELL,V=z-B.az*CELL,W=B.w*CELL,Ln=B.h*CELL;if(V<32)continue;
+    const du=Math.max(0,-U,U-W+1),dv=Math.max(0,V-Ln+1);if(!du&&!dv)continue;
+    const d=rlfLen(du,dv),p=skiP(skiTop(B).top,Math.min(V,Ln-1));if(p<=0)continue;
+    const f=p-d*SKI_FALL*(1+0.35*nzFbm(x,z,40,2,4471)*Math.min(1,d/12));if(f>h)h=f;}
+  return h;
+}
+// the ground's height above G inside the site: level across the front row, the piste up the rest, and over the last 16
+// blocks to its sides and back edge eased to the land just outside (plainsH's, the mountainside included): up into the
+// land's own mountains where they stand higher, and down where something there keeps the land low (fields, a wind
+// turbine), so there's never a cliff at its edge
+function skiGround(B,U,V,x,z){
+  if(V<32)return 0;
+  return skiEase(B,U,V,x,z,skiTop(B).top);
+}
+function skiEase(B,U,V,x,z,top){
+  const p=skiP(top,V),W=B.w*CELL,L=B.h*CELL,dl=U,dr=W-1-U,db=L-1-V,d=Math.min(dl,dr,db);
+  if(d>=16)return p;
+  const o=d===db?plainsH(x,z+db+1):d===dl?plainsH(x-dl-1,z):plainsH(x+dr+1,z);
+  return Math.round(o+(p-o)*nzSmooth(0,16,d));
+}
 function skiColumn(col,B,U,V,x,z){
-  const h=hash2(x*5+13,z*3+7),hs=skiH(V);col(G-1,STONE);col(G,SNOW);
+  const h=hash2(x*5+13,z*3+7),hs=skiGround(B,U,V,x,z),S=V>=34?skiTop(B):null;col(G-1,STONE);col(G,SNOW);
   for(let y=G;y<G+hs;y++)col(y,STONE);col(G+hs,SNOW);
   // the car park
   if(U>=60&&U<=92&&V>=4&&V<=24){col(G,ASPHALT);if((U-60)%5===0&&V>=6&&V<=11||(U-60)%5===0&&V>=17&&V<=22)col(G,LANE);return;}
   if(U>=72&&U<=75&&V<4){col(G,ASPHALT);return;}
   // the chairlift's stations: posts and a red roof over the bull wheel, bottom and top
-  for(const [v0,y0] of [[26,G],[116,G+skiH(120)]]){const dv=V-v0,du=U-70;if(dv<0||dv>8||Math.abs(du)>4)continue;
+  for(const [v0,y0] of [[26,G],[116,S?S.y0:G]]){const dv=V-v0,du=U-70;if(dv<0||dv>8||Math.abs(du)>4)continue;
     for(let y=G+hs+1;y<y0+1;y++)col(y,STONE);
     if(Math.abs(du)===4&&(dv===0||dv===8))for(let y=y0+1;y<=y0+5;y++)col(y,METAL);
     col(y0+6,PAINT_RED);if(Math.abs(du)<=1&&dv>=3&&dv<=5)col(y0+5,METAL);
     return;}
-  // the cables up and down, the chairs hanging from them, and the pylons every 16 blocks
-  if(V>=34&&V<=116){const yc=skiCab(V);
+  // the cables up and down (from the bottom station's wheel to the top one's), the chairs hanging from them, and the
+  // pylons every 16 blocks
+  if(V>=34&&V<=116){const yc=Math.max(G+5+Math.round((S.y0-G+1)*(V-32)/84),G+hs+4);   // (never into the ground, where the top's eased down)
     if(U===68||U===72){col(yc,METAL);if((V+(U===72?4:0))%8===0){col(yc-1,METAL);col(yc-2,PAINT_DARK);}}
     if((V-36)%16===0&&V>=44&&V<=108){if(U===70)for(let y=G+hs+1;y<yc;y++)col(y,METAL);if(U>=67&&U<=73)col(yc+1,METAL);}
     if(U>=67&&U<=73)return;}

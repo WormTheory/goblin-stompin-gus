@@ -10,24 +10,24 @@
 const FOES={
   thief:{name:'Thief',label:'Thief slain',tunic:0x18181c,pants:0x101012,hat:'bandana',hatc:0x0c0c0e,weapons:['dagger'],hp:3,spd:3.5,hitBy:'Stabbed by a thief',
     jobs:['Burglar','Cat burglar','Pickpocket','Fence','Safecracker','Lookout','Getaway runner','Second-storey man']},
-  prepper:{name:'Prepper',label:'Prepper killed',tunic:0x7a6a4a,pants:0x3a3020,hat:'cap',hatc:0x5a4a2a,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.6,hitBy:'Clubbed with a rifle butt',
+  prepper:{name:'Prepper',label:'Prepper slain',tunic:0x7a6a4a,pants:0x3a3020,hat:'cap',hatc:0x5a4a2a,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.6,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.7,cause:'Shot by a prepper'},bomb:{near:6,far:18,every:[7,11],cause:'Blown up by a grenade'},
     jobs:['Prepper','Doomsday prepper','Bunker quartermaster','Canned-goods hoarder','Off-grid survivalist','Water-filter enthusiast']},
-  militia:{name:'Militiaman',label:'Militiaman killed',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.8,hitBy:'Clubbed with a rifle butt',
+  militia:{name:'Militiaman',label:'Militiaman slain',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x3a4a22],hp:5,spd:2.8,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.55,cause:'Shot by the militia'},bomb:{near:6,far:24,every:[6,9],cause:'Blown up by a grenade'},
     jobs:['Militiaman','Weekend warrior','Self-styled colonel','Sentry','Rifleman','Camo enthusiast','Drill sergeant (unpaid)']},
   // (an airport's security officers, posted at the checkpoint in each terminal hall: no guns, but they'll tackle you)
-  security:{name:'Security officer',label:'Security officer down',tunic:0x2a3550,pants:0x1c2233,hat:'cap',hatc:0x1c2233,weapons:[],hp:4,spd:3.3,melee:{dmg:1,every:1.0,cause:'Tackled by airport security',w:'Fists'},
+  security:{name:'Security officer',label:'Security officer slain',tunic:0x2a3550,pants:0x1c2233,hat:'cap',hatc:0x1c2233,weapons:[],hp:4,spd:3.3,melee:{dmg:1,every:1.0,cause:'Tackled by airport security',w:'Fists'},
     jobs:['Airport security officer','Bag screener','Checkpoint supervisor','Behaviour detection officer','Security dog handler (no dog)']},
   // (the aircraft carrier's crew: see carrier-crew.js)
-  deckhand:{name:'Deckhand',label:'Deckhand killed',tunic:0xe0c020,pants:0x2a2e3a,hat:'cap',hatc:0xe0c020,weapons:[],hp:3,spd:3.4,melee:{dmg:1,every:1.0,cause:'Punched by a deckhand',w:'Fists'},
+  deckhand:{name:'Deckhand',label:'Deckhand slain',tunic:0xe0c020,pants:0x2a2e3a,hat:'cap',hatc:0xe0c020,weapons:[],hp:3,spd:3.4,melee:{dmg:1,every:1.0,cause:'Punched by a deckhand',w:'Fists'},
     jobs:['Aircraft handler','Catapult crewman','Plane captain','Fuel handler','Ordnanceman','Chock runner','Landing signal officer','Safety observer']},
-  sailor:{name:'Sailor',label:'Sailor killed',tunic:0x3a5a8a,pants:0x22324a,hat:'cap',hatc:0xeef0f2,weapons:['rifle'],hp:4,spd:3.0,hitBy:'Clubbed with a rifle butt',
+  sailor:{name:'Sailor',label:'Sailor slain',tunic:0x3a5a8a,pants:0x22324a,hat:'cap',hatc:0xeef0f2,weapons:['rifle'],hp:4,spd:3.0,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.7,cause:'Shot by a sailor'},jobs:['Seaman','Boatswain\'s mate','Machinist\'s mate','Cook','Radioman','Fire controlman','Gunner\'s mate','Yeoman']},
-  marine:{name:'Marine',label:'Marine killed',tunic:0x5a6a3a,pants:0x3a4428,hat:'hardhat',hatc:0x4a5630,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x2a2a2a],hp:6,spd:3.2,hitBy:'Clubbed with a rifle butt',
+  marine:{name:'Marine',label:'Marine slain',tunic:0x5a6a3a,pants:0x3a4428,hat:'hardhat',hatc:0x4a5630,weapons:['rifle','grenade'],held:[0.22,0.22,0.22,0x2a2a2a],hp:6,spd:3.2,hitBy:'Clubbed with a rifle butt',
     gun:{near:3,aim:0.5,cause:'Shot by a marine'},bomb:{near:6,far:20,every:[8,12],cause:'Blown up by a marine\'s grenade'},jobs:['Marine','Lance corporal','Sergeant of the guard','Sentry','Rifleman','Ship\'s guard']},
   // (the bases' soldiers, who crew the tanks and helicopters and come out of them on foot: see crews.js and carjack.js)
-  soldier:{name:'Soldier',label:'Soldier killed',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle'],pack:['grenade'],hp:5,spd:3.0,
+  soldier:{name:'Soldier',label:'Soldier slain',tunic:0x4a5a2a,pants:0x2a3018,hat:'hardhat',hatc:0x3a4a22,weapons:['rifle'],pack:['grenade'],hp:5,spd:3.0,
     hitBy:'Clubbed with a rifle butt',gun:{near:3,aim:0.5,cause:'Shot by a soldier'},jobs:['Tank crewman','Gunner','Driver','Corporal','Private first class','Helicopter pilot']}};
 const FOE_JIT=0.4;   // (see above: the most a shot comes later than the weapon's every)
 const foeMade={};

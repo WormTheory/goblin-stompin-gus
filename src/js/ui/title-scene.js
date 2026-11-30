@@ -142,11 +142,18 @@ function titleDraw(dt,w,h){
 
 // The loading screen (#boot) goes once something real has been drawn and the fonts are in, so the title never shows
 // half-made: no backdrop yet, or the menu in a stand-in font. (Fonts that never arrive, offline say, give up after 3 s.)
-let bootGone=false;
+// It's up again while a world is built (bootShow, from worldLoad in core/new-city.js), and goes with the first frame drawn
+// after that (bootLetGo).
+let bootGone=false,bootHeld=false;
+function bootShow(){
+  bootHeld=true;bootGone=false;const el=document.getElementById('boot');if(!el||!el.classList)return;
+  el.hidden=false;el.classList.add('again');el.classList.remove('gone');
+}
+function bootLetGo(){bootHeld=false;}
 function bootDone(){
-  if(bootGone)return;bootGone=true;
+  if(bootGone||bootHeld)return;bootGone=true;
   const el=document.getElementById('boot');if(!el||!el.classList)return;
-  const go=()=>{el.classList.add('gone');setTimeout(()=>{el.hidden=true;},400);};
+  const go=()=>{if(bootHeld)return;el.classList.add('gone');setTimeout(()=>{if(el.classList.contains('gone'))el.hidden=true;},400);};   // (not if it's been put up again meanwhile)
   const fr=document.fonts&&document.fonts.ready;
   if(!fr||!fr.then){go();return;}
   Promise.race([fr,new Promise(r=>setTimeout(r,3000))]).then(go,go);

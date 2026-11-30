@@ -240,10 +240,11 @@ function rlfAir(px,pz){const k=px*100003+pz;let L=RLF_AIR.get(k);if(L)return L;L
 // RLF.tun: left standing over a road or railway
 // (how far in from the water's edge the column plainsH is asking about is, on a block by the sea; 1e9 elsewhere)
 var RLF_SW=1e9;
-// the blocks within four of plot (px,pz) that aren't open plains or shore, as [dx,dz,...]: worked out once a plot
+// the blocks within four of plot (px,pz) that aren't open plains or shore, as [dx,dz,...]: worked out once a plot (a ski
+// slope's back rows count as open: its piste eases into the land round it, so the mountain comes right up to them)
 var RLF_SH=new Map();   // (var: worldCfgSet may clear it before this file has run)
 function rlfShut(px,pz){const k=px*100003+pz;let S=RLF_SH.get(k);if(S)return S;if(RLF_SH.size>40000)RLF_SH.clear();S=[];
-  for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)if((dx||dz)&&!LAND_OPEN(px+dx,pz+dz))S.push(dx,dz);
+  for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++)if((dx||dz)&&!LAND_OPEN(px+dx,pz+dz)&&!skiOpen(px+dx,pz+dz))S.push(dx,dz);
   RLF_SH.set(k,S);return S;}
 function reliefMask(x,z,px,pz,mtn,tot){
   let cap=mtn;RLF.cut=false;RLF.tun=false;RLF.ter=false;RLF.tw=false;

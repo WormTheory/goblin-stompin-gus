@@ -1016,11 +1016,11 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 #pause .tabs .ck[aria-selected="true"]{border-bottom-color:var(--ink)}
 #pause .tabs .cnt{display:inline-block;min-width:0;margin:0;padding:1px 8px 0;font:400 16px/1.2 var(--f-px);color:var(--paper);background:var(--tomato);border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:2px 2px 0 var(--ink);vertical-align:0}
 #pause .tabs .cnt:empty,#pause .tabs .cnt.zero{display:none}
-/* Patch notes and Dev: small tags in the card's bottom right corner */
-#pause .tabs .cornertag{position:absolute;bottom:16px;width:auto;height:auto;margin:0;padding:6px 10px 5px;font:400 17px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:#e9dccb;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:4px 4px 0 var(--ink);z-index:2}
-#pause .tabs #tabBtnDev{right:18px}
-#pause .tabs #tabBtnNotes{right:84px;background:var(--yolk)}
-#pause .tabs #tabBtnDev[hidden]+*,#pause .tabs #tabBtnNotes:has(+#tabBtnDev[hidden]){right:18px}
+/* Testing Environment, Patch notes and Dev: small tags along the card's bottom right corner */
+#pause .tabs .corners{position:absolute;bottom:16px;right:18px;display:flex;gap:10px;z-index:2}
+#pause .tabs .cornertag{position:static;width:auto;height:auto;margin:0;padding:6px 10px 5px;font:400 17px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:#e9dccb;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:4px 4px 0 var(--ink);z-index:2}
+#pause .tabs #tabBtnNotes{background:var(--yolk)}
+#pause .tabs .cornertag[hidden]{display:none}
 #pause .tabs .cornertag:focus-visible,#pause .tabs .cornertag.padfocus{outline:4px dashed var(--yolk)!important;outline-offset:3px!important;box-shadow:4px 4px 0 var(--ink)!important}
 /* the Game pane, behind the pause menu: the rampage card, then this game's own controls in a strip under it */
 .rampage{display:none}
@@ -1034,7 +1034,7 @@ body.calm .tmenu>.online,body.calm .tmenu>.confirm{animation:none!important}
 .pause:not(.title) .tmenu .ck,.pause:not(.title) .tmenu .tm2 .ck{width:auto;height:42px;font-size:19px;padding:4px 14px;flex:0 0 auto}
 .pause:not(.title) .tmenu .tm2,.pause:not(.title) #savePanel,.pause:not(.title) #confirm{display:none}   /* (View Worlds is the title screen's only; Settings is in the column on the left) */
 .pause:not(.title) .tmenu .online,.pause:not(.title) .tmenu .confirm{flex:1 1 100%}
-.pause:not(.title) .tws{flex:1 1 auto;border:0;padding:0;justify-content:flex-end;font-size:14px}
+.pause:not(.title) .tws{display:none}   /* (the Testing Environment tag in the corner has taken its place) */
 .pause:not(.title) .gamefoot{padding:0 190px 0 0}
 .pause.seat2 .tws b{display:none}
 .pause:not(.title) .card{overflow:visible}
@@ -1047,7 +1047,7 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 .rp-t{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-width:3px;box-shadow:4px 4px 0 var(--ink)}
 .rp-t span{font:700 15px var(--f-body);color:var(--ink)}
 .rp-t b{font:400 44px/1.05 var(--f-px);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t-gob{background:#d9f3b8}.t-score{background:#ffe9a8}.t-combo{background:#fde0d8}.t-cars{background:#d6ecfb}.t-bldg{background:#eadcf7}.t-razed{background:#ffd9b0}
+.t-gob{background:#d9f3b8}.t-score{background:#ffe9a8}.t-cars{background:#d6ecfb}.t-bldg{background:#eadcf7}.t-razed{background:#ffd9b0}
 .card .rp-note{margin:0;font:400 16px/1.4 var(--f-body);color:var(--ink)}
 .rp-note:empty{display:none}
 /* (the rampage card shrinks with the window so it fits beside the column without scrolling; if a very small window
@@ -1068,6 +1068,8 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
   .pause:not(.title).home #tabGame{grid-row:2;grid-column:1}
   #pause .tabs .ck{width:auto;flex:1 1 30%;height:42px;font-size:19px}#pause .tabs .ck.tresume{flex-basis:100%;height:52px}
   .pause:not(.title) .card{height:calc(100vh - 160px)}
+  .pause:not(.title).home #tabGame{padding-bottom:58px}   /* (room to scroll the last tiles clear of the corner tags) */
+  #pause .tabs .corners{right:12px;bottom:12px;gap:8px}#pause .tabs .cornertag{font-size:14px;padding:5px 7px 4px;white-space:nowrap}
 }
 /* a screen opened from the menu: slides in, the menu's buttons gone off to the left */
 .subhead h2{color:var(--paper)}
@@ -1261,15 +1263,14 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 .hpbox .meter.tired .mfill{background-color:#c98a4e}
 .view .who{font:400 20px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);background:var(--gus);padding:4px 10px 3px;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:3px 3px 0 var(--ink);text-shadow:none;transform:rotate(-3deg)}
 .view .who.p2{background:var(--pink);color:var(--ink);transform:rotate(3deg)}
-/* the stomp meter: a little paper bar while charging, and a shout once it's full */
+/* the stomp meter: a little paper bar while charging, FULL in yolk once it's full */
 .sbar{width:150px;height:14px;background:#fff;border:3px solid var(--ink);border-radius:8px 10px 7px 11px;box-sizing:border-box}
 .sbar .tick{background:var(--ink);opacity:.5}
 .slv{font:400 22px/1 var(--f-px);letter-spacing:.5px;min-width:0;color:var(--paper);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink)}
 .smeter.lv0 .mfill{background:var(--biscuit)}
 .smeter.lv1 .mfill{background:#f08a3a}.smeter.lv1 .slv{color:var(--biscuit)}
 .smeter.lv2 .mfill{background:var(--yolk)}.smeter.lv2 .sbar{box-shadow:none}
-.smeter.lv2 .slv{color:var(--yolk);font-size:32px;transform:rotate(-4deg);animation:shoutIn .28s ease-out,hudThrob .7s .28s ease-in-out infinite;text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),0 6px var(--ink)}
-@keyframes shoutIn{0%{transform:rotate(-4deg) scale(.4);opacity:0}60%{transform:rotate(-4deg) scale(1.25);opacity:1}100%{transform:rotate(-4deg) scale(1)}}
+.smeter.lv2 .slv{color:var(--yolk)}
 /* the controls hint, and the pickup line under the bar */
 .hint{font:600 14px var(--f-body);color:var(--ink);background:var(--paper);padding:6px 12px;border:3px solid var(--ink);border-radius:var(--wobs);box-shadow:3px 3px 0 var(--ink)}
 .label{font:400 22px/1.1 var(--f-px);letter-spacing:.5px;color:var(--paper);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink)}
@@ -1326,20 +1327,9 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 .join{font:400 26px/1.1 var(--f-px);letter-spacing:.5px;color:var(--paper);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink);background:rgba(43,27,46,.4)}
 .divider{background:var(--ink)}
 /* split screen: everything a size down, so two of them fit */
-@media (prefers-reduced-motion:reduce){.readout i,.smeter.lv2 .slv{animation:none}}
-.smeter.quiet.lv2 .slv{font-size:22px;transform:none;animation:none;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),0 4px var(--ink)}
+@media (prefers-reduced-motion:reduce){.readout i{animation:none}}
 
-/* ================= UI overhaul: game feel (combo, pop-ups, the wreck feed, the City wrecked card) ================= */
-/* the combo: a paper card under the score, the count in tomato, its name, a draining bar and what it does to the score */
-.combo{position:absolute;left:max(20px,env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:5px;padding:7px 14px 9px;min-width:190px;box-sizing:border-box;color:var(--ink);background-color:var(--paper);background-image:var(--dither);background-size:6px 6px;border:4px solid var(--ink);border-radius:var(--wob);box-shadow:5px 5px 0 var(--ink);transform-origin:20% 50%;pointer-events:none}
-.view.tl .combo{top:calc(96px + env(safe-area-inset-top,0px))}
-.combo .cb1{display:flex;align-items:baseline;gap:10px}
-.combo .cbn{font:400 44px/1 var(--f-px);letter-spacing:1px;color:var(--tomato);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),0 4px var(--ink)}
-.combo .cbm{font:400 21px/1 var(--f-px);letter-spacing:.5px;text-transform:uppercase}
-.combo .cbbar{height:10px;border:3px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
-.combo .cbbar i{display:block;height:100%;width:100%;background:var(--yolk)}
-.combo .cbx{font:700 12px/1 var(--f-body);color:#5e4b60}
-.combo.bump{animation:cbBump .3s ease-out}
+/* ================= UI overhaul: game feel (pop-ups, the wreck feed, the City wrecked card) ================= */
 @keyframes cbBump{0%{transform:scale(1)}35%{transform:rotate(-3deg) scale(1.12)}100%{transform:scale(1)}}
 /* the wreck feed: stickers stacked top right, newest on top */
 .feed{position:absolute;right:max(20px,env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));width:min(270px,46%);display:flex;flex-direction:column;gap:8px;pointer-events:none}
@@ -1373,14 +1363,12 @@ body:has(#pause:not([hidden])) .placeBanner{display:none}
 /* (and on a short screen a vehicle's controls column stands on it rather than in the middle of the side) */
 @container hud (max-height:800px){.view:has(.wreck:not([hidden])) .dkeys{top:auto;bottom:calc(64px + var(--mm,160px) + env(safe-area-inset-bottom,0px));transform:none;max-height:calc(100% - 104px - var(--mm,160px));overflow:hidden}
   .view:has(.wreck.wk2:not([hidden])) .dkeys{bottom:calc(84px + var(--mm,160px) + env(safe-area-inset-bottom,0px));max-height:calc(100% - 124px - var(--mm,160px))}}
-/* pop-ups: points (yolk), damage (tomato), shouts (paper), a combo milestone (big, in the middle of the view) */
+/* pop-ups: points (yolk), damage (tomato) */
 .pops{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
 .pop{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform,opacity;font:400 30px/1 var(--f-px);letter-spacing:.5px;color:var(--yolk);text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink),0 4px var(--ink)}
 .pop.dmg{font-size:26px;color:var(--tomato)}
-.pop.shout{font-size:36px;color:var(--paper);text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),0 6px var(--ink)}
-.pop.mile{font-size:clamp(34px,5.5vw,64px);color:var(--yolk);text-transform:uppercase;text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),3px 3px var(--ink),-3px 3px var(--ink),3px -3px var(--ink),-3px -3px var(--ink),0 7px var(--ink),3px 7px var(--ink),-3px 7px var(--ink)}
 body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hidden}
-@media (prefers-reduced-motion:reduce){.combo.bump,.feed .lbl,.feed .lbl.bump{animation:none}}
+@media (prefers-reduced-motion:reduce){.feed .lbl,.feed .lbl.bump{animation:none}}
 /* the Controls screen's Players section (ui/seats.js): each input with its Player 1 / Player 2 switch, lit while it's used */
 .seats h2{display:flex;align-items:center;justify-content:space-between}
 .seatauto{padding:3px 10px}
@@ -1404,6 +1392,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
   .pause:not(.title).home #tabGame{grid-row:2;grid-column:1}
   #pause .tabs .ck{width:auto;flex:1 1 30%;height:42px;font-size:19px}#pause .tabs .ck.tresume{flex-basis:100%;height:52px}
   .cs-row{grid-template-columns:repeat(2,minmax(0,1fr))}.cs-card{min-height:0}
+  .pause:not(.title).home #tabGame{padding-bottom:58px}
 }
 @container pmenu (max-width:780px){.card{grid-template-columns:1fr;padding:20px}}
 /* the other player's menu, still, while this one's live (menuSnap) */
@@ -1413,6 +1402,7 @@ body.attitle .pops,body:has(#pause:not([hidden]):not(.half)) .pops{visibility:hi
    nothing half-made shows first; if the script never gets that far it gives up by itself after 30 s */
 #boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--ink);transition:opacity .3s;animation:bootGiveUp 0s 30s forwards}
 #boot.gone{opacity:0;pointer-events:none}
+#boot.again{animation:none}   /* (up again while a world's built: no giving up by itself, as it did at launch) */
 #boot i{display:block;width:min(260px,60vw);height:18px;border:4px solid var(--paper);border-radius:9px 12px 8px 13px;background:repeating-linear-gradient(-45deg,var(--yolk) 0 12px,#e0a92a 12px 24px);background-size:34px 34px;animation:bootBar .7s linear infinite}
 @keyframes bootBar{to{background-position:34px 0}}
 @keyframes bootGiveUp{to{opacity:0;visibility:hidden}}

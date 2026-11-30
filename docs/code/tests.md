@@ -11,9 +11,12 @@ node trafficaudit.js 90    # stopped cars, longest queue and stuck cars at ramps
 node shoreaudit.js         # straight cut-offs along block edges, sea bed depth jumps
 node streetaudit.js        # trees in streets, block lines through corner bends, unmarked town ramps, barrier jogs at ramp feet
 node joinaudit.js 9 30     # drives every lane from the blocks: road missing or blocked, highway ends not joined to streets
+node railhw.js             # every railway/highway crossing within 9,000 blocks: nothing on the track, no stub of crash barrier beside it, no rail truss in the lanes, no motorway ramp holed over a line (fails if so; RANGE= to change)
 node rampaudit.js 45       # Gus walked and sprinted up and down each ramp kind, then every car on a slope: airborne frames, steps, jerk
 node themeaudit.js 300     # whether each theme park is whole: all 64 blocks park, the coaster's track, the wheel's legs, the carousel
 node sitecount.js 200      # how many of each big site land within that many plots of the middle
+node bigsiteaudit.js 160   # whether each big site is whole: its plots built as it (not the sea's or a river's), and no column of it changed by the land's relief (fails if any)
+node skiaudit.js 1200      # the ski slopes: how many, the piste's top, and the steps over 4 where its ground meets the land outside (fails over 2%)
 node stairaudit.js 160     # which buildings with more than one floor still have no stairs
 node signcount.js 150      # how many signs each kind of building carries
 node wcaudit.js 150        # which buildings have no bathroom, floor by floor (`wcRooms` places them)
@@ -69,6 +72,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
 
 - **Core suites:**
   - smoke (boot, chunk gen timing, no errors)
+  - noworld (the title with no world built, Play builds it behind the loading screen, Quit to title and Play again carries on)
   - assets (every file in src/assets passes its check and keeps its layout, the game's tables match the files, weapon hitboxes against hurtboxes, the editor's live preview, the light vehicles' files and rider clips)
   - maptest / maptest_sea (world gen sanity)
   - spawnt (spawn point)
@@ -93,6 +97,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
   - wfperf: what a big leak costs: an aquarium-sized tank holed in a closed hall, timed frame by frame for 25 s in spring and in winter, with the water's own time, the depths shown changing (per 5 s) and the chunk rebuilds it asked for. Measurements only
   - floatdebris: rubble lying on a building that then collapses under it is gone from the edits too, so a chunk made afresh has none of it floating (every line should say `made afresh 0`)
   - desolate: a town wiped out (every building destroyed) is left empty: from its middle, no traffic, parked cars, police, services, goblins, townsfolk or staff; out on a road into it, no route car heading in (`KIND=` picks the kind of place)
+  - destcount: what counts towards a building being destroyed: an arena and an aquarium knocked down to their floors count as destroyed and half down don't, a stadium the same (and shows ruined on the map), and the big university's buildings don't overlap (always seed 4)
   - falldir: which way a collapsing building falls, from its outer walls (`SC=stairs` should all drop straight, `SC=east` and `SC=eastwall` all tip 1.00,0.00)
   - bob: rocket pose
   - rollt / rollw / lockroll: roll
@@ -152,6 +157,7 @@ It renders in software, so the picture is right but the frame rate says nothing 
   - propaudit: props per kind of structure (count and per thousand square blocks), to find bare ones
   - campfire: campfires only burn someone standing on the wood (Gus, goblins, cultists by the altar), and campsite motorhomes park and can be wrecked
   - obt: obituary preview
+  - obitt: the obituary's lines: every death cause with no killer, a player, an NPC with a job and the dead one themselves; real deaths for Gus, Gertie, Gnash and Grizzle (goblins they nuke or kill, their own grenade and nuke, a goblin's blade, a fall)
   - proft: the profiler: nothing timed while it's off, every system's names timed on, a slow frame caught with what was happening (a blast, a crater, the name that was slow), a frame's systems adding up to its CPU time, off again
   - chat: online chat and voice: a line typed by a guest reaches the host and back, typed keys never move the hippo, length, plain text, rate limits, the Options switches; with voice off no microphone, AudioContext or audio track; voice on at both ends, push to talk, My voice's volume, Others' voice off and on, a refused microphone, My voice off, voice off letting it all go
   - sndlist: the debug Sound list names each sound itself (tank fire, dry-fire click, reload, helicopter gun, rocket and rotor, blocks breaking), and no name sticks to the sounds after it

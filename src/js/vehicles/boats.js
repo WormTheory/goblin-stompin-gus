@@ -320,7 +320,7 @@ function animalHit(A,n,dir){
   if(A.hp>0)return;
   A.dead=true;A.deadT=0;A.pr.alive=false;A.vy=h>0.05?5:2;A.fy=y;A.fall=Math.random()<.5?1:-1;wrecked[A.wk]=1;save();
   reportNews(A.x,A.z,'killing');
-  if(BLAME!=='acc'){reportCrime(A.x,A.z);award(I.pts,I.name+' killed',A.x,y+I.hy+0.5,A.z);}
+  if(BLAME!=='acc'){reportCrime(A.x,A.z);award(I.pts,I.name+' poached',A.x,y+I.hy+0.5,A.z);}
   tone('sawtooth',620,110,0.45,0.1);splat(A.x,A.z,y+0.5,0.3+I.hx*0.5);
 }
 // (a dead one's thrown by the blow, keels over on its side, and lies where it lands)

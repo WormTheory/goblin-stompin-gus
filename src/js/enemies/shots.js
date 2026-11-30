@@ -39,7 +39,7 @@ function updateFireballs(dt){
         const hx=F.pos.x-p.pos.x,hz=F.pos.z-p.pos.z,hy=F.pos.y-p.pos.y;
         if(hx*hx+hz*hz<B.r*B.r&&hy>-0.3&&hy<2.4){shotPlayer(p,W.dmg,F.pos.clone(),h(),F.cause,F.by);done=true;break;}}}
       else{for(const g of goblins){if(g.state!=='chase'||!g.root.visible||!(g.hp>0))continue;const hx=F.pos.x-g.pos.x,hz=F.pos.z-g.pos.z,hy=F.pos.y-g.pos.y;
-          if(hx*hx+hz*hz<B.rg*B.rg&&hy>-0.3&&hy<1.6){damageGoblin(g,W.dmg,F.pos.clone(),h(),F.cause);done=true;break;}}
+          if(hx*hx+hz*hz<B.rg*B.rg&&hy>-0.3&&hy<1.6){withHitBy(pl,()=>damageGoblin(g,W.dmg,F.pos.clone(),h(),F.cause));done=true;break;}}
         if(!done)for(const q of pvpFoes(pl)){const r=q.gob?B.rg:B.r,hx=F.pos.x-q.pos.x,hz=F.pos.z-q.pos.z,hy=F.pos.y-q.pos.y;
           if(hx*hx+hz*hz<r*r&&hy>-0.3&&hy<(q.gob?1.6:2.4)){pvpHurt(pl,q,W.dmg,F.pos.clone(),h(),W.player.pvp,{cd:0});done=true;break;}}}
       // (a vehicle in its way takes it as a round's worth: VEH_SHOT_K times the damage, through the blast's harm)
@@ -109,10 +109,10 @@ function foeBoom(x,y,z,R,dmg,cause,by,crush,vd,own){
   smoke(x,y+0.5,z,6+Math.round(R*2),0x2e2e2e);puff(x,y,z,8,0xff8a2a,0.6);
   if(audio){noise(0.7,0.5,500,'lowpass');tone('sawtooth',90,24,0.7,0.16);}addShake(0.25+R*0.08,x,z,R*8);
   for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-x,dz=q.pos.z-z,dy=q.pos.y+1-y,d3=Math.hypot(dx,dz,dy);if(d3>R)continue;
-    // (by, for a player's shot with PvP on, is that player: see pvpBy. Their own blast isn't blamed on them)
-    const h=Math.hypot(dx,dz)||1,pk=by&&by.pvp,alive=q.state!=='dead';damagePlayer(q,Math.max(1,Math.round(dmg*(1-0.6*d3/R))),new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.6,dz/h),cause,pk===q?undefined:by);
+    // (by, for a player's shot, names that player: see pvpBy. Their own blast is put down as their own doing: recordHippoObit)
+    const h=Math.hypot(dx,dz)||1,pk=by&&by.pvp,alive=q.state!=='dead';damagePlayer(q,Math.max(1,Math.round(dmg*(1-0.6*d3/R))),new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.6,dz/h),cause,by);
     if(pk&&pk!==q&&alive&&q.state==='dead')pvpKilled(pk,q);}
-  hitGoblins(x,z,R,dmg,cause,y);vehBlast(x,y,z,R*1.15,vd??dmg*6,own);mineArea(x,z,R,y,by);knockAt(x,y,z,R);   // (and any landmine it reaches goes up too; fixtures and props go over)
+  withHitBy(by&&by.pl,()=>hitGoblins(x,z,R,dmg,cause,y));vehBlast(x,y,z,R*1.15,vd??dmg*6,own);mineArea(x,z,R,y,by);knockAt(x,y,z,R);   // (and any landmine it reaches goes up too; fixtures and props go over)
   if(crush)crushBall(x,y,z,crush);
 }
 // (a guest online runs this alone: its tracers fade on their own, and the host's shells are shown it from the snapshots)

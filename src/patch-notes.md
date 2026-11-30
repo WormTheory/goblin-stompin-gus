@@ -17,6 +17,7 @@
 - The Noise view's Rivers map marks where rivers and streams really rise once you zoom in, its Towns map also shows where places come out smaller (in rugged country, and in biomes with smaller towns), and pointing at the Land map tells you how far above or below the sea it is. Height draws about three times faster zoomed far out.
 - The World Generator loads a new seed or new settings without loading the game again, so changes show up sooner, and it fits better on a phone.
 - The World Generator's Copy settings copies the seed and every setting as one code, and New world's Paste settings (or pasting into its box) makes that exact world. The World Generator can also set where you start: type X and Z under Spawn, or press Pick and click the map. Gus and Gertie both start there.
+- The World Generator no longer slows to a crawl or crashes when you zoom far out. It stays smooth at every zoom, keeps its memory in check however much of the world you look at, and fills in settlements, bases and rivers about half again as fast.
 
 ### Territories
 
@@ -33,6 +34,10 @@
 - The land behind a rocky headland rises into the hills inland, instead of lying flat behind it.
 - The pause map marks stone arches, waterfalls and landmarks you've explored, and colours natural shores by kind: sandy shores, shingle, ice shelves, mangroves, red sand, cliffs and headlands, and fjords. Each has an entry in the key. The World Generator's Map has the same, as its Wonders and Coasts layers.
 - Out in the far view, the oil fields, peat diggings, research stations, safari lodges, stilt villages and ski slopes look like themselves (the rigs and tanks, the trenches, the radar dome and mast, the tents and waterhole, the huts over the water, the piste and its lift) rather than plain patches of ground.
+- Farmland looks like itself in the far view as well: fields show their rows of crops on brown soil, orchards their little trees, with the fences round them, and they turn with the seasons as they do up close. They used to be flat green patches that changed into fields as you reached them.
+- The far view matches what's really there in many more places. Airports show their runways and car parks, army bases their parade grounds and yards, quarries their pit, truck stops their forecourt and canopy, the town dump its heaps, and every country site its ground. In towns, lawns, back gardens, car parks, alleys and the big sites' grounds show from afar instead of plain pavement. Open country has its flowers, bushes and boulders, lakes and the sea are the colour they are up close, and the thin pale line where the far view began is gone.
+- Ski slopes sit on a mountain now: the piste runs up its face, the mountainside falls away from it on every side and runs into any mountains round it, instead of a wedge of snow that ended in sheer cliffs. They're only built where there's room for that, and never two side by side.
+- Big buildings in town (malls, zoos, arenas, schools, factories, superstores and the rest) are no longer planned partly over the sea, which left them with a piece missing, or nearly all of one under the waves.
 - Biomes blend into each other now: where two meet, patches of each mix across a wide band instead of meeting at a sharp line or in a speckle of single blocks, and the grass and leaves change colour gradually across it, in the far view too.
 - Farms, compounds, bases and other sites out in the country no longer sit in a pit below the hills with cliffs all round them: they're only built where the land round them is low enough to meet them gently.
 - Where one kind of ground meets another (grass and sand, sand and red sand, dirt and snow), their colours fade into each other over some fifty blocks instead of stopping at a block's edge.
@@ -83,6 +88,8 @@
 - Delete any world, the one you're playing too (you're asked first, and the world you played most lately loads in its place, or a new one if there are none left). Your current world is named World 1; a world made from a seed typed as words takes those words as its name.
 - Under New world, Import and Export: Export saves the world picked in the list as a file; Import opens a save file and adds it to the list (in Chrome and Edge the game keeps saving to that file; elsewhere it's taken in as a world of its own in the browser).
 - The picked world's Play sits inside its box, and each world has a small red X to delete it. For a save file, the question that follows offers Delete (from your computer, where the browser allows it) or Forget (off the list, the file kept).
+- The game opens straight onto the title screen without building a world first, so it starts quicker. A world is only built when you press its Play (or New world's Play), behind a loading screen.
+- A brand-new world is saved as soon as it's made, so reloading the game before you've smashed anything brings back the same world instead of a different one.
 - This replaces the menu's New world button and the Browser save / Local save switch.
 - Save now is gone from the pause menu: the game keeps saving by itself as you play.
 - Save files are packed now, to about a sixth of the size, so a long rampage's world that had grown past 20 MB fits in a few. Saving to and opening a big file is quicker and more reliable, and the game no longer piles up copies of a big world waiting to be written. Older save files still open.
@@ -95,6 +102,10 @@
 - Both players can be in their menus at once, and only then does the game pause.
 - With Second window, player two's pause menu opens full size in their own window.
 - Player two's pause menu has Leave game: player two drops out and player one carries on alone.
+- Pressing Esc opens the pause menu straight away, without the short wait it used to have.
+- The pause menu has a Testing Environment button in its bottom corner, beside Patch notes, in place of the Workshop line.
+- The menus' button prompts say Select for the button that presses what's highlighted, instead of Select on one and Pick on another, and no longer show a Play prompt on the title screen, where Start does nothing.
+- Patch notes opened from the title screen stay put: LB / RB (Q / E) no longer jump from there to other screens.
 
 ### Hardware acceleration
 
@@ -104,12 +115,33 @@
 
 - The title screen's bottom bar is cleaner: the button prompts, the controller note and the world seed line are gone, and the version in the corner reads GSG v0.5.1.
 
+### Combos and shouts are gone
+
+- The combo system is gone: no combo counter or score multiplier, no milestone names, and no Best combo in the pause menu. Every kill and smash is worth its own points.
+- Shouts are gone too, along with their switch in Options: no more SPLAT!, CHOMP! and friends over flattened goblins, and a fully charged stomp just says FULL.
+
+### A quieter feed
+
+- Kills in the feed all read "slain" now (Goblin slain, Civilian slain, Soldier slain and so on), a car blown up reads Car destroyed or Police car destroyed, and a zoo animal reads poached. Buildings vaporised by a nuke or a meltdown no longer give points (they still count as demolished).
+- Most of the other feed messages are gone, among them Out of breath, Burning!, the edge of the world, being run down, a car coming for you, and the vehicle messages (siren, cruise, gear, autopilot, anchor, sandbags, reverser, derailed and the like). The controls and sounds are unchanged.
+- When player two joins as a goblin, the feed names them properly instead of saying Gertie joined.
+
+### Obituary
+
+- The obituary names the character who's actually being played. Kills by Grizzle and Gnash were put down to Gertie and Gus.
+- Causes of death read as one sentence, with the killer worked in: "Nuked by Grizzle" rather than "Nuked by a goblin by Gertie", "Blown up by Gus's grenade", "Stabbed by Snik Mudwhistle (guard)".
+- A goblin is credited to the player whose attack killed it, not whoever was standing nearest, and that player gets the points.
+- Blown up by your own grenade, mine or nuke? The obituary says so ("Nuked by himself"), PvP or not.
+- Goblins hit by trains, boats, planes and tanks no longer die "in a traffic accident".
+
 ### The world
 
 - The world is made of continents and oceans now, about half land and half sea. Before, one side of the world was all ocean and the other all land. Now there are big continents and smaller ones, seas and oceans between them, island chains off their coasts and the odd group of islands far out at sea.
 - The sea is shallow over the continental shelf near the coast and deep out in the open ocean.
 - Continents have bold, solid coastlines, with big peninsulas, bays and gulfs. Island chains off the coasts are made of whole, rounded islands, with the sea bed rising smoothly round each one.
 - You now always start on a continent, never on an island off one.
+- Where a railway crosses a highway, the highway's crash barriers now open for the track, so trains no longer pass straight through them, and no motorway pillar stands on a line running underneath.
+- Where a railway crosses a highway on the highway's own bridge over a river, the rail's steel truss now stops either side of the road instead of standing across the lanes, and a railway passing under a motorway's ramp no longer cuts a hole in the ramp's road.
 - The World Generator zooms out more than ten times further, far enough to see whole continents and oceans. Far out it shows just the land, the sea and the capital; settlements, bases and rivers come back as you zoom in, and markers that would pile on top of each other are thinned out.
 - The World Generator has Land & sea sliders: how much land there is, how big the continents are, how rough their coastlines, how many ocean channels cut through them and how many island chains lie offshore. The settings go in the page's address, so a world can be shared as you've shaped it. Island size makes the islands in a chain bigger and fewer, with fewer tiny specks between them. The game's own worlds are unchanged.
 - This makes a new world, so a saved city starts afresh.
@@ -395,6 +427,11 @@
 - The minimap's arrow now shows which way you're facing while you're in a vehicle.
 - The airliners have their windows and coloured stripe back.
 - Online, a guest aiming up or down reaches the host again, so their shots go where they're looking rather than straight out level.
+- Stadiums can be destroyed now. Smash their stands, the walls and roof behind them and the floodlight masts; the pitch doesn't count.
+- Sports arenas count as destroyed once their walls, dome and stands are down, without having to dig up the floor as well.
+- Aquariums no longer count their tanks' water, which can't be knocked out, so they no longer need most of their floor torn up before they count as destroyed.
+- On the biggest universities, the library no longer runs into the gym and the science block, which left a corner of each cut off and half the science block's dome missing, so neither could ever count as destroyed.
+- Where one building overlaps another (an armory's corner turrets over its drill hall), the hidden part no longer counts towards how much of the building is left.
 
 ### Lighting
 

@@ -58,7 +58,7 @@ function hearthBurn(H,dt){
   // burns whoever's right in it: their middle within a little over half a block of the wood's, at the wood's height
   H.hurt-=dt;if(H.hurt>0)return;H.hurt=0.9;
   for(const q of players){if(!q.active||q.state==='dead'||q.drv)continue;const dx=q.pos.x-H.x,dz=q.pos.z-H.z,dy=q.pos.y-H.y;
-    if(Math.hypot(dx,dz)<HEARTH_HURT&&dy>-0.6&&dy<1.6){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');flashLabel('Burning!',q);}}
+    if(Math.hypot(dx,dz)<HEARTH_HURT&&dy>-0.6&&dy<1.6){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');}}
   for(const g of goblins){if(g.state!=='chase')continue;const dx=g.pos.x-H.x,dz=g.pos.z-H.z,dy=g.pos.y-H.y,d=Math.hypot(dx,dz);
     if(d<HEARTH_HURT&&dy>-0.6&&dy<1.6)damageGoblin(g,1,new V3(g.pos.x,g.pos.y+0.8,g.pos.z),new V3(dx/(d||1),0.6,dz/(d||1)),H.why);}
 }
@@ -99,7 +99,7 @@ function updateFires(dt){
       // burns whoever stands in it (and goblins)
       F.hurt-=dt;
       if(F.hurt<=0&&k>0.3){F.hurt=0.9;
-        for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-F.x,dz=q.pos.z-F.z,dy=q.pos.y-F.y;if(Math.hypot(dx,dz)<R*0.85&&dy>-1.5&&dy<2.5){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');flashLabel('Burning!',q);}}
+        for(const q of players){if(!q.active||q.state==='dead')continue;const dx=q.pos.x-F.x,dz=q.pos.z-F.z,dy=q.pos.y-F.y;if(Math.hypot(dx,dz)<R*0.85&&dy>-1.5&&dy<2.5){const d=Math.hypot(dx,dz)||1;damagePlayer(q,1,new V3(q.pos.x,q.pos.y+0.6,q.pos.z),new V3(dx/d*0.4,0.5,dz/d*0.4),'Burned to death');}}
         withBlame(F.blame,()=>hitGoblins(F.x,F.z,R*0.85,1,'Burned in the wreckage',F.y));}
     }
     // (a very thick plume puts out bigger puffs rather than ever more of them)

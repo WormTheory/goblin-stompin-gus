@@ -5,8 +5,7 @@ function worldEdgeTick(){
   for(const p of players){if(!p.active||!(p.pos.x<SHIP_X0))continue;   // (aboard a ship, in its pocket: that's a place of its own)
     const x=p.pos.x,z=p.pos.z;if(!isFinite(x)||!isFinite(z)||Math.abs(x)<=WORLD_EDGE&&Math.abs(z)<=WORLD_EDGE)continue;
     if(p.drv)drvExit(p);
-    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;
-    const t=performance.now();if(!(t-p.edgeSaid<5000)){p.edgeSaid=t;flashLabel('The edge of the world',p);}}
+    p.pos.x=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.x));p.pos.z=Math.max(-WORLD_EDGE,Math.min(WORLD_EDGE,p.pos.z));p.mvx=p.mvz=0;}
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now();
@@ -111,7 +110,7 @@ function frame(now,bg){
   finally{collInFrame=false;if(!bg)requestAnimationFrame(frame);}   // (bg: nobody's looking, and the browser has stopped giving this tab frames)
 }
 function frame0(now,bg){   // (bg: a tab in the background while online, kept going by netBgClock without being drawn)
-  if(warmT<2&&++warmT===2)warmShaders();
+  if(worldOn&&warmT<2&&++warmT===2)warmShaders();   // (worldStart does it itself, behind the loading screen)
   madeNow=0;profBegin(now);
   fpsTick((now-last)/1000);safe('sound list',sndTick);
   frameMs+=(Math.min(100,Math.max(0,now-last))-frameMs)*0.05;   // (how long frames have been taking lately)
@@ -122,6 +121,8 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   if(TS.search)safe('tenv',tenvTick);
   readInputs(dt);
   safe('net',()=>netTick(now,dt));   // (online: a guest's controls into its seat on the host; a guest's own sent on)
+  // (no world built yet, before Play: the title screen and its menu, nothing else. See worldStart, core/new-city.js)
+  if(!worldOn){promptTick(dt);if(bg)return;safe('title',()=>titleDraw(dt,innerWidth,innerHeight));profEnd();bootDone();return;}
   // (online the city never stops for one player's menu: the others are still playing; nor in split screen, where a
   // menu is over its own half)
   playing=(!menuOpen||menuHalfOn())&&players.some(p=>p.active&&!p.paused)||netHost()&&NET.guests.size>0||netGuest()&&NET.joined;
@@ -129,7 +130,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   // game time: scaled by the debug speed (0 when paused, or one 60th of a second for a single step), and cut
   // into short steps so a fast setting doesn't make things tunnel through walls
   // Paused (the menu open, or every hippo paused in co-op) the city stops dead, the same as the debug menu's Stop
-  // time: nothing falls, burns, drives or ticks on. (Before the first game the title screen's city keeps going.)
+  // time: nothing falls, burns, drives or ticks on. (Before the first game a city that's built already, the Testing Environment's say, keeps going behind the title screen.)
   const held=begun&&!playing;
   let gdt=held?0:dt*gameSpeed();if(DT.paused&&DT.step&&!held){gdt=1/60;DT.step=false;}
   // time stopped (or the game speed at 0): the sound stops too, and picks up again where it was
@@ -139,7 +140,7 @@ function frame0(now,bg){   // (bg: a tab in the background while online, kept go
   for(let sI=0;sI<nSub;sI++){
     if(netG){netGuestStep(sdt,sI===0);continue;}   // (a guest online: the host's game does the playing, see net/net-sync.js)
     if(sI>0)for(const p of players){const I=p.in;I.jumpPress=I.bitePress=I.lockPress=I.chargePress=I.dashPress=I.sprintPress=false;for(const k of CTX_PRESS)I[k]=false;}
-    for(const p of players){DBG_WHO='p';safe('player',()=>updatePlayer(p,sdt));DBG_WHO='n';}
+    for(const p of players){DBG_WHO='p';safe('player',()=>withHitBy(p,()=>updatePlayer(p,sdt)));DBG_WHO='n';}   // (a goblin killed in a player's turn is theirs, for the obituary and the points)
     safe('edge',worldEdgeTick);
     safe('goblins',()=>updateGoblins(sdt));safe('fireballs',()=>{updateFireballs(sdt);updateShots(sdt);updateMines(sdt);gobPickups(sdt);});safe('cars',()=>updateCars(sdt));safe('stations',()=>updateStations(sdt));safe('services',()=>updateServices(sdt));
     safe('traffic',()=>updateTraffic(sdt));safe('farmlift',()=>farmLiftPost(sdt));safe('ships',shipCrossAll);for(const p of players)if(p.drv)safe('drive',()=>drvSeat(p));for(const p of players)if(p.vcl&&p.state==='climb')safe('vpin',()=>vRepin(p));safe('spikes',()=>updateSpikes(sdt));safe('weather',()=>updateWeather(sdt));safe('sky',()=>updateSky(sdt));

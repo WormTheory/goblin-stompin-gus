@@ -196,7 +196,6 @@ function bbTick(dt){
 function bbEnd(J,host){
   BB.jobs.splice(BB.jobs.indexOf(J),1);J.done=true;
   for(const k of J.pend){const e=J.byK.get(k);bbPrune(J.C,e.cx,e.cz);}J.pend.clear();   // (anything left over: chunks never loaded)
-  if(host&&J.nVap&&J.fresh)award(J.nVap*400,'Town flattened',J.C.x,J.C.y+6,J.C.z);
   farDirty=true;destroyVer++;if(host)save();
 }
 // the plots the ring has reached: their buildings sorted into vaporised (wholly inside the flattened zone: gone, counted
@@ -214,7 +213,10 @@ function bbPlots(J,host){
       if(far*1.07<K.rf){J.vap.add(key);
         if(!(collapses[key]<=L)){collapses[key]=Math.min(collapses[key]??1e9,L);try{if(netGuest())NET_COLL.set(key,collapses[key]);}catch(e){}}
         if(host){J.nVap++;rampBldg(key);J.dq.push({b,px:ax,pz:az,key});}}
-      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});}
+      else if(host)J.bq.push({B:{b,px:ax,pz:az,key},far:far*1.07});});
+    // (a stadium has no building to bring down: wholly inside the flattened zone, it's counted gone)
+    if(S&&S.kind==='stadium'&&host){const E=stadEntry(S),b=E.b,x0=X0+b.x0,x1=X0+b.x1,z0=Z0+b.z0,z1=Z0+b.z1;
+      if(Math.max(Math.hypot(x0-C.x,z0-C.z),Math.hypot(x1-C.x,z0-C.z),Math.hypot(x0-C.x,z1-C.z),Math.hypot(x1-C.x,z1-C.z))*1.07<K.rf){rampBldg(E.key);J.dq.push(E);}}}
 }
 // the damaged buildings, once the ring's past them, each checked once for collapse (only where it's loaded: elsewhere what's left
 // stands on what's under it)
@@ -271,14 +273,15 @@ function bbThaw(J){
 const BB_CAUSE='Vaporised in a nuclear blast';
 function bbHits(J){
   const C=J.C,K=J.K,r=J.ring,cx=C.x,cz=C.z,fall=d=>Math.max(0,1-(d-K.rf)/(C.R-K.rf));
-  // (J.by and J.cause: a nuke launcher's, shotNuke in shots.js. A player killed is blamed on whoever fired it, as foeBoom does)
-  const by=J.by||undefined,pk=by&&by.pvp;
+  // (J.by and J.cause: a nuke launcher's, shotNuke in shots.js. A player killed is blamed on whoever fired it, as foeBoom does;
+  // the one who fired it, caught in it, did it to themselves. Goblins it kills are theirs: withHitBy)
+  const by=J.by||undefined,pk=by&&by.pvp,pl=by&&by.pl;
   for(const q of players){if(!q.active||q.state==='dead'||J.hit.has(q))continue;const dx=pwx(q)-cx,dz=pwz(q)-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(q);
     addShake(d<C.R?1.6:0.5,q.pos.x,q.pos.z,30);rumble(q,d<C.R?1:0.5,1200);if(d>=C.R)continue;
     const h=d||1,n=d<K.rf?999:Math.round(10*fall(d)**1.5);
-    if(n>0){damagePlayer(q,n,new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.8,dz/h),BB_CAUSE,pk===q?undefined:by);if(pk&&pk!==q&&q.state==='dead')pvpKilled(pk,q);}}
+    if(n>0){damagePlayer(q,n,new V3(q.pos.x,q.pos.y+1,q.pos.z),new V3(dx/h,0.8,dz/h),BB_CAUSE,by);if(pk&&pk!==q&&q.state==='dead')pvpKilled(pk,q);}}
   for(const g of goblins){if(g.state!=='chase'||J.hit.has(g))continue;const dx=g.pos.x-cx,dz=g.pos.z-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(g);if(d>=C.R)continue;
-    const h=d||1,n=d<K.rf?g.hp+1:4*fall(d)**1.5;if(n<0.2)continue;damageGoblin(g,n,new V3(g.pos.x,g.pos.y+1,g.pos.z),new V3(dx/h,0,dz/h),J.cause||BB_CAUSE);
+    const h=d||1,n=d<K.rf?g.hp+1:4*fall(d)**1.5;if(n<0.2)continue;withHitBy(pl,()=>damageGoblin(g,n,new V3(g.pos.x,g.pos.y+1,g.pos.z),new V3(dx/h,0,dz/h),J.cause||BB_CAUSE));
     if(g.state==='dead'&&++J.dead>BB_CORPSES){g.t=20;g.root.visible=false;}}   // (past the first few, the rest are just gone in the flash)
   for(const c of cars){if(!c.alive||J.hit.has(c))continue;const dx=c.pos.x-cx,dz=c.pos.z-cz,d=Math.hypot(dx,dz);if(d>r)continue;J.hit.add(c);if(d>=C.R)continue;
     if(d<K.rf){BB.quiet++;try{if(!drvSafe(c))explodeCar(c);}finally{BB.quiet--;}}   // (wrecked where it stands: no blast of its own, nothing set off round it)

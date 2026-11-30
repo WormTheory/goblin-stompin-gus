@@ -36,7 +36,7 @@ self.AudioContext=undefined;self.webkitAudioContext=undefined;
 let WSEED=1;
 // (the game reads its world from its save on loading: hand it a fresh world with this seed)
 self.localStorage={getItem:k=>String(k).startsWith('goblin-city-v')?JSON.stringify({seed:WSEED,edits:{},coll:{},down:[],dest:{},test:[]}):null,setItem(){},removeItem(){},key:()=>null,length:0};
-const NAMES=['settlementLat','settlementAt','settlementRaw','setName','setKind','PLACE_KIND','zoneAt','seaPlot','seaV','SEA_T','coastType','plotType1','superOf','isRiver','riversNearBox','stMatch','cvSite','portCell','capitolPlan','climateAt','bioPick','BIOMES','reliefNat','plainsH','rlfValleys','realmOf','rlfSnow','rlfRock','RLF','CELL','SET_SP','BIGP','bigCell','MAPC','TEST_GROUPS','seed','ruggedAt','worldCfgSet','WORLD_CFG','setCache','setAtCache','nzNoise','CL_SP','bioNear','rivNode','rivWet','rivInflow','rivX','RIV_SP','terSt','terTile','terInfo','terAt','TER_N','wondersIn','coastKind','WD_NAME','worldCode','WORLD_EDGE'];
+const NAMES=['settlementLat','settlementAt','settlementRaw','setName','setKind','PLACE_KIND','zoneAt','seaPlot','seaV','SEA_T','coastType','plotType1','superOf','isRiver','riversNearBox','stMatch','cvSite','portCell','capitolPlan','climateAt','bioPick','BIOMES','reliefNat','plainsH','rlfValleys','realmOf','rlfSnow','rlfRock','RLF','CELL','SET_SP','BIGP','bigCell','MAPC','TEST_GROUPS','seed','ruggedAt','worldCfgSet','WORLD_CFG','setCache','setAtCache','nzNoise','CL_SP','bioNear','rivNode','rivWet','rivInflow','rivX','RIV_SP','terSt','terTile','terInfo','terAt','TER_N','wondersIn','coastKind','WD_NAME','worldCode','WORLD_EDGE','clearWorld'];
 let T=null,HTML=null,HTML_URL=null;
 function loadGame(html,seed,sea){
   WSEED=seed;self.GSG_WORLD=sea||undefined;   // (the Land & sea sliders: the game's WORLD_CFG, read by its coast.js as it loads)
@@ -50,7 +50,7 @@ function loadGame(html,seed,sea){
   // (loaded again for a new seed or new settings: a fresh game, with nothing of the last one kept alive. So its stand-in
   // page starts empty, and what it'd leave running here, its timers and listeners, isn't started)
   for(const k in els)delete els[k];els.onlinePanel=Object.assign(el(),{hidden:true,appendChild(){},style:{}});
-  sentRivers.clear();terIdxM.clear();terList.length=0;capKey=null;capitol=null;full=false;
+  sentRivers.clear();terIdxM.clear();terList.length=0;bulkN=0;capKey=null;capitol=null;full=false;
   const realFetch=self.fetch,sI=self.setInterval,aE=self.addEventListener;self.fetch=()=>new Promise(()=>{});   // (the game checking for updates: not here)
   self.setInterval=()=>0;self.addEventListener=()=>{};
   try{(0,eval)(src);}finally{self.fetch=realFetch;self.setInterval=sI;self.addEventListener=aE;}
@@ -113,7 +113,9 @@ function coarse(tx,tz){
     const v=T.cvSite?T.cvSite(cx,cz):null;if(v)cvs.push([v.x/T.CELL,v.z/T.CELL,v.yaw]);}}
   const rivers=[];
   if(T.riversNearBox){const L=T.riversNearBox(x0*T.CELL,z0*T.CELL,(x0+N)*T.CELL,(z0+N)*T.CELL);
-    for(let q=0;q<L.length;q+=2){const R=L[q];if(sentRivers.has(R))continue;sentRivers.add(R);
+    // (known by where it runs, not by the object: the game's caches are emptied now and then, below, and the same river
+    // comes back as a new one)
+    for(let q=0;q<L.length;q+=2){const R=L[q],rk=R.pts.length+'|'+R.pts[0]+'|'+R.pts[R.pts.length-1];if(sentRivers.has(rk))continue;sentRivers.add(rk);
       // (the game only cuts a river into dry land: where its line runs into the sea, the sea's water is there instead,
       // so the line is broken there, every few blocks along it, rather than drawn across the water)
       let run=[];const cut=()=>{if(run.length>1)rivers.push({p:run,w:R.w||9});run=[];},wet=(x,z)=>T.seaV(x/T.CELL,z/T.CELL)>T.SEA_T;
@@ -247,6 +249,7 @@ function search(q,cx,cz){
     if(!T.setName(S).toLowerCase().includes(q)||!setAlive(S))continue;const o=setInfo(S);if(o.k===capKey)o.cap=true;out.push(o);}
   return out.slice(0,40);
 }
+const BULK=new Set(['coarse','detail','ter']),CLR_N=60;let bulkN=0;
 self.onmessage=async e=>{
   const m=e.data;
   try{
@@ -261,6 +264,11 @@ self.onmessage=async e=>{
       full=true;const C=T.capitolPlan?T.capitolPlan():null;capitol=C;const S=C?T.settlementAt(C.ax,C.az):T.settlementLat(0,0);capKey=S?S.rx+','+S.rz:null;
       const labels={};if(T.TEST_GROUPS)for(const [,L] of T.TEST_GROUPS)for(const [k,n] of L)labels[k]=n;
       postMessage({id:m.id,ok:{seed:T.seed,mapc:T.MAPC||{},labels,cap:capKey,capitol:C,code,edge,ms:Date.now()-t0}});return;}
+    // (the game keeps much of what it works out, for the few square miles round a player. Asked about a whole continent, as
+    // zoomed far out, that grew by megabytes a tile until the worker ran out of memory and the page fell over. So every
+    // so many tiles it's all let go, as for a new world: the plan's the same whatever order it's asked in, so nothing
+    // changes. Only before the next tile, so what the pointer asks about once the map's in is answered from what's kept)
+    if(BULK.has(m.op)&&++bulkN>CLR_N&&T.clearWorld){bulkN=1;T.clearWorld();}
     let r;
     if(m.op==='land')r=land(m.tx,m.tz,m.L);
     else if(m.op==='clim')r=clim(m.tx,m.tz,m.L);

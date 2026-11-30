@@ -12,9 +12,8 @@ function trainLever(T,p,i,dt,v){const R=T.rail||(T.rail={n:0,rev:1,bp:0,lim:null
   if(!d){R.dT=0;R.dD=0;}
   else{let go=false;if(d!==R.dD){R.dD=d;R.dT=TRAIN_DRV.hold;go=true;}else{R.dT-=dt;if(R.dT<=0){R.dT=TRAIN_DRV.sweep;go=true;}}
     if(go){const n=Math.max(-5,Math.min(5,R.n+d));if(n!==R.n){R.n=n;if(d>0)R.eb=false;if(audio)sfx('Lever notch',()=>{clang();tone('square',200+(n+5)*30,200+(n+5)*30,0.04,0.02);});}}}
-  if(i.rlEmergP&&!R.eb){R.eb=true;R.n=-5;if(audio)sfx('Emergency brake',()=>noise(1.2,0.25,2500,'highpass'));flashLabel('Emergency brake!',p);}
-  if(i.rlRevP){if(Math.abs(v)>0.3)flashLabel('Stop the train before moving the reverser',p);
-    else{R.rev=R.rev===1?0:R.rev===0?-1:1;if(audio)sfx('Reverser',()=>clang());flashLabel('Reverser: '+(R.rev>0?'forward':R.rev<0?'reverse':'neutral'),p);}}
+  if(i.rlEmergP&&!R.eb){R.eb=true;R.n=-5;if(audio)sfx('Emergency brake',()=>noise(1.2,0.25,2500,'highpass'));}
+  if(i.rlRevP){if(Math.abs(v)<=0.3){R.rev=R.rev===1?0:R.rev===0?-1:1;if(audio)sfx('Reverser',()=>clang());}}
   // (the horn: a toot, or a long blast held; the bell)
   T.hornT=(T.hornT||0)-dt;if(i.rlHorn&&T.hornT<=0){T.hornT=i.rlHornP?0.45:0.3;sfx('Train horn',()=>{tone('sawtooth',311,300,0.5,0.07);tone('sawtooth',370,360,0.5,0.06);});}
   if(i.rlBellP)sfx('Train bell',()=>{tone('triangle',1250,1250,0.5,0.05);tone('triangle',1250,1250,0.5,0.04);});
@@ -33,12 +32,12 @@ function trainBends(T,p,R,v,lead,dir,dt){const C=T.C;let lim=Infinity;
   for(let d=4;d<=TRAIN_DRV.look;d+=4){const s=lead+dir*d;if(s<1||s>C.L-2)break;lim=Math.min(lim,trainSafe(C,s));}
   R.lim=lim<TRAIN_DRV.top?lim*BPS_KMH:null;
   const here=trainSafe(C,lead),sp=Math.abs(v);if(sp<=here*1.12){R.sq=0;return false;}
-  R.sq=(R.sq||0)-dt;if(R.sq<=0){R.sq=0.35;if(audio)sfx('Wheels squealing',()=>tone('sawtooth',1900,2100,0.3,0.04));if(p)flashLabel('Too fast for the bend!',p);}
+  R.sq=(R.sq||0)-dt;if(R.sq<=0){R.sq=0.35;if(audio)sfx('Wheels squealing',()=>tone('sawtooth',1900,2100,0.3,0.04));}
   if(sp<here*TRAIN_DRV.derail)return false;
   // (off the rails: the leading car goes up, and the rest pile in behind)
   const P=railPt(C,lead),g=T.cars&&T.cars[0];airCrash(P.x,(g?g.position.y:G)+1.5,P.z,4,'Killed when a train came off the rails');
   for(let ci=0;ci<(T.cars?T.cars.length:0);ci++)trainHit(T,CAR_HP*3,null,ci);
-  if(p)flashLabel('Derailed!',p);return true;}
+  return true;}
 // the controls, for the column down the left
 function trainHow(p,D){const A=id=>actMark(p,id),R=D.o.rail||{rev:1};
   return actPair(p,'fwd','back')+' lever: power / brake, a notch a tap  ·  '+A('rlRev')+' reverser ('+(R.rev>0?'forward':R.rev<0?'reverse':'neutral')+')  ·  '+A('rlEmerg')+' emergency brake  ·  '+A('rlHorn')+' horn (hold: long)  ·  '+A('rlBell')+' bell'+'  ·  ';}

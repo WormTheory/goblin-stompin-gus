@@ -103,7 +103,7 @@ function coAfter(c,o,d,struck){
   if(light&&c.drv){const p=c.drv;drvExit(p,true);p.vy=Math.max(p.vy||0,4+dv*0.3);p.grounded=false;}
   if(light){c.vy=Math.max(c.vy||0,2.5+dv*0.35);c.grounded=false;c.spinR=(c.spinR||0)+(Math.random()<0.5?-1:1)*(6+dv*0.4);c.spinP=(c.spinP||0)+(Math.random()-0.5)*6;return;}
   if(side>0.7&&dv>CO.tipAt&&(c.hy||1.4)/Math.max(0.3,c.hx||1)>CO.tipTall&&!c.tipR){const s=Math.sign(d.dx*fz-d.dz*fx)||1;c.tipR=-s*0.06;c.tipV=-s*0.02;c.tipFall=true;c.tipT=0;
-    if(c.drv)flashLabel('Over it goes!',c.drv);sfx('Vehicle tips over',()=>{thud(0.6);clang();});return;}
+    sfx('Vehicle tips over',()=>{thud(0.6);clang();});return;}
   if(struck&&mr>=CO.flipK&&dv>CO.flipV){c.vy=Math.max(c.vy||0,3+dv*0.3);c.grounded=false;c.spinP=(c.spinP||0)-Math.sign(d.dx*fx+d.dz*fz||1)*(3+dv*0.4);return;}
 }
 // ---- the big vehicles (bigCrashes, carsOutOfBig, wrecks): each one's mass, from the same HANDLING numbers (a train's

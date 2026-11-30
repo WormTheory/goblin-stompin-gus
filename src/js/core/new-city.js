@@ -124,7 +124,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos();}
 function standAt(x,z){const q=findStreet(x,z,0,4,true);return q?q:new V3(Math.floor(x)+.5,surfaceAt(x,z).y,Math.floor(z)+.5);}
 function spawnPoint(){return spawnAt?standAt(spawnAt[0]+.5,spawnAt[1]+.5):new V3(10.5,G+1,10.5);}
 function boot(){
-  P1.active=true;P1.heading=0;
+  worldOn=true;P1.active=true;P1.heading=0;
   const sp=loadPos();
   if(sp){P1.heading=sp.h||0;placePlayer(P1,new V3(sp.x,sp.y,sp.z));if(Number.isFinite(sp.yaw))P1.cam.yaw=sp.yaw;P1.spawnSnap=true;}
   else placePlayer(P1,spawnPoint());
@@ -137,4 +137,24 @@ function boot(){
   layout();
   seedLine();   // (ui/saves.js: the version, the seed and where it's saved)
   if(TENV)tpShow(true);
+}
+// ---- A world is built when one's chosen to play (Play on the worlds' card, New world's Play, the Testing Environment,
+// hosting or joining online), not when the game opens: the title screen has a backdrop of its own (ui/title-scene.js),
+// so opening the game builds nothing. The save itself is read as the page loads (load(), testing-env.js): it's only the
+// record of the world, which the worlds' card needs to put it aside or export it. worldOn: built, and the frame running it ----
+let worldOn=false,worldBusy=null;
+function worldStart(){
+  if(worldOn)return;
+  boot();
+  warmT=2;warmShaders();   // (the graphics card's programs, made now behind the loading screen rather than on a frame in play)
+  if(loadBad)try{flashLabel("Couldn't read your saved world: a copy was kept");}catch(e){}
+}
+// (from a click: the loading screen up first, and the build two frames later, once it's on screen; then `then`)
+function worldLoad(then){
+  if(worldOn){then();return;}
+  if(worldBusy){worldBusy.push(then);return;}   // (asked again while it's building: once it's done)
+  worldBusy=[then];bootShow();
+  const go=()=>{const L=worldBusy;try{worldStart();}catch(e){console.error('[world]',e);}finally{worldBusy=null;bootLetGo();}
+    for(const f of L)try{f();}catch(e){console.error('[world]',e);}};
+  requestAnimationFrame(()=>requestAnimationFrame(go));
 }

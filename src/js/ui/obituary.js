@@ -2,26 +2,65 @@
 const OBIT_KEY='goblin-stompin-gus-obits';let obits=null,obitSeed=null,obitTotal=0,obitSel=0;
 function obitList(){if(!obits||obitSeed!==seed){obits=[];obitTotal=0;obitSeed=seed;try{const s=JSON.parse(localStorage.getItem(OBIT_KEY)||'null');if(s&&s.seed===seed&&Array.isArray(s.list)){obits=s.list;obitTotal=s.total||s.list.length;}}catch(e){}}return obits;}
 let obitSaveT=null;function obitSave(){clearTimeout(obitSaveT);obitSaveT=setTimeout(()=>{try{localStorage.setItem(OBIT_KEY,JSON.stringify({seed,total:obitTotal,list:obitList()}));}catch(e){}},800);}
-// who did it, for the record: a goblin or driver is named with their job, e.g. 'Snik Mudwhistle (cab driver)'
+// who did it, for the record: a goblin or driver is named with their job, e.g. 'Snik Mudwhistle (cab driver)'; a player
+// by who they're playing now (charName: a player's own .name is their hippo's skin, which Gnash and Grizzle keep too)
 function killerName(killer){
-  const kn=killer&&killer.name?killer.name.charAt(0).toUpperCase()+killer.name.slice(1).toLowerCase():'';
-  return killer&&killer.occ?killer.name+' ('+killer.occ.toLowerCase()+')':kn;
+  if(!killer)return '';
+  if(isPlT(killer))return charName(killer);
+  if(killer.pl&&isPlT(killer.pl))return charName(killer.pl);
+  const kn=killer.name?killer.name.charAt(0).toUpperCase()+killer.name.slice(1).toLowerCase():'';
+  return killer.occ?killer.name+' ('+killer.occ.toLowerCase()+')':kn;
 }
+// who's to blame for a goblin's death now, when nobody's named: the player whose attack this is (HIT_BY, set while their
+// turn of the frame runs and while their shots, blasts and mines go off: withHitBy), else the nearest player
+let HIT_BY=null;
+function withHitBy(p,f){if(!p||!isPlT(p))return f();const prev=HIT_BY;HIT_BY=p;try{return f();}finally{HIT_BY=prev;}}
+function hitByNear(x,z){return HIT_BY&&HIT_BY.active?{p:HIT_BY}:nearestPlayer(x,z);}
 function recordObit(g,cause,killer){
   if(!g.id)return;
-  const who=killerName(killer);
-  // nobody's fault (well, nobody's but the traffic's): no killer named, just how it happened
-  if(killer===ACCIDENT)return recordObitAs(g,cause==='Fell to death'?'Fell to death':cause+' in a traffic accident','');   // (a fall of its own: nobody to blame, not even the traffic)
-  recordObitAs(g,cause,who);
+  // nobody's fault: no killer named, just how it happened ('in a traffic accident' only for what traffic does: a wreck
+  // going up and what it sets off, or a car with nobody at the wheel. A train, boat, plane, tank or a fall stand alone)
+  if(killer===ACCIDENT)return recordObitAs(g,BLAME==='acc'||cause==='Run over'?cause+' in a traffic accident':cause,'');
+  recordObitAs(g,cause,killerName(killer));
 }
 function recordObitAs(g,cause,who){const L=obitList();
   L.unshift(Object.assign({},g.id,{civ:g.id.civ!==undefined?g.id.civ:g.civ,cause,killer:who,when:timeLabel(),n:++obitTotal}));
   if(L.length>400)L.length=400;obitSave();renderObitCount();
   if(menuOpen&&curTab==='obit'){obitSel=Math.min(obitSel+1,L.length-1);renderObits();}
 }
+// ---- how a death reads: the cause, and who did it worked into it, so it's never 'Nuked by a goblin by Gus' ----
+// (cause is written for nobody in particular: 'Nuked by a goblin', "Blown up by a goblin's grenade", 'Hit by a train',
+// 'Trampled'. Who: a name, maybe with a job in brackets, which goes on the end. self: 'his' or 'her', for one who did
+// it to themselves)
+function obitText(o){
+  const C=o.cause||'Died';
+  if(o.self){const P=o.self,R=P==='her'?'herself':'himself';return obitPhrase(C,R,P+' own',', fired by '+R,', '+P+' own doing');}
+  let K=o.killer||'',job='';if(!K)return C;
+  const m=/^(.*) \(([^)]+)\)$/.exec(K);if(m){K=m[1];job=' ('+m[2]+')';}
+  return obitPhrase(C,K,K+"'s",', fired by '+K,', thanks to '+K)+job;
+}
+// who: the one who did it; whose: theirs ("Gus's", 'his own'); fired: after a weapon that's named with what fired it;
+// thanks: after a death they only brought about
+function obitPhrase(C,who,whose,fired,thanks){
+  // 'by a goblin', "by a goblin's", 'by another goblin', 'by a flying hippo': that was them
+  const A=/\bby (?:a|an|another) (?:[\w-]+ )*?(?:goblin|hippo)('s)?(?![\w'-])/;
+  if(A.test(C))return C.replace(A,(s,ps)=>'by '+(ps?whose:who));
+  if(C==='Hit by traffic')return 'Hit by '+whose+' car';
+  // "by a Mobile Gear's cannon": what fired it, then who
+  if(/\bby (?:a|an) [^,]*'s /.test(C))return C+fired;
+  // 'by a train', 'in a nuclear blast': theirs
+  const T=/\b(by|in) (?:a|an) /;if(T.test(C))return C.replace(T,(s,w)=>w+' '+whose+' ');
+  // what came of what they did: a fall, a fire, debris, traffic, something blowing up with them
+  if(/^(Died|Fell|Drowned|Burned to death|Burned in|Caught in|Buried|Killed when|Vaporised)\b/.test(C)||/\bby |\bwith (?:a|an|the) /.test(C))return C+thanks;
+  // the blow itself: 'Trampled', 'Nuked', 'Kicked through a wall'
+  return C+' by '+who;
+}
 // Gus and Gertie go in the book too, and so do Gnash and Grizzle (idx: which hippo it was, or which goblin)
 function recordHippoObit(p,cause,killer){
-  const L=obitList(),gus=!p.who,dead={cause,killer:killer===ACCIDENT?'':killerName(killer),when:timeLabel(),n:++obitTotal};
+  // (their own blast, grenade or mine: put down as their own doing, not blamed on anyone)
+  const self=!!killer&&killer!==ACCIDENT&&(killer===p||killer.pl===p||killer.pvp===p);
+  const L=obitList(),gus=!p.who,dead={cause,killer:killer===ACCIDENT||self?'':killerName(killer),when:timeLabel(),n:++obitTotal};
+  if(self)dead.self=!p.gob&&p.who?'her':'his';
   if(p.gob)L.unshift(Object.assign({hippo:true,gob:true,idx:p.who,name:charName(p),age:p.who?22:27,occ:'Goblin',hobby:'Getting his own back',quirk:p.who?'Follows Gnash everywhere':'Fed up with being stomped'},dead));
   else L.unshift(Object.assign({hippo:true,idx:p.who,name:gus?'Gus':'Gertie',age:gus?34:31,occ:'Hippopotamus',hobby:'Stomping goblins',quirk:gus?'Extremely wall-eyed':'Looks you right in the eye'},dead));
   if(L.length>400)L.length=400;obitSave();renderObitCount();
@@ -52,7 +91,7 @@ function selectObit(i){
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
   const meta=el('div','obd-meta');meta.append(el('span','obd-n','No. '+(o.n||L.length-i)),el('span','ob-age','age '+o.age),el('span','ob-tag'+(o.hippo?' hippo':o.civ?' civ':''),o.hippo?(o.gob?'YOU':'HIPPO'):o.civ?'CIVILIAN':'HOSTILE'));
   const dl=el('dl','ob-facts');for(const [k,v] of [['Occupation',o.occ],['Hobby',o.hobby],['Quirk',o.quirk]])dl.append(el('dt','',k),el('dd','',v));
-  info.append(el('h3','obd-name',o.name),meta,dl,el('div','ob-death',o.cause+(o.killer?' by '+o.killer:'')),el('div','obd-when',o.when));
+  info.append(el('h3','obd-name',o.name),meta,dl,el('div','ob-death',obitText(o)),el('div','obd-when',o.when));
   obitShow(o);
 }
 // ---- 3D preview of the selected goblin: its own little renderer and scene ----

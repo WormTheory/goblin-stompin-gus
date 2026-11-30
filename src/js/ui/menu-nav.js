@@ -198,27 +198,28 @@ function menuPromptItems(){
   const out=[];
   const home=curTab==='game',card=act&&act.closest&&act.closest('#charRow');
   if(kind==='pad'){
-    if(range)out.push([['DPAD:h'],'Adjust']);else out.push([['A'],card?'Ready!':'Pick']);
-    if(cf||!home)out.push([['B'],'Back']);else if(!atTitle&&begun)out.push([['B'],'Resume']);
-    out.push([['LB','RB'],isSetTab(curTab)?'Tabs':'Jump between screens']);
+    if(range)out.push([['DPAD:h'],'Adjust']);else out.push([['A'],card?'Ready!':'Select']);
+    const bRes=!cf&&home&&!atTitle&&begun;   // (B and START both resume here: one prompt for the two)
+    if(cf||!home)out.push([['B'],'Back']);else if(bRes)out.push([['B','START'],'Resume']);
+    if(isSetTab(curTab)||!atTitle)out.push([['LB','RB'],isSetTab(curTab)?'Tabs':'Jump between screens']);
     if(curTab==='custom')out.push([['Y'],'Ability toggles']);
     if(curTab==='map'){out.push([['RS'],'Pan']);out.push([['LT','RT'],'Zoom']);out.push([['X'],'Re-centre']);out.push([['Y'],'Marker']);}
     else if(curTab==='obit'){out.push([['RS:h'],'Turn']);if(scrolls)out.push([['RS:v'],'Scroll']);}
     else if(scrolls)out.push([['RS:v'],'Scroll']);
-    out.push([['START'],atTitle?'Play':'Resume']);
+    if(!atTitle&&!bRes)out.push([['START'],'Resume']);   // (START does nothing on the title screen)
   } else if(kind==='touch'){
     out.push([['TAP'],'Select']);
     if(curTab==='map'){out.push([['TDRAG'],'Pan']);out.push([['TDRAG','TDRAG'],'Pinch to zoom']);out.push([['TAP'],'Marker']);out.push([['TAP','TAP'],'Re-centre']);}
     else if(curTab==='obit')out.push([['TDRAG'],'Turn']);
     else if(scrolls)out.push([['TDRAG'],'Scroll']);
   } else {
-    out.push([['LMB'],'Select']);
+    out.push(range?[['LMB'],'Select']:[['LMB','KEY:Enter'],'Select']);
     if(curTab==='map'){out.push([['MDRAG'],'Pan']);out.push([['WHEEL'],'Zoom']);out.push([['LMB'],'Marker']);out.push([['KEY:C'],'Re-centre']);}
     else if(curTab==='obit'){out.push([['MDRAG'],'Turn']);if(scrolls)out.push([['WHEEL'],'Scroll']);}
     else if(scrolls)out.push([['WHEEL'],'Scroll']);
-    if(range)out.push([['KEY:←','KEY:→'],'Adjust']);else out.push([['KEY:Enter'],'Pick']);
+    if(range)out.push([['KEY:←','KEY:→'],'Adjust']);
     if(cf||!home)out.push([['KEY:Esc'],'Back']);else if(!atTitle&&begun)out.push([['KEY:Esc'],'Resume']);
-    if(!home||!atTitle)out.push([['KEY:Q','KEY:E'],isSetTab(curTab)?'Tabs':'Jump between screens']);
+    if(isSetTab(curTab)||!atTitle)out.push([['KEY:Q','KEY:E'],isSetTab(curTab)?'Tabs':'Jump between screens']);
   }
   return out;
 }

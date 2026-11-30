@@ -34,7 +34,7 @@ async function vcStart(){
   VC.want=true;
   const md=typeof navigator!=='undefined'&&navigator.mediaDevices;
   if(!VC.talk)return vcBegin(null,VC.hear?'Voice chat is on, with your microphone off.':'Voice chat is on, with your microphone and the others both off.');
-  if(!md||!md.getUserMedia)return vcBegin(null,"No microphone: listening only. (This browser won't let the game use one here: it needs the game's website, rather than a file opened from disk.)",true);
+  if(!md||!md.getUserMedia)return vcBegin(null,"No microphone: listening only. (This browser won't let the game use one here: it needs the game's website, rather than a file opened from disk.)");
   VC.busy=true;vcNote('Asking for the microphone...');vcOptsDraw();
   let st=null;
   try{st=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});}
@@ -42,12 +42,12 @@ async function vcStart(){
     // (no microphone, or not allowed one: voice goes on anyway, to hear the others)
     return vcBegin(null,'No microphone: listening only. '+(n==='NotAllowedError'||n==='SecurityError'?"The microphone wasn't allowed: allow it from the browser's address bar, then switch voice chat off and on again to talk."
       :n==='NotFoundError'||n==='OverconstrainedError'||n==='NotReadableError'?'None could be used.'
-      :"Couldn't start it ("+((e&&e.message)||n||e)+').'),true);}
+      :"Couldn't start it ("+((e&&e.message)||n||e)+').'));}
   VC.busy=false;
   vcBegin(st,VC.ptt?'Voice chat is on. Hold '+vcTalkKeys()+' to talk.':'Voice chat is on, with an open microphone.');
 }
 // (voice on: with the microphone's stream, or none for listening only)
-function vcBegin(st,msg,flash){
+function vcBegin(st,msg){
   // (switched off again, or out of the game, while the browser was asking: let it go at once)
   if(!VC.want||!vcCan()){if(st)for(const t of st.getTracks())t.stop();VC.want=false;vcNote(vcCan()?'':'Voice chat works in an online game: host one or join one first.');vcOptsDraw();return;}
   VC.mic=st;VC.out=st;VC.lo=!st;VC.talking=!!st&&!VC.ptt;
@@ -60,7 +60,7 @@ function vcBegin(st,msg,flash){
       VC.an=VC.ctx.createAnalyser();VC.an.fftSize=512;VC.gain.connect(VC.an);VC.buf=new Uint8Array(VC.an.fftSize);}
     catch(e){VC.an=null;VC.buf=null;VC.gain=null;VC.out=st;}}
   VC.on=true;VC.tr=null;VC.said=null;
-  vcNote(msg);if(flash)flashLabel('No microphone: listening only',P1);
+  vcNote(msg);
   vcSync();vcAnnounce();vcHudDraw();vcOptsDraw();chatVis();
 }
 // (the AudioContext, made when first wanted: it measures how loud someone is, carries My voice through its gain node, and

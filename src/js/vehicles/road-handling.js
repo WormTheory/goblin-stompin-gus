@@ -23,7 +23,7 @@ function roadDrive(c,i,thr,dt,Hd,top,acc){
   // (launch control, a supercar's: handbrake on and the throttle down at a standstill, then let the handbrake go)
   if(c.veh==='super'&&Math.abs(c.speed)<0.6&&hb&&thr>0.5){c.launch=Math.min(1,(c.launch||0)+dt*1.2);c.speed=0;thr=0;
     if(audio&&Math.random()<dt*8)tone('sawtooth',120+c.launch*260,140+c.launch*260,0.08,0.025);return{thr,top,acc,yaw,grip:1};}
-  if(c.launch&&!hb){if(c.launch>0.9){c.speed=Math.max(c.speed,top*0.3);c.boostT=Math.max(c.boostT||0,1);if(p)flashLabel('Perfect launch',p);}c.launch=0;}
+  if(c.launch&&!hb){if(c.launch>0.9){c.speed=Math.max(c.speed,top*0.3);c.boostT=Math.max(c.boostT||0,1);}c.launch=0;}
   else if(!hb)c.launch=0;
   // (the drift: the handbrake held through a turn at speed; the charge builds while it lasts)
   const drifts=Hd.drift!==false,fast=Math.abs(c.speed)>ROAD.dMin;
@@ -53,7 +53,7 @@ function roadSpecial(c,i,dt,thr){const k=roadKind(c),pr=!!i.rdSpecP,h=!!i.rdSpec
   else if(k==='hop'){if(c.hopHeld&&!h&&c.grounded){c.vy=ROAD.hop;c.grounded=false;c.pos.y+=0.05;if(audio)thud(0.15);}c.hopHeld=h;}
   else if(k==='air'){if(h&&Math.abs(c.speed)>0.3){c.airBrake=true;if(pr&&audio)sfx('Air brakes',()=>noise(0.6,0.06,3500,'highpass'));}}
   else if(k==='hazard'){if(pr){c.hazard=!c.hazard;c.hazG.visible=c.hazard;if(audio)tone('square',900,900,0.04,0.03);}}
-  else if(k==='siren'){if(pr){c.siren=!c.siren;if(p)flashLabel(c.siren?'Siren on: traffic pulls over':'Siren off',p);}}
+  else if(k==='siren'){if(pr){c.siren=!c.siren;}}
   else if(k==='flash'){if(pr){c.flashT=0.35;if(audio)tone('square',1500,1500,0.03,0.03);const fx=Math.sin(c.heading),fz=Math.cos(c.heading);
     // (goblins in the beams, ahead and near: dazzled a moment)
     for(const g of goblins){if(g.state!=='chase'||!g.root.visible)continue;const ox=g.pos.x-c.pos.x,oz=g.pos.z-c.pos.z,al=ox*fx+oz*fz;if(al<1||al>ROAD.flash||Math.abs(ox*fz-oz*fx)>2+al*0.3)continue;g.stun=Math.max(g.stun||0,0.8);}}}

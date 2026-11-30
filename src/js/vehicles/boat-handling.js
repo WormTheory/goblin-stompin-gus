@@ -41,8 +41,8 @@ function boatRow(bo,i,dt,top){const R=bo.row||(bo.row={l:0,r:0,ok:0,tl:0,tr:0,tp
 // the boat's own special (right click), by kind
 function boatSpecial(V,bo,p){const g=bo.g,K=bo.K,h=g.rotation.y,tx=Math.sin(h),tz=Math.cos(h),x=g.position.x,z=g.position.z,k=bo.k;
   if((bo.spT||0)>0)return;
-  if(k==='speed'){bo.boostT=2.2;bo.spT=6;if(audio)sfx('Boost',()=>noise(0.8,0.2,600,'bandpass'));flashLabel('Boost!',p);return;}
-  if(k==='tug'){bo.push=!bo.push;flashLabel(bo.push?'Push mode: shove what you touch':'Push mode off',p);return;}
+  if(k==='speed'){bo.boostT=2.2;bo.spT=6;if(audio)sfx('Boost',()=>noise(0.8,0.2,600,'bandpass'));return;}
+  if(k==='tug'){bo.push=!bo.push;return;}
   if(k==='pedalo'){bo.spT=0.6;if(audio)sfx('Bell',()=>{tone('triangle',1500,1500,0.4,0.05);tone('triangle',1880,1880,0.3,0.03);});return;}
   if(k==='launch'||k==='ferry'||k==='cargo'){bo.spT=3;const R=k==='launch'?16:26;
     if(audio)sfx('Horn blast',()=>{tone('sawtooth',110,108,1.4,0.12);tone('sawtooth',139,137,1.4,0.09);});addShake(0.3,x,z,40);
@@ -63,14 +63,14 @@ function boatSpecial(V,bo,p){const g=bo.g,K=bo.K,h=g.rotation.y,tx=Math.sin(h),t
     for(const q of goblins){if(q.state!=='chase'&&q.state!=='civ')continue;if(q.pos.y>G+1.5||Math.hypot(q.pos.x-sx,q.pos.z-sz)>10)continue;
       q.state==='civ'?(q.hp=0,q.state='dead'):damageGoblin(q,99,q.pos.clone(),new V3(sx-q.pos.x,0.5,sz-q.pos.z).normalize(),by,p);n++;}
     for(const q of pvpFoes(p)){if(q.pos.y>G+1.5||Math.hypot(q.pos.x-sx,q.pos.z-sz)>10)continue;pvpHurt(p,q,4,q.pos.clone(),null,by,{cd:2});}
-    flashLabel(n?'Net cast: '+n+' caught':'Net cast: nothing',p);return;}
+    return;}
   if(k==='navy'){bo.spT=1.6;const A=drvAim(p,60),mx=x+tx*bo.L*0.3,my=G+K.fb+2,mz=z+tz*bo.L*0.3,L=Math.hypot(A.x-mx,A.y-my,A.z-mz)||1,sp=50;
     shot({kind:'shell',x:mx,y:my,z:mz,vx:(A.x-mx)/L*sp,vy:(A.y-my)/L*sp+3,vz:(A.z-mz)/L*sp,grav:2,fuse:4,R:4,dmg:4,cause:"Shelled by a goblin's warship",by:pvpBy(p),crush:3,vd:60,own:bo});
     smoke(mx,my,mz,3,0x8a8a80);if(audio)sfx('Deck gun',()=>{noise(0.5,0.5,350,'lowpass');tone('sawtooth',80,40,0.4,0.12);});addShake(0.25,x,z,30);}}
 // the driving: returns its speed
 function boatDrive(V,bo,p,i,dt){const g=bo.g,K=bo.K,fast=BOAT_FAST(K),oars=bo.k==='row'||bo.k==='pedalo';
   let top=Math.max(6,K.sp*1.6),turn=-i.x;
-  if(i.seAnchorP){bo.anchor=!bo.anchor;if(audio)sfx('Anchor',()=>{noise(0.9,0.18,250,'lowpass');clang();});flashLabel(bo.anchor?'Anchor down':'Anchor up',p);if(bo.anchor)bo.anT=Math.sign(bo.sp||0)*(turn||(Math.random()<0.5?-1:1));}
+  if(i.seAnchorP){bo.anchor=!bo.anchor;if(audio)sfx('Anchor',()=>{noise(0.9,0.18,250,'lowpass');clang();});if(bo.anchor)bo.anT=Math.sign(bo.sp||0)*(turn||(Math.random()<0.5?-1:1));}
   if(i.seSpecP&&!oars||bo.k==='pedalo'&&i.seSpecP)boatSpecial(V,bo,p);
   bo.spT=(bo.spT||0)-dt;bo.boostT=Math.max(0,(bo.boostT||0)-dt);if(bo.boom>0)bo.boom=Math.max(0,bo.boom-dt*2);
   const w=windNow(dt);
