@@ -15,7 +15,7 @@ const FAR_COVERED=(c,r)=>'((length(vWP.xz-'+c+'.xy)>='+r+'.x&&length(vWP.xz-'+c+
 // backdrop all use the same shifted distance; a build reaches further past its band than that, FAR_M). And where the
 // blocks themselves have just been drawn, the box standing in for them goes over a third of a second, a chunk's share
 // of pixels growing with the green of its spot on the map of meshed chunks: markMeshed and meshFadeTick, meshing.js.)
-const FAR_BAND=32;
+const FAR_BAND=32,FAR_GY=(G+1).toFixed(1);   // (FAR_GY: where the top of the ground's blocks is, anywhere that's level)
 const FAR_FRAG=[
   ' float dth=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));',
   ' float dR=min(length(vWP.xz-uCamP.xy),length(vWP.xz-uCamP.zw)),dRj=max(0.0,dR+(dth-0.5)*'+FAR_BAND+'.0);if(dRj<uRing.x||dRj>=uRing.y)discard;',
@@ -24,15 +24,38 @@ const FAR_FRAG=[
   '#else',
   ' if(!'+FAR_COVERED('uCov','uCovR')+')discard;',
   '#endif',
-  ' vec2 chk=floor(vWP.xz/16.0);',
-  ' {vec4 ms=texture2D(uMeshed,(mod(chk,256.0)+0.5)/256.0);if(ms.r>0.5&&ms.g>=dth)discard;}',
+  // (which chunk's blocks would hide this spot: the one under it, but for a flat top standing in for the ground, the
+  // chunk where this line of sight meets the ground the blocks really have, FAR_GY. The far view's ground lies a little
+  // over or under that so the two never fight for a pixel, and judged by the spot under itself it stopped short of the
+  // blocks' edge as the camera sees it: a strip of sky showed along the edge of the detail, widest from low down. The
+  // slant's worked out as the crops' is, below; no further than 48 blocks, and not at all from under the ground's level)
   ' float up=step(0.5,vN.y),dn=step(0.5,-vN.y),side=1.0-up-dn;',
+  ' vec2 gxz=vWP.xz;',
+  ' {float gdy=vWP.y-'+FAR_GY+';if(up>0.5&&abs(gdy)<0.75){vec3 gV=uHoriz.xyz-vWP;float gvy=gV.y-uWorldCurve*dot(gV.xz,gV.xz);',
+  '   if(gvy>0.02){vec2 gs=gV.xz*(gdy/gvy);gxz-=gs*min(1.0,48.0/max(length(gs),0.001));}}}',
+  ' vec2 chk=floor(gxz/16.0);',
+  ' {vec4 ms=texture2D(uMeshed,(mod(chk,256.0)+0.5)/256.0);if(ms.r>0.5&&ms.g>=dth)discard;}',
   ' float sh=(up+dn*0.55+side*mix(0.68,0.8,step(0.5,abs(vN.x))))*0.8;',
   ' vec3 c0=mix(vCol,vTop,up);',
   // (grass turns with the seasons as it does up close: the same sums as FOLIAGE_FRAG's for grass, on the box's colour)
-  ' if(vWin.a<-0.5&&vWin.a>-1.5){float lum=dot(c0,vec3(0.3,0.59,0.11)),green=clamp((c0.g-max(c0.r,c0.b))*5.0,0.0,1.0);vec4 W=uSeasonW;',
-  '  vec3 seas=(c0*vec3(1.03,1.08,0.84)+vec3(0.02,0.025,0.0))*W.x+c0*vec3(0.86,0.97,0.82)*W.y+mix(c0,vec3(0.66,0.6,0.3)*(0.5+lum*1.2),0.55*green)*W.z+mix(c0,vec3(0.5,0.47,0.33)*(0.55+lum),0.75*green)*W.w;',
-  '  c0=mix(c0,seas,green);}',
+  ' float plS=0.0;if(up>0.5){vec3 V=uHoriz.xyz-vWP;plS=min(8.0,(abs(V.x)+abs(V.z))/max(V.y-uWorldCurve*dot(V.xz,V.xz),0.05));}',
+  // (open country's flowers, bushes and boulders, a block each over a share of the grass, -1 less that share, their
+  // colour in vWin.rgb: farPlants. Seen from a slant their sides hide more of the grass behind them, plS)
+  ' if(vWin.a<-0.5&&vWin.a>-1.5){c0=farGrassC(c0,uSeasonW);if(vWin.a<-1.0005&&up>0.5)c0=farPlantsC(c0,farGrassC(vWin.rgb,uSeasonW),-1.0-vWin.a,plS);}',
+  // (a town plot's top, -10: pavement, and inside it the plot's own ground, vWin.rgb, as world/generate.js lays it: a
+  // lawn, tarmac or concrete from PL0 to PL1 of its 32 blocks each way, or right to the edge on a side where the street's
+  // joined to it (plotBounds). Which sides, and whether it's grass that turns with the seasons, are the five bits in the
+  // code's fraction: farTownGround. Each pixel takes the share of itself that falls inside, so the edge doesn't crawl.)
+  ' if(vWin.a<-9.5&&vWin.a>-11.5&&up>0.5){float m=floor((-vWin.a-10.0)*32.0+0.5);vec2 q=mod(vWP.xz,32.0);vec3 lot=vWin.rgb;',
+  '  if(m>=16.0){lot=farPlantsC(farGrassC(lot,uSeasonW),farGrassC(FAR_FLW,uSeasonW),0.06,plS);m-=16.0;}',   // (a lawn's flowers and hedges: yardCol)
+  '  float bz1=step(8.0,m);m-=8.0*bz1;float bz0=step(4.0,m);m-=4.0*bz0;float bx1=step(2.0,m);m-=2.0*bx1;float bx0=step(1.0,m);',
+  '  vec2 lo=mix(vec2('+PL0+'.0),vec2('+ROADW+'.0),vec2(bx0,bz0)),hi=mix(vec2('+PL1+'.0),vec2(32.0),vec2(bx1,bz1));',
+  '#if __VERSION__ >= 300',
+  '  vec2 fq=max(fwidth(vWP.xz),vec2(0.001)),ins=clamp((min(q+0.5*fq,hi)-max(q-0.5*fq,lo))/fq,0.0,1.0);',
+  '#else',
+  '  vec2 ins=step(lo,q)*step(q,hi);',
+  '#endif',
+  '  c0=mix(c0,lot,ins.x*ins.y);}',
   // (a treetop, -4: its leaves turn and fall with the seasons as the blocks' do (the same colours as FOLIAGE_FRAG's), the
   // whole tree at once, by its own share: vWin.r says when its leaves come down, vWin.g which autumn colour it turns)
   // (an orchard's tree, its vWin.g under 0, turns the very colour its blocks do: farPatchH)
@@ -66,7 +89,7 @@ const FAR_FRAG=[
   // the side of the crown behind it if its line of sight meets one before the ground, D, or else is left out and shows
   // the grass below. Far off, where a pixel holds several trees, a share of the pixels are drawn instead, the share of
   // the view the crowns fill, cov. Each tree turns its own colour and drops its leaves at once, as the nearer ring's do.)
-  ' if(vWin.a<-8.5){vec2 cell=vWP.xz-vN.xz*1.5;float hit=1.0,shd=1.0,cov=1.0,fp=0.0;',
+  ' if(vWin.a<-8.5&&vWin.a>-9.5){vec2 cell=vWP.xz-vN.xz*1.5;float hit=1.0,shd=1.0,cov=1.0,fp=0.0;',
   '  if(up>0.5){vec3 V=uHoriz.xyz-vWP;vec2 D=V.xz/max(V.y-uWorldCurve*dot(V.xz,V.xz),0.05)*1.6;hit=farInCrown(cell);cov=min(1.0,(9.0+3.0*(abs(D.x)+abs(D.y)))/25.0);',
   '   for(int i=1;i<=3;i++){vec2 q=vWP.xz-D*(float(i)/3.0);if(hit<0.5&&farInCrown(q)>0.5){hit=1.0;shd=0.74;cell=q;}}',
   '   if(cov>=1.0)hit=1.0;}',
@@ -113,7 +136,7 @@ const FAR_CAMP={value:new THREE.Vector4(0,0,0,0)},LEAFFALL_U={value:0};
 // for its autumn colour, render/meshing.js, the same sum so a far tree or row turns the colour its blocks do; farPal the
 // colour, FAR_PAL_AVG all four as they average out; farLeafC a leaf's colour through the seasons; FAR_ROW how much of
 // 0..x lies on stripes that fill the last d of every 1, as WPI for the windows; farInCrown whether a spot is under an
-// orchard tree's crown)
+// orchard tree's crown; farGrassC grass through the seasons, the same sums as FOLIAGE_FRAG's for grass)
 const FAR_FN=[
   '#define FAR_ROW(x,d) (floor(x)*(d)+max(0.0,fract(x)-(1.0-(d))))',
   'const vec3 FAR_PAL_AVG=vec3(0.84,0.47,0.15);',
@@ -122,6 +145,12 @@ const FAR_FN=[
   'vec3 farPal(float hT){return hT<0.3?vec3(0.95,0.72,0.2):hT<0.6?vec3(0.95,0.48,0.12):hT<0.82?vec3(0.78,0.2,0.1):vec3(0.55,0.36,0.16);}',
   'vec3 farLeafC(vec3 c,vec3 pal,vec4 W){float lum=dot(c,vec3(0.3,0.59,0.11));',
   ' return (c*vec3(1.03,1.08,0.84)+vec3(0.02,0.025,0.0))*W.x+c*vec3(0.86,0.97,0.82)*W.y+pal*(0.55+lum*1.4)*W.z+vec3(0.42,0.3,0.18)*(0.6+lum)*W.w;}',
+  'vec3 farGrassC(vec3 c,vec4 W){float lum=dot(c,vec3(0.3,0.59,0.11)),green=clamp((c.g-max(c.r,c.b))*5.0,0.0,1.0);',
+  ' vec3 seas=(c*vec3(1.03,1.08,0.84)+vec3(0.02,0.025,0.0))*W.x+c*vec3(0.86,0.97,0.82)*W.y+mix(c,vec3(0.66,0.6,0.3)*(0.5+lum*1.2),0.55*green)*W.z+mix(c,vec3(0.5,0.47,0.33)*(0.55+lum),0.75*green)*W.w;',
+  ' return mix(c,seas,green);}',
+  // (a share d of the ground with a block on it, of colour p, seen from slant sp: the tops, and then the sides, a little
+  // darker, hiding as much more of it behind them as the slant shows. They hide each other too, so it never comes to all)
+  'vec3 farPlantsC(vec3 c,vec3 p,float d,float sp){float t=1.0-exp(-d),a=1.0-exp(-d*(1.0+sp));return c*(1.0-a)+p*(t+0.74*(a-t));}',
   'float farInCrown(vec2 p){vec2 q=mod(p,5.0);return step(1.0,q.x)*step(q.x,4.0)*step(1.0,q.y)*step(q.y,4.0);}',''].join('\n');
 // (the horizon test, per box: a box wholly over the horizon is pushed out of view, so none of it is drawn)
 const FAR_HORIZ=[
@@ -131,13 +160,15 @@ const FAR_HORIZ=[
   '   float f=max(Y/dn-uWorldCurve*dn,Y/df-uWorldCurve*df);',
   '   if(Y<0.0){float sm=sqrt(-Y/uWorldCurve);if(sm>dn&&sm<df)f=max(f,-2.0*sqrt(-Y*uWorldCurve));}',
   '   if(f<-2.0*sqrt(hc*uWorldCurve)-1e-4)gl_Position=vec4(2.0,2.0,2.0,1.0);}}'].join('\n');
+// (a flower's side, the colour of the flowers dotted over a lawn, for the shader: farPlantsC)
+function farFlw(){const c=new THREE.Color(farSideCol(FLOWER));return 'const vec3 FAR_FLW=vec3('+c.r.toFixed(4)+','+c.g.toFixed(4)+','+c.b.toFixed(4)+');\n';}
 function farPatch(mat,win,ring,cov,back){
   const U={uLight:WORLD_LIGHT,uNightK:skyU.uNight,uMeshed:{value:MESHED_TEX},uWin:{value:win},uRing:ring,uCamP:FAR_CAMP,uHoriz:HORIZ_U,uSeasonW:SEASON_W,uSnow:SNOW_U,uWet:WET_U,uSnowClk:SNOWCLK_U,uSnowB:SNOWB_U,uColdT:COLDT_U,uLeafFall:LEAFFALL_U};
   if(back){mat.defines={FAR_BACK:1};back.forEach((L,i)=>{U['uB'+i]=L.ring;U['uC'+i]=L.cov.c;U['uR'+i]=L.cov.r;});}else{U.uCov=cov.c;U.uCovR=cov.r;}
   mat.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,U);
     sh.vertexShader='attribute vec3 aCol;attribute vec3 aTop;attribute vec4 aWin;varying vec3 vCol;varying vec3 vTop;varying vec4 vWin;varying vec3 vWP;varying vec3 vN;uniform vec4 uHoriz;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vCol=aCol;vTop=aTop;vWin=aWin;vN=normal;\n#ifdef USE_INSTANCING\n vWP=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n'+FAR_HORIZ+'\n#else\n vWP=(modelMatrix*vec4(transformed,1.0)).xyz;\n#endif');
-    sh.fragmentShader=SNOW_GLSL+'uniform vec3 uLight;uniform vec4 uSeasonW,uHoriz;uniform float uNightK,uWin,uSnow,uWet,uSnowClk,uLeafFall;uniform sampler2D uMeshed;uniform vec2 uRing;uniform vec4 uCamP;uniform vec4 uCov,uC0,uC1,uC2;uniform vec2 uCovR,uR0,uR1,uR2,uB0,uB1,uB2;varying vec3 vCol;varying vec3 vTop;varying vec4 vWin;varying vec3 vWP;varying vec3 vN;\n'+FAR_FN+sh.fragmentShader.replace('#include <color_fragment>',FAR_FRAG);
+    sh.fragmentShader=SNOW_GLSL+farFlw()+'uniform vec3 uLight;uniform vec4 uSeasonW,uHoriz;uniform float uNightK,uWin,uSnow,uWet,uSnowClk,uLeafFall;uniform sampler2D uMeshed;uniform vec2 uRing;uniform vec4 uCamP;uniform vec4 uCov,uC0,uC1,uC2;uniform vec2 uCovR,uR0,uR1,uR2,uB0,uB1,uB2;varying vec3 vCol;varying vec3 vTop;varying vec4 vWin;varying vec3 vWP;varying vec3 vN;\n'+FAR_FN+sh.fragmentShader.replace('#include <color_fragment>',FAR_FRAG);
   };
   return mat;
 }
@@ -162,7 +193,10 @@ const _fc=new THREE.Color();
 // (a block's top and its side as they look from far off: the tile's colour added up as light, tileLit in smashing.js)
 const topColor=b=>{const t=BLOCK[b].tiles[0];return tileLit[t]!==undefined?tileLit[t]:0x888888;};
 const farSideCol=b=>{const t=BLOCK[b]&&BLOCK[b].tiles;return t&&tileLit[t[2]]!==undefined?tileLit[t[2]]:0x888888;};
-const FARC={sea:new THREE.Color(topColor(WATER)),deep:new THREE.Color(topColor(WATER)).multiplyScalar(0.62),sand:new THREE.Color(topColor(SAND)),con:new THREE.Color(topColor(CONCRETE)),side:new THREE.Color(topColor(SIDEWALK)),park:new THREE.Color(topColor(GRASS)),plaza:new THREE.Color(topColor(CONCRETE)),road:new THREE.Color(topColor(ASPHALT)),street:new THREE.Color(topColor(ASPHALT))};   // (street: a town's own streets, which get their yellow lines, FAR_FRAG; road: any other tarmac)
+// (water is see-through up close: from above a lake is its tile over the bed under it, a third of the bed's sand showing
+// through (tileA, smashing.js). Painted as the tile alone it was a far darker, bluer lake than the one you came to.)
+const farWaterC=bed=>{const a=tileA[BLOCK[WATER].tiles[0]];return new THREE.Color(topColor(bed)).multiplyScalar(0.95).lerp(new THREE.Color(topColor(WATER)),a===undefined?1:a);};
+const FARC={sea:farWaterC(SAND),deep:farWaterC(SAND).multiplyScalar(0.62),sand:new THREE.Color(topColor(SAND)),con:new THREE.Color(topColor(CONCRETE)),side:new THREE.Color(topColor(SIDEWALK)),park:new THREE.Color(topColor(GRASS)),plaza:new THREE.Color(topColor(CONCRETE)),road:new THREE.Color(topColor(ASPHALT)),street:new THREE.Color(topColor(ASPHALT))};   // (street: a town's own streets, which get their yellow lines, FAR_FRAG; road: any other tarmac)
 // (a shore's colours by its flavour, coastFlav: shingle, sea ice, the mangroves' mud, red sand)
 const FARC_CF=[null,new THREE.Color(topColor(GRAVEL)),new THREE.Color(topColor(PACKICE)),new THREE.Color(topColor(MUD)),new THREE.Color(topColor(RED_SAND))];
 // what a building looks like from outside, for its far box: the colour of its walls (glowing windows apart), of its glowing
@@ -258,7 +292,7 @@ function farLinesPlot(SB,SG,px,pz){
   const X0=px*CELL,Z0=pz*CELL,X1=X0+CELL,Z1=Z0+CELL,inP=(x,z)=>x>=X0&&x<X1&&z>=Z0&&z<Z1;
   const seg=(F,R,i,w,y0,y1,c)=>{const j=Math.min(i+3,R.pts.length-1),[ax,az]=R.pts[i],[bx,bz]=R.pts[j];if(!inP((ax+bx)/2,(az+bz)/2))return;
     farBox(F,Math.min(ax,bx)-w,y0,Math.min(az,bz)-w,Math.max(ax,bx)+w,y1,Math.max(az,bz)+w,c);};
-  {const L=riversNearBox(X0,Z0,X1-1,Z1-1);_fw.setHex(farSideCol(WATER));for(let q=0;q<L.length;q+=2)if(L[q+1]%3===0)seg(SG,L[q],L[q+1],RIV_W*0.8,G+0.45,G+1.64,_fw);}
+  {const L=riversNearBox(X0,Z0,X1-1,Z1-1);_fw.copy(FARC.sea);for(let q=0;q<L.length;q+=2)if(L[q+1]%3===0)seg(SG,L[q],L[q+1],RIV_W*0.8,G+0.45,G+1.64,_fw);}
   {const L=routesNearBox(X0,Z0,X1-1,Z1-1);for(let q=0;q<L.length;q+=2){if(L[q+1]%3)continue;const R=L[q];
     // (a motorway's ramps up into town, as far off as anywhere)
     const rp=R.kind==='moto'&&rtRamp(R,R.cum[L[q+1]]+1.5),yt=rp?rtSurfY(R,R.cum[L[q+1]]+1.5):G+1.66;
@@ -371,19 +405,26 @@ const FAR_LEAF=new THREE.Color(farSideCol(LEAVES)),FAR_TRUNK=new THREE.Color(far
 // (each biome's ground and leaves seen from afar, world/climate.js: its top block's colour, a grassy one's grass tinted, and
 // so turning with the seasons; grassland's are the plain ones, so a grassland world looks as it always did)
 const FAR_PINE=new THREE.Color(farSideCol(PINE)),FAR_CACT=new THREE.Color(farSideCol(CACTUS));
+// (colours mixed by weight: [[colour,weight],...])
+function farMixW(L){let r=0,g=0,b=0,w=0;for(const [c,k] of L){r+=c.r*k;g+=c.g*k;b+=c.b*k;w+=k;}return new THREE.Color(r/w,g/w,b/w);}
+// (p: the flowers, bushes and boulders dotted over its open ground, plainsColumn's, a block each: what share of the
+// columns have one, d, and what they come to together, c, a flower's side, a bush's leaves, a boulder's moss)
 const FAR_BIO=BIOMES.map(B=>{const top=B.top||GRASS;let g,l;
   if(B.i===BIO_GRASS){g=FARC.park;l=FAR_LEAF;}
   else{g=new THREE.Color(topColor(top));if(top===GRASS){g.r*=B.grass[0];g.g*=B.grass[1];g.b*=B.grass[2];g.grass=true;}
     l=FAR_LEAF.clone();l.r*=B.leaf[0];l.g*=B.leaf[1];l.b*=B.leaf[2];}
-  return {g,l};});
+  const d=B.flower+B.bush+B.rock,c=d>0?farMixW([[new THREE.Color(farSideCol(FLOWER)),B.flower],[l,B.bush],[new THREE.Color(farSideCol(MOSSSTONE)),B.rock]]):new THREE.Color(0,0,0);
+  return {g,l,p:{d,c}};});
+// (sets the plants on the box just made, if it's grass: its colour in the windows' place, its share in the kind's)
+function farPlants(F,p){const j=(F.n-1)*4;if(!p||!(p.d>0)||F.wn[j+3]!==-1)return;F.wn[j]=p.c.r;F.wn[j+1]=p.c.g;F.wn[j+2]=p.c.b;F.wn[j+3]=-1-Math.min(0.45,p.d);}
 // (a plot's: the biome its middle column has, nudged as the columns are, so where two meet the far view is patches of
 // each rather than a stepped line of plots; and a grassy one's grass and every one's leaves tinted as the columns there
 // are, bioTint, so the colour fades across as it does close to)
 function farBio(px,pz){const x=px*CELL+16,z=pz*CELL+16,i0=biomeOfPlot(px,pz),i=i0===BIO_I.alpine?i0:biomeAt(x,z),F=FAR_BIO[i];
   if(i===BIO_I.alpine)return F;
   const B=BIOMES[i],L=bioTint(x,z,1),l=FAR_LEAF.clone();l.r*=L[0];l.g*=L[1];l.b*=L[2];
-  if((B.top||GRASS)!==GRASS)return {g:F.g,l};
-  const T=bioTint(x,z,0),g=FARC.park.clone();g.r*=T[0];g.g*=T[1];g.b*=T[2];g.grass=true;return {g,l};}
+  if((B.top||GRASS)!==GRASS)return {g:F.g,l,p:F.p};
+  const T=bioTint(x,z,0),g=FARC.park.clone();g.r*=T[0];g.g*=T[1];g.b*=T[2];g.grass=true;return {g,l,p:F.p};}
 function farLeaf(F,x0,y0,z0,x1,y1,z1,hFall,hCol,c){farBox(F,x0,y0,z0,x1,y1,z1,c||FAR_LEAF);const j=(F.n-1)*4;F.wn[j]=hFall;F.wn[j+1]=hCol;F.wn[j+3]=-4;}
 // the trees in one block, as genChunk grows them: x, z, the ground's top, the trunk's height and the species of each. Worked out once (a
 // third of a millisecond for a block of plains) and kept, unless something in the block has been smashed since: then a
@@ -450,9 +491,9 @@ function farWoods(SG,px,pz,cell,roads){
 const FAR_ROCK=new THREE.Color(topColor(STONE)),FAR_SNOW=new THREE.Color(topColor(SNOW));
 function farTerrain(SG,px,pz,st,exact){
   climAt(px*CELL+16,pz*CELL+16);if(clBlend('r')<0.28&&WORLD_CFG.hill<=1.5||!PLAINS_OPEN(px,pz))return;   // (no more than the rolling hills)
-  const g=farBio(px,pz).g,X0=px*CELL,Z0=pz*CELL,o=st>>1;
+  const B=farBio(px,pz),g=B.g,p=B.p,X0=px*CELL,Z0=pz*CELL,o=st>>1;
   for(let j=0;j<CELL;j+=st)for(let i=0;i<CELL;i+=st){const x=X0+i+o,z=Z0+j+o,h=exact?plainsH(x,z):Math.round(Math.max(skiFlank(x,z),reliefNat(x,z)));if(h<2)continue;
-    const t=CLIM.t;farBox(SG,X0+i,G+1.6,Z0+j,X0+i+st,G+h+1,Z0+j+st,h>rlfSnow(t)?FAR_SNOW:h>rlfRock(t)?FAR_ROCK:g);}
+    const t=CLIM.t;farBox(SG,X0+i,G+1.6,Z0+j,X0+i+st,G+h+1,Z0+j+st,h>rlfSnow(t)?FAR_SNOW:h>rlfRock(t)?FAR_ROCK:g);farPlants(SG,p);}
 }
 // a block of open plains' ponds, found every st blocks and joined into runs along each row
 function farPonds(SG,px,pz,st,exact){
@@ -474,11 +515,7 @@ function farOval(SG,cx,cz,rx,rz,st,y){
 function farTownWater(SG,px,pz,P,st){
   const X0=px*CELL,Z0=pz*CELL,S=superOf(px,pz);
   if(!S){if(P.type==='park'&&P.pond)farBox(SG,X0+PC-4,G+0.4,Z0+PC-4,X0+PC+4,G+0.99,Z0+PC+4,FARC.sea);return;}
-  if(px!==S.ax||pz!==S.az)return;
-  if(S.kind==='bigpark'){const W=(S.w-1)*CELL+PW,L=(S.h-1)*CELL+PW,g=bigParkGeo(W,L),sx=X0+PL0,sz=Z0+PL0,[lx,lz,lr,lq]=g.lake,[rx,rz,rr]=g.res;
-    farOval(SG,sx+lx,sz+lz,lr,lq,st,G+1.04);farOval(SG,sx+rx,sz+rz,rr,rr,st,G+1.04);}
-  else if(S.kind==='theme'){const T=plotInfo(S.ax,S.az).theme;if(T&&T.pond){const r=T.pond.r-1.5;farOval(SG,X0+T.pond.cu,Z0+T.pond.cv,r,r,st,G+0.99);}}
-}
+}   // (a big site's lake is part of its ground, farTownGround)
 // ---- what's been destroyed, as the far rings show it. Worked out from what's saved and sent online (collapses, destroyed,
 // craters), so it's the same after loading and on a guest. ----
 const FAR_RUB=new THREE.Color(topColor(COBBLE)),FAR_SCORCH=new THREE.Color(topColor(DIRT));
@@ -530,11 +567,11 @@ function* farJobNear(SB,SG,act,ra,rb,L){
 function* farPlotNear(SB,SG,px,pz){
       const P=plotInfo(px,pz),X0=px*CELL,Z0=pz*CELL,sc=farScorched(X0+CELL/2,Z0+CELL/2);
       if(seaPlot(px,pz))farSea(SG,px,pz,4);
-      else if(realmOf(px,pz)==='plains'){farBox(SG,X0,G+0.4,Z0,X0+CELL,G+1.6,Z0+CELL,sc?FAR_SCORCH:farBio(px,pz).g);if(!sc)farTerrain(SG,px,pz,8,true);farLinesPlot(SB,SG,px,pz);if(turbineAt(px,pz)&&!sc)farTurbine(SB,px,pz,1);if(!sc)yield* farCountry(SB,SG,px,pz,0);}   // the plains: all grass (hills are only drawn up close), and what crosses them
+      else if(realmOf(px,pz)==='plains'){if(sc||!farSited(px,pz)){const B=farBio(px,pz);farBox(SG,X0,G+0.4,Z0,X0+CELL,G+1.6,Z0+CELL,sc?FAR_SCORCH:B.g);if(!sc&&PLAINS_OPEN(px,pz))farPlants(SG,B.p);}if(!sc)farTerrain(SG,px,pz,8,true);farLinesPlot(SB,SG,px,pz);if(turbineAt(px,pz)&&!sc)farTurbine(SB,px,pz,1);if(!sc){yield* farCountry(SB,SG,px,pz,0);farTruckStop(SB,SG,px,pz,0);}}   // the plains: all grass (hills are only drawn up close), and what crosses them
       // (a town plot: its streets, a box of its own under the pavement. The one floor under the whole ring can't do it: with
       // the world bent down a box that big, bent only at its far corners, lies hundreds of blocks under the town, and the
       // streets showed the haze through the gaps instead of tarmac)
-      else{farBox(SG,X0,G+0.3,Z0,X0+CELL,G+0.4,Z0+CELL,FARC.street);farBox(SG,X0+ROADW,G+0.4,Z0+ROADW,X0+CELL,G+0.97,Z0+CELL,sc?FAR_SCORCH:P.type==='park'?FARC.park:P.type==='plaza'?FARC.plaza:FARC.side);}
+      else farTownGround(SB,SG,px,pz,P,sc,0);
       if(!seaPlot(px,pz)){if(realmOf(px,pz)==='plains')farPonds(SG,px,pz,4,true);else farTownWater(SG,px,pz,P,2);}
       farTreeNew=false;farTreeBoxes(SG,farTreesOf(px,pz),farBio(px,pz).l);if(farTreeNew)yield;
       if(hwRow(pz,px)){_fc.setHex(farSideCol(CONCRETE));const y=hwSurf('x',pz,X0+CELL/2)-1;farBox(SB,X0,y-1,Z0-3,X0+CELL,y+2,Z0+11,_fc);}
@@ -565,7 +602,6 @@ function* farPlotNear(SB,SG,px,pz){
       }
       if(P.super&&P.super.kind==='capitol'&&px===P.super.ax&&pz===P.super.az&&collapses[px+','+pz+',0']===undefined){
         const g=capGeo(),sx=X0+PL0,sz=Z0+PL0;_fc.setHex(farSideCol(HOSPW));const cL=farWinL(_fc);
-        farBox(SG,sx,G+0.97,sz,sx+g.W,G+1.02,sz+g.L,FARC.park);
         farBox(SB,sx+g.px0,G+1,sz+g.bf,sx+g.px1,G+24,sz+g.back,_fc,cL);
         farBox(SB,sx+g.px0,G+1,sz+g.pz0,sx+g.px1,G+4,sz+g.bf,_fc,cL);
         farBox(SB,sx+g.c-16,G+24,sz+g.bf,sx+g.c+16,G+29,sz+g.bf+32,_fc,cL);
@@ -573,16 +609,12 @@ function* farPlotNear(SB,SG,px,pz){
         farBox(SB,sx+g.c-7,G+42,sz+g.dc-7,sx+g.c+7,G+48,sz+g.dc+7,_fc,cL);
         farBox(SB,sx+g.c-1,G+48,sz+g.dc-1,sx+g.c+1,G+60,sz+g.dc+1,_fc,cL);
       }
-      if(P.super&&P.super.kind==='bigpark'&&px===P.super.ax&&pz===P.super.az){
-        const SS=P.super;farBox(SG,X0+PL0,G+0.97,Z0+PL0,X0+(SS.w-1)*CELL+PL1,G+1.02,Z0+(SS.h-1)*CELL+PL1,FARC.park);
-      }
       if(P.super&&P.super.kind==='stadium'&&px===P.super.ax&&pz===P.super.az){
         const SS=P.super,sx=X0+PL0,sz=Z0+PL0,W=(SS.w-1)*CELL+PW,L=(SS.h-1)*CELL+PW,F=stadiumField(W,L),o=STAND+2;
         const x0=sx+F.fx0-o,x1=sx+F.fx0+F.fw+o,z0=sz+F.fz0-o,z1=sz+F.fz0+F.fh+o,y1=G+STAND+5;_fc.setHex(farSideCol(CONCRETE));
         // (each stand as much of it as the big blasts left)
         const st=(a,b,c,d)=>{const t=farCraterTop(a,b,c,d,y1-1);if(t>G)farBox(SB,a,G+1,b,c,t+1,d,t<G+3?FAR_RUB:_fc);};
         st(x0,z0,x1,z0+o);st(x0,z1-o,x1,z1);st(x0,z0+o,x0+o,z1-o);st(x1-o,z0+o,x1,z1-o);
-        farBox(SG,sx+F.fx0,G+0.97,sz+F.fz0,sx+F.fx0+F.fw,G+1.02,sz+F.fz0+F.fh,FARC.park);
       }
       for(const ax of[0,1]){const br=bridgeOf(px,pz,ax);if(!br)continue;_fc.setHex(farSideCol(br.wall));
         if(ax)farBox(SB,br.c0,br.y0,br.s0,br.c1,br.y1+1,br.s1,_fc);else farBox(SB,br.s0,br.y0,br.c0,br.s1,br.y1+1,br.c1,_fc);}
@@ -601,14 +633,13 @@ function* farJobMid(SB,SG,act,ra,rb,L){
 function* farPlotMid(SB,SG,px,pz){
     const X0=px*CELL,Z0=pz*CELL,sc=farScorched(X0+CELL/2,Z0+CELL/2);
     if(seaPlot(px,pz)){farSea(SG,px,pz,2);return;}
-    if(realmOf(px,pz)==='plains'){farBox(SG,X0,G+0.4,Z0,X0+CELL,G+1.6,Z0+CELL,sc?FAR_SCORCH:farBio(px,pz).g);if(!sc)farTerrain(SG,px,pz,16,false);farLinesPlot(SB,SG,px,pz);if(turbineAt(px,pz)&&!sc)farTurbine(SB,px,pz,1.6);if(!sc)yield* farCountry(SB,SG,px,pz,1);
+    if(realmOf(px,pz)==='plains'){if(sc||!farSited(px,pz)){const B=farBio(px,pz);farBox(SG,X0,G+0.4,Z0,X0+CELL,G+1.6,Z0+CELL,sc?FAR_SCORCH:B.g);if(!sc&&PLAINS_OPEN(px,pz))farPlants(SG,B.p);}if(!sc)farTerrain(SG,px,pz,16,false);farLinesPlot(SB,SG,px,pz);if(turbineAt(px,pz)&&!sc)farTurbine(SB,px,pz,1.6);if(!sc){yield* farCountry(SB,SG,px,pz,1);farTruckStop(SB,SG,px,pz,1);}
       farPonds(SG,px,pz,8,false);farWoods(SG,px,pz,16,true);
       if(hwRow(pz,px)){_fc.setHex(farSideCol(CONCRETE));const y=hwSurf('x',pz,X0+CELL/2)-1;farBox(SB,X0,y-1,Z0-3,X0+CELL,y+2,Z0+11,_fc);}
       if(hwCol(px,pz)){_fc.setHex(farSideCol(CONCRETE));const y=hwSurf('z',px,Z0+CELL/2)-1;farBox(SB,X0-3,y-1,Z0,X0+11,y+2,Z0+CELL,_fc);}
       return;}
     const P=plotInfo(px,pz);
-    farBox(SG,X0,G+0.3,Z0,X0+CELL,G+0.4,Z0+CELL,FARC.street);   // (its streets: see farPlotNear)
-    farBox(SG,X0+ROADW,G+0.4,Z0+ROADW,X0+CELL,G+0.97,Z0+CELL,sc?FAR_SCORCH:P.type==='park'?FARC.park:P.type==='plaza'?FARC.plaza:FARC.side);
+    farTownGround(SB,SG,px,pz,P,sc,1);
     farTownWater(SG,px,pz,P,6);
     if(hwRow(pz,px)){_fc.setHex(farSideCol(CONCRETE));const y=hwSurf('x',pz,X0+CELL/2)-1;farBox(SB,X0,y-1,Z0-3,X0+CELL,y+2,Z0+11,_fc);}
     if(hwCol(px,pz)){_fc.setHex(farSideCol(CONCRETE));const y=hwSurf('z',px,Z0+CELL/2)-1;farBox(SB,X0-3,y-1,Z0,X0+11,y+2,Z0+CELL,_fc);}
@@ -679,8 +710,9 @@ function* farCountry(SB,SG,px,pz,lvl){
       if(!same(px-1,pz))farFence(SG,X0,Z0,X0+1,Z0+CELL);if(!same(px+1,pz))farFence(SG,X0+CELL-1,Z0,X0+CELL,Z0+CELL);
       if(!same(px,pz-1))farFence(SG,X0,Z0,X0+CELL,Z0+1);if(!same(px,pz+1))farFence(SG,X0,Z0+CELL-1,X0+CELL,Z0+CELL);}
     return;}
+  if(t==='dump'){farSiteGround(SB,SG,px,pz,lvl);return;}
   if(!FAR_SITES.has(t))return;
-  if(BIO_SITES.has(t))farBioSite(SB,SG,px,pz,lvl);
+  farSiteGround(SB,SG,px,pz,lvl);
   const P=plotInfo(px,pz);
   // (a farm's own block: grass whatever the biome, its fenced field of leafy rows, and in the near ring its gravel track)
   if(t==='farm'&&P.field){const F=P.field,B=farBio(px,pz);
@@ -699,43 +731,155 @@ function* farCountry(SB,SG,px,pz,lvl){
       for(const r of R)farBox(SB,X0+r[0],G+1,Z0+r[1],X0+r[2],Math.min(r[4],top)+1,Z0+r[3],L.wall,L);}
     else farBox(SB,X0+b.x0,G+1,Z0+b.z0,X0+b.x1,top+1+(lvl===0&&top>=b.top?(b.roof||0)*0.6:0),Z0+b.z1,L.wall,L);}
 }
-// a biome site's ground and what stands on it out of its own columns (the derrick's tower and tanks, the peat trenches,
-// the radar dome and mast, the safari tents and waterhole, the stilt huts over their water, the ski piste and its lift),
-// sampled every st blocks: each sample's runs of solid blocks [y0,y1,block], the top one's colour on top. Samples with
-// the same runs are joined along x, and the whole is kept per plot and step (the plan never changes)
-const FAR_BS=new Map(),FAR_BSC=new Map(),FAR_BSL=new Map(),FAR_NOGLOW=new THREE.Color(0,0,0);
+// ---- ground as the blocks' own generator lays it. A country site, a dump, a truck stop or one of a town's big sites
+// isn't one colour of ground with boxes on it: it's runways and car parks, parade grounds, lawns, pits and heaps, and the
+// far view left all that out (bare grass or pavement up to the edge of the detail, then the lot at once). Rather than
+// describe each place a second time here, a plot's own columns are asked for (the very functions the chunks are made
+// by) every st blocks: for each cell the ground, which block is on top and how far below the level it lies, and what
+// stands on it out of the columns themselves, as runs of solid blocks [y0,y1,the top one] (a building is a box of its
+// own, from the plan). Cells alike are joined into rectangles; a lone odd cell goes with the ones round it (a speck of
+// gravel in the concrete); and a plot that still comes to more than FAR_SCAP boxes of either is done again twice as
+// coarse (a quarry's floor of mixed stone, the dump's heaps). Kept per plot, place and step: the plan never changes. ----
+const FAR_SK=new Map(),FAR_SCAP=64,_fsCol=new Uint8Array(H),_fsA=new Uint8Array(CS*CS*H);let farSkW=null;
+const FAR_BSC=new Map(),FAR_BSL=new Map(),FAR_NOGLOW=new THREE.Color(0,0,0);
 const farBsCol=b=>{let c=FAR_BSC.get(b);if(!c){c=new THREE.Color(topColor(b));FAR_BSC.set(b,c);}return c;};
-const farBsSide=b=>{let c=FAR_BSL.get(b);if(!c){c={top:farBsCol(b),glow:FAR_NOGLOW,f:-3,w:new THREE.Color(farSideCol(b))};FAR_BSL.set(b,c);}return c;};
-function farBioRuns(B,px,pz,st){
-  const k=px+','+pz+','+st;let R=FAR_BS.get(k);if(R)return R;if(FAR_BS.size>6000)FAR_BS.clear();R=[];
-  const ox=(px-B.ax)*CELL,oz=(pz-B.az)*CELL,cl=new Map();let lo=1e9,hi=-1e9;
-  const col=(y,b)=>{if(b===AIR||b===REEDS||b===FLOWER||BLOCK[b]&&BLOCK[b].hide)cl.delete(y);else{cl.set(y,b);}};
-  for(let rz=0;rz<CELL;rz+=st){let run=null;
-    for(let rx=0;rx<CELL;rx+=st){const cx=rx+(st>>1),cz=rz+(st>>1),x=px*CELL+cx,z=pz*CELL+cz;cl.clear();
-      bigColumn(col,B,ox+cx,oz+cz,x,z);
-      // (the ground: the highest block at or below G; then each run of solid blocks above it)
-      let g=AIR,gy=G-3;for(let y=G;y>=G-3;y--)if(cl.has(y)){g=cl.get(y);gy=y;break;}
-      const ys=[...cl.keys()].filter(y=>y>G).sort((a,b)=>a-b),runs=[];
-      for(const y of ys){const b=cl.get(y),r=runs[runs.length-1];if(r&&r[1]===y-1){r[1]=y;r[2]=b;}else runs.push([y,y,b]);}
-      const sig=g+':'+gy+'|'+runs.map(r=>r.join(',')).join('|');
-      if(run&&run.sig===sig)run.x1=rx+st;else{run={sig,x0:rx,x1:rx+st,z0:rz,z1:Math.min(CELL,rz+st),g,gy,runs};R.push(run);}}}
-  FAR_BS.set(k,R);return R;
+// (a run's look: its top block's colours, no windows; a block that glows, a canopy's neon rim, lit all over as it is)
+const farBsSide=b=>{let c=FAR_BSL.get(b);if(!c){const w=new THREE.Color(farSideCol(b));c=BLOCK[b].glow?{top:w,glow:w,f:1,w}:{top:farBsCol(b),glow:FAR_NOGLOW,f:-3,w};FAR_BSL.set(b,c);}return c;};
+// (what shows from afar: not a wire fence or a post, a door, flowers, reeds or leaves. And paint on tarmac is tarmac:
+// a car park's bays, every other cell white, would be boxes without number)
+const farSeen=b=>{const B=BLOCK[b];return !!B&&!B.thin&&!B.hide&&b!==FLOWER&&b!==REEDS&&b!==LEAVES&&b!==PINE;};
+const FAR_GAL=new Uint8Array(256).map((v,i)=>i);for(const b of [LINE,LINEX,LINE_R,LINEX_R,LANE,LANEX,CROSS,CROSSX])FAR_GAL[b]=ASPHALT;
+// fn(col,x,z,rx,rz) lays one column through col(y,block); it answers false where the spot isn't this place's (left to
+// what's drawn under it), or a block for ground it needn't lay (under a building). Each cell is four columns, a
+// quarter of the way in from each corner: its ground is what most of them have, so a quarry's floor of mixed gravel
+// and stone comes out as the one it mostly is rather than a speck of whichever a single column hit; and what stands on
+// it must stand on two of them at least, so a flagpole or a lamp a column happened to land on isn't drawn as wide as
+// the cell. heaps: only the height of what stands is kept, not its blocks (the dump's mounds of every colour of
+// rubbish, drawn in what they come to together).
+function farSample(key,px,pz,st,fn,heaps){
+  // (what world the samples are of: the seed and any setting that isn't the default)
+  const w=seed+JSON.stringify(worldCfgSent()||0)+(TENV?'t':'');if(w!==farSkW){FAR_SK.clear();farSkW=w;}
+  let R=FAR_SK.get(key+st);if(R)return R;if(FAR_SK.size>8000)FAR_SK.clear();
+  const n=CELL/st,N=n*n,gk=new Int32Array(N).fill(-1),rk=new Array(N).fill(null),rr=new Array(N),X0=px*CELL,Z0=pz*CELL,o0=st>>2,o1=st-1-(st>>2);
+  const col=(y,b)=>{if(y>=0&&y<H)_fsCol[y]=b;},gs=[0,0,0,0],ks=[null,null,null,null],ru=[null,null,null,null];let lo=G+1;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){let m=0;
+    for(let s4=0;s4<4;s4++){const rx=i*st+(s4&1?o1:o0),rz=j*st+(s4&2?o1:o0);_fsCol.fill(255);ks[s4]=null;ru[s4]=null;
+      const v=fn(col,X0+rx,Z0+rz,rx,rz);if(v===false){gs[s4]=-1;continue;}m++;
+      if(v!==undefined){gs[s4]=FAR_GAL[v];continue;}
+      // (the ground: the highest block at or below the level that shows, or the earth where the column left it alone)
+      let gy=G,g;for(;;gy--){g=_fsCol[gy];if(g===255){g=DIRT;break;}if(g!==AIR&&(farSeen(g)||BLOCK[g]&&BLOCK[g].liquid))break;if(gy<=G-40){g=STONE;break;}}
+      gs[s4]=FAR_GAL[g]+(G-gy)*256;
+      let runs=null,r=null;
+      for(let y=gy+1,y1=Math.min(H-1,G+70);y<=y1;y++){const b=_fsCol[y];if(b===255||b===AIR||!farSeen(b))continue;
+        if(r&&r[1]===y-1){r[1]=y;r[2]=heaps?0:b;}else{r=[y,y,heaps?0:b];(runs||(runs=[])).push(r);}}
+      if(runs){ru[s4]=runs;ks[s4]=runs.map(q=>q.join(',')).join('|');}}
+    // (half the cell or more this place's, or it's left to what's under it)
+    if(m<2)continue;
+    const q=i+j*n;let best=-1,bn=0;for(let a=0;a<4;a++){if(gs[a]<0)continue;let c=0;for(let b=0;b<4;b++)if(gs[b]===gs[a])c++;if(c>bn){bn=c;best=gs[a];}}
+    gk[q]=best;if(G+1-(best>>8)<lo)lo=G+1-(best>>8);
+    let nr=0,bk=-1,bc=0;for(let a=0;a<4;a++)if(ks[a]){nr++;let c=0;for(let b=0;b<4;b++)if(ks[b]===ks[a])c++;if(c>bc){bc=c;bk=a;}}
+    if(nr>=2){rk[q]=ks[bk];rr[q]=ru[bk];}}
+  // (a lone cell unlike any beside it, three of which are alike, goes with them)
+  {const c=gk.slice();for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=i+j*n,k=c[q];if(k<0)continue;
+    const nb=[];if(i>0)nb.push(c[q-1]);if(i<n-1)nb.push(c[q+1]);if(j>0)nb.push(c[q-n]);if(j<n-1)nb.push(c[q+n]);
+    if(nb.length<3||nb.includes(k))continue;
+    for(const m of nb)if(m>=0&&nb.filter(u=>u===m).length>=3){gk[q]=m;break;}}}
+  const out={g:[],r:[],lo},done=new Uint8Array(N);
+  const join=(K,none,emit)=>{done.fill(0);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const q=i+j*n,k=K[q];if(done[q]||k===none)continue;
+    let w=1,h=1;while(i+w<n&&!done[q+w]&&K[q+w]===k)w++;
+    grow:for(;j+h<n;h++)for(let a=0;a<w;a++){const r=q+a+h*n;if(done[r]||K[r]!==k)break grow;}
+    for(let b=0;b<h;b++)for(let a=0;a<w;a++)done[q+a+b*n]=1;
+    emit(i*st,j*st,(i+w)*st,(j+h)*st,k,q);}};
+  join(gk,-1,(x0,z0,x1,z1,k)=>out.g.push([x0,z0,x1,z1,k&255,k>>8]));
+  join(rk,null,(x0,z0,x1,z1,k,q)=>out.r.push([x0,z0,x1,z1,rr[q]]));
+  R=(out.g.length>FAR_SCAP||out.r.length>FAR_SCAP)&&st<16?farSample(key,px,pz,st*2,fn,heaps):out;
+  FAR_SK.set(key+st,R);return R;
 }
-function farBioSite(SB,SG,px,pz,lvl){
-  const B=bigPlainsAt(px,pz);if(!B||!BIO_SITES.has(B.kind))return;
-  const X0=px*CELL,Z0=pz*CELL,R=farBioRuns(B,px,pz,lvl===0?2:lvl===1?4:8);
-  for(const r of R){
-    // (the ground a touch over the biome's patch under it, sunk a little where it's dug out or water)
-    if(r.g!==AIR)farBox(SG,X0+r.x0,G+0.4,Z0+r.z0,X0+r.x1,G+(r.gy<G?1.2:1.66),Z0+r.z1,farBsCol(r.g));
-    for(const q of r.runs){const L=farBsSide(q[2]);farBox(SB,X0+r.x0,q[0],Z0+r.z0,X0+r.x1,q[1]+1,Z0+r.z1,L.w,L);}}
+// a sampled plot's boxes. yb: how high the far view draws level ground there; gc: the grass there. Ground that's dug
+// out lies as deep as it is, and every box of ground goes down as far as the deepest, to wall the pit in
+// (FAR_HEAP: what the dump's mounds come to, all their kinds of rubbish together, and the dark between their blocks; FAR_PIT: the sides of ground that's dug
+// out, the earth's layers it's cut through, earthCol)
+const FAR_TARMAC=new THREE.Color(topColor(ASPHALT));   // (tarmac that isn't a road: it snows over like any ground)
+const farMixC=(bs,side)=>farMixW(bs.map(b=>[new THREE.Color(side?farSideCol(b):topColor(b)),1]));
+const FAR_HEAP={top:farMixC(DUMP_JUNK,false).multiplyScalar(0.8),glow:FAR_NOGLOW,f:-3,w:farMixC(DUMP_JUNK,true).multiplyScalar(0.8)},FAR_PIT=farMixC([DIRT,CLAY,CLAY,STONE,STONE],true);
+function farSampleBoxes(SB,SG,px,pz,R,yb,gc,heap){
+  const X0=px*CELL,Z0=pz*CELL,y0=Math.min(G+0.4,R.lo-1);
+  for(const c of R.g){const b=c[4],tc=b===GRASS?gc:b===ASPHALT?FAR_TARMAC:BLOCK[b].liquid?FARC.sea:farBsCol(b);
+    if(c[5]&&!BLOCK[b].liquid){farBox(SG,X0+c[0],y0,Z0+c[1],X0+c[2],G+1-c[5],Z0+c[3],FAR_PIT,{top:tc,glow:FAR_NOGLOW,f:-3});continue;}
+    farBox(SG,X0+c[0],y0,Z0+c[1],X0+c[2],c[5]?G+1-c[5]:yb,Z0+c[3],tc);}
+  for(const c of R.r)for(const q of c[4]){const L=heap||farBsSide(q[2]);farBox(SB,X0+c[0],q[0],Z0+c[1],X0+c[2],q[1]+1,Z0+c[3],L.w,L);}
+}
+// a country site's or a dump's plot: all of its ground, so the plot's patch of the biome's isn't drawn under it
+// (farSited), and what its columns build. The biome sites' finer things, a derrick, a radar mast, want every other block
+const farSited=(px,pz)=>plotType(px,pz)==='dump'||!!bigPlainsAt(px,pz);
+function farSiteGround(SB,SG,px,pz,lvl){
+  let R;
+  const dump=plotType(px,pz)==='dump';
+  if(dump)R=farSample('d'+px+','+pz+',',px,pz,lvl===0?4:lvl===1?8:16,(col,x,z,rx,rz)=>{dumpColumn(_fsA,col,px,pz,rx,rz,0,0,x,z);},true);
+  else{const B=bigPlainsAt(px,pz);if(!B)return;const ox=B.ax*CELL,oz=B.az*CELL;
+    R=farSample('b'+px+','+pz+',',px,pz,lvl===0?4:lvl===1?8:16,(col,x,z)=>{bigColumn(col,B,x-ox,z-oz,x,z);});}
+  farSampleBoxes(SB,SG,px,pz,R,G+1.65,farGrassAt(px*CELL+16,pz*CELL+16),dump?FAR_HEAP:null);
+}
+// a truck stop's yard wherever it lies across this plot (it's laid along its road, not by the plots): the tarmac, the
+// kerb of grass round it and the canopy over its pumps, over the plot's own ground
+function farTruckStop(SB,SG,px,pz,lvl){
+  const X=px*CELL+16,Z=pz*CELL+16;let near=false;
+  for(let q=0,RL=routesNearBox(X-90,Z-90,X+90,Z+90);q<RL.length&&!near;q+=2){const R=RL[q];if(R.kind!=='country')continue;
+    for(const T of truckStopOf(R))if(Math.hypot(T.cx+T.nx*29-X,T.cz+T.nz*29-Z)<82){near=true;break;}}
+  if(!near)return;
+  const P=plotInfo(px,pz),own=P.type==='truckstop'?P.b:null;
+  const R=farSample('t'+px+','+pz+',',px,pz,lvl===0?4:8,(col,x,z,rx,rz)=>{const t=tsAt(x,z);if(!t)return false;
+    if(own)for(const b of own)if(rx>=b.x0&&rx<b.x1&&rz>=b.z0&&rz<b.z1)return false;   // (the store: a box from the plan)
+    truckStopColumn(_fsA,col,t,px,pz,rx,rz,0,0,x,z);});
+  farSampleBoxes(SB,SG,px,pz,R,G+1.65,farGrassAt(X,Z));
+}
+// ---- a town plot's ground. Its streets (a box of their own under the pavement: with the world bent down the one floor
+// under the whole ring lies hundreds of blocks under the town, and the streets showed the haze through the gaps), then
+// one box of pavement whose top the shader fills in with the plot's own ground (FAR_FRAG's -10): a lawn round houses,
+// a water tower, a station; tarmac at a garage, a filling station, a drive-through; a plaza's or a market's paving;
+// bare earth on a building site; concrete anywhere else (world/generate.js). It was pavement everywhere, parks apart.
+// And the streets that aren't: one joined to the plots either side is their back gardens or an alley (joinColumn),
+// and one the place never built is open ground (stripOpen).
+// One of a town's big sites is sampled instead, each plot its own part of it: its car parks, lawns, yards and lakes. ----
+const FAR_LAWN=new Set(['park','homes','wtower','bell','mansion','nursery','trailers','rail','station','ramp','cemetery','court']),FAR_TARM=new Set(['garage','gas','fastfood','dealer']),FAR_PAVED=new Set(['plaza','metro','farmers']);
+const FAR_PLAZA=new THREE.Color(topColor(SIDEWALK)).lerp(new THREE.Color(topColor(CONCRETE)),0.5),FAR_BARE=new THREE.Color(topColor(DIRT)).lerp(new THREE.Color(topColor(GRAVEL)),0.45);
+function farTownGround(SB,SG,px,pz,P,sc,lvl){
+  const X0=px*CELL,Z0=pz*CELL,S=superOf(px,pz);
+  farBox(SG,X0,G+0.3,Z0,X0+CELL,G+0.4,Z0+CELL,FARC.street);
+  if(sc){farBox(SG,X0+ROADW,G+0.4,Z0+ROADW,X0+CELL,G+0.97,Z0+CELL,FAR_SCORCH);return;}
+  if(S){const PA=plotInfo(S.ax,S.az),ox=S.ax*CELL,oz=S.az*CELL,bare=S.kind==='stadium'||S.kind==='capitol';   // (their stands and dome are boxes already)
+    const R=farSample('s'+px+','+pz+',',px,pz,lvl===0?4:16,(col,x,z)=>{const ux=x-ox,uz=z-oz;if(ux<ROADW||uz<ROADW)return false;
+      for(const b of PA.b)if(ux>=b.x0&&ux<b.x1&&uz>=b.z0&&uz<b.z1)return CONCRETE;
+      superColumn(_fsA,col,S,x,z,0,0);});
+    farSampleBoxes(SB,SG,px,pz,bare?{g:R.g,r:[],lo:R.lo}:R,G+0.97,farGrassAt(X0+16,Z0+16));return;}
+  const t=P.type,B=plotBounds(px,pz),c=FAR_LAWN.has(t)?farGrassAt(X0+16,Z0+16):FAR_TARM.has(t)?FAR_TARMAC:FAR_PAVED.has(t)?FAR_PLAZA:t==='camp'||t==='build'?FAR_BARE:FARC.con;
+  farBox(SG,X0+ROADW,G+0.4,Z0+ROADW,X0+CELL,G+0.97,Z0+CELL,FARC.side);
+  {const j=(SG.n-1)*4;SG.wn[j]=c.r;SG.wn[j+1]=c.g;SG.wn[j+2]=c.b;SG.wn[j+3]=-10-((B.x0<PL0?1:0)+(B.x1>PL1?2:0)+(B.z0<PL0?4:0)+(B.z1>PL1?8:0)+(c.grass?16:0))/32;}
+  // (the street along its low-x edge, then along its low-z edge, then the corner where they meet)
+  const jz0=jz(px,pz),jx0=jx(px,pz);
+  if(jz0)farBox(SG,X0,G+0.4,Z0+ROADW,X0+ROADW,jz0==='yard'?G+0.97:G+0.5,Z0+CELL,jz0==='yard'?farGrassAt(X0+4,Z0+16):FAR_TARMAC);
+  else if(!segOpen(px,pz,0))farBox(SG,X0,G+0.4,Z0+ROADW,X0+ROADW,G+0.97,Z0+CELL,farBio(px,pz).g);
+  if(jx0)farBox(SG,X0+ROADW,G+0.4,Z0,X0+CELL,jx0==='yard'?G+0.97:G+0.5,Z0+ROADW,jx0==='yard'?farGrassAt(X0+16,Z0+4):FAR_TARMAC);
+  else if(!segOpen(px,pz,1))farBox(SG,X0+ROADW,G+0.4,Z0,X0+CELL,G+0.97,Z0+ROADW,farBio(px,pz).g);
+  if(!jSquare(px,pz))farBox(SG,X0,G+0.4,Z0,X0+ROADW,G+0.97,Z0+ROADW,farBio(px,pz).g);
+  // (the near ring: its car park, a slab of tarmac on its ground)
+  if(lvl===0&&P.lots)for(const L of P.lots)farBox(SG,X0+L.x0,G+0.5,Z0+L.z0,X0+L.x1,G+1.05,Z0+L.z1,FAR_TARMAC);
 }
 // the far ring: one box per town block, from the cheap per-block guesses (no plots worked out)
 // (no buildings are worked out out here, so each block gets a typical look: one of the common wall materials, with the share
 // of glowing windows and the roof colour the buildings nearer in have on average)
 const FAR3_LOOKS=[BRICK,CONCRETE,SIDING,STUCCO,GLASS,PAINT_WHITE].map(b=>({wall:new THREE.Color(farSideCol(b)),glow:new THREE.Color(farSideCol(WIN_WARM)),f:0.25,top:new THREE.Color(0.44,0.33,0.28)}));
+// (out here a town block is a few pixels across: one colour, what its streets, pavement and ground come to together, by
+// the shares of the plot each takes (farTownGround's). A lawn's turns with the seasons as far as it's green)
+const FAR_TAVG=new Map();
+function farTownAvg(t,px,pz){
+  const lawn=FAR_LAWN.has(t),g=lawn?farGrassAt(px*CELL+16,pz*CELL+16):null,k=t+':'+(g?g.getHex():0);let c=FAR_TAVG.get(k);if(c)return c;if(FAR_TAVG.size>2000)FAR_TAVG.clear();
+  const lot=lawn?g:FAR_TARM.has(t)?FAR_TARMAC:FAR_PAVED.has(t)?FAR_PLAZA:t==='build'||t==='camp'?FAR_BARE:FARC.con,a=1-(CELL-ROADW)**2/CELL**2,l=PW*PW/CELL**2;
+  c=farMixW([[FARC.side,1-a-l],[FARC.street,a],[lot,l]]);
+  if(lawn)c.grass=true;FAR_TAVG.set(k,c);return c;}
 function* farJobFar(SB,SG,act,ra,rb,L){
   if(TENV){const p0=act[0];farBox(SG,p0.pos.x-rb-128,G+0.3,p0.pos.z-rb-128,p0.pos.x+rb+128,G+0.4,p0.pos.z+rb+128,FARC.park);return;}
-  {const p0=act[0];farBox(SG,p0.pos.x-rb-128,G+0.3,p0.pos.z-rb-128,p0.pos.x+rb+128,G+0.4,p0.pos.z+rb+128,FARC.park);}   // (out here it's mostly fields)
+  {const p0=act[0];farBox(SG,p0.pos.x-rb-128,G+0.3,p0.pos.z-rb-128,p0.pos.x+rb+128,G+0.4,p0.pos.z+rb+128,FARC.park);farPlants(SG,FAR_BIO[BIO_GRASS].p);}   // (out here it's mostly fields)
   const seen=new Set(),C4=4*CELL,dmg=farDamaged();
   for(const p of act)for(let qx=Math.floor((p.pos.x-rb)/C4);qx<=Math.floor((p.pos.x+rb)/C4);qx++){yield;for(let qz=Math.floor((p.pos.z-rb)/C4);qz<=Math.floor((p.pos.z+rb)/C4);qz++){
     const k=qx*100003+qz;if(seen.has(k))continue;
@@ -745,17 +889,18 @@ function* farJobFar(SB,SG,act,ra,rb,L){
 }
 function* farQuadFar(SB,SG,qx,qz,dmg){
     const C4=4*CELL;
-    {const bi=biomeOfPlot(qx*4+2,qz*4+2);if(bi!==BIO_GRASS)farBox(SG,qx*C4,G+0.31,qz*C4,qx*C4+C4,G+0.42,qz*C4+C4,farBio(qx*4+2,qz*4+2).g);}   // (a biome's ground under the fields)
+    {const bi=biomeOfPlot(qx*4+2,qz*4+2);if(bi!==BIO_GRASS){const B=farBio(qx*4+2,qz*4+2);farBox(SG,qx*C4,G+0.31,qz*C4,qx*C4+C4,G+0.42,qz*C4+C4,B.g);farPlants(SG,B.p);}}   // (a biome's ground under the fields)
     for(let i=0;i<4;i++)for(let j=0;j<4;j++){const px=qx*4+i,pz=qz*4+j,X0=px*CELL,Z0=pz*CELL,sc=farScorched(X0+CELL/2,Z0+CELL/2);
       if(seaPlot(px,pz)){farSea(SG,px,pz,1);continue;}
       const ty=setType(px,pz);if(!ty){if(sc)farBox(SG,X0,G+0.45,Z0,X0+CELL,G+0.6,Z0+CELL,FAR_SCORCH);else if(turbineAt(px,pz))farTurbine(SB,px,pz,2.6);if(realmOf(px,pz)==='plains'){if(!sc)farTerrain(SG,px,pz,32,false);farPonds(SG,px,pz,16,false);farWoods(SG,px,pz,32,false);if(!sc)yield* farCountry(SB,SG,px,pz,2);}continue;}
-      farBox(SG,X0,G+0.45,Z0,X0+CELL,G+0.97,Z0+CELL,sc?FAR_SCORCH:FARC.side);
+      const t=baseType(px,pz);
+      farBox(SG,X0,G+0.45,Z0,X0+CELL,G+0.97,Z0+CELL,sc?FAR_SCORCH:farTownAvg(t,px,pz));
       // (a plot where something's come down or been knocked about, or that a big blast reached: its real buildings, as
       // they've been left, rather than the guess)
       if(dmg.has(px+','+pz)||farBlastNear(px,pz)){if(!sc)yield* farPlotBuildings(SB,plotInfo(px,pz),px,pz);yield;continue;}
       if(hwRow(pz,px)){_fc.setHex(farSideCol(CONCRETE));farBox(SB,X0,HY_X-1,Z0-3,X0+CELL,HY_X+2,Z0+11,_fc);}
       if(hwCol(px,pz)){_fc.setHex(farSideCol(CONCRETE));farBox(SB,X0-3,HY_Z-1,Z0,X0+11,HY_Z+2,Z0+CELL,_fc);}
-      const t=baseType(px,pz),h=hash2(px*41+7,pz*37+3);let top=0,inset=0;
+      const h=hash2(px*41+7,pz*37+3);let top=0,inset=0;
       if(t==='tower')top=30+h*60;else if(t==='mid')top=12+h*16;else if(t==='homes'){top=6+h*3;inset=3;}
       else if(t==='park'||t==='plaza')continue;else top=6+h*6;
       {const L=FAR3_LOOKS[Math.floor(hash2(px*13+1,pz*19+5)*FAR3_LOOKS.length)];farBox(SB,X0+PL0+inset,G+1,Z0+PL0+inset,X0+PL1-inset,G+1+top,Z0+PL1-inset,L.wall,L);}}
@@ -791,8 +936,8 @@ function* farJobBack(SB,SG,act,ra,rb,L){
 // country: bare rock and snow go by the height instead)
 function farBioClim(x,z){const i=biomeAt(x,z),F=FAR_BIO[i],B=BIOMES[i];if(i===BIO_I.alpine)return F;
   const L=bioTint(x,z,1),l=FAR_LEAF.clone();l.r*=L[0];l.g*=L[1];l.b*=L[2];
-  if((B.top||GRASS)!==GRASS)return {g:F.g,l};
-  const T=bioTint(x,z,0),g=FARC.park.clone();g.r*=T[0];g.g*=T[1];g.b*=T[2];g.grass=true;return {g,l};}
+  if((B.top||GRASS)!==GRASS)return {g:F.g,l,p:F.p};
+  const T=bioTint(x,z,0),g=FARC.park.clone();g.r*=T[0];g.g*=T[1];g.b*=T[2];g.grass=true;return {g,l,p:F.p};}
 const farBackWood=new Map();   // (a ground colour with woods over it: one colour each, as farBox tells grass by the colour it's given)
 function* farCellBack(SB,SG,qx,qz,S){
   const x0=qx*S,z0=qz*S,x=x0+S/2,z=z0+S/2,px=Math.floor(x/CELL),pz=Math.floor(z/CELL);
@@ -812,7 +957,7 @@ function* farCellBack(SB,SG,qx,qz,S){
   const h=clBlend('r')<0.28&&WORLD_CFG.hill<=1.5?0:Math.round(hN),t=CLIM.t;let c=h>rlfSnow(t)?FAR_SNOW:h>rlfRock(t)?FAR_ROCK:F.g;
   if(wood&&c===F.g){const k=Math.round(c.r*63)*262144+Math.round(c.g*63)*4096+Math.round(c.b*63)*64+Math.round(F.l.g*63);let w=farBackWood.get(k);
     if(!w){if(farBackWood.size>4000)farBackWood.clear();w=c.clone().lerp(F.l,0.6);w.grass=c===FARC.park||!!c.grass;farBackWood.set(k,w);}c=w;}
-  farBox(SG,x0,G+0.4,z0,x0+S,h<2?G+1.6:G+h+1,z0+S,c);
+  farBox(SG,x0,G+0.4,z0,x0+S,h<2?G+1.6:G+h+1,z0+S,c);if(c===F.g)farPlants(SG,F.p);
 }
 const LODS=[mkLod(24,farJobNear,true),mkLod(192,farJobMid,true),mkLod(384,farJobFar,false)];
 LODS.push(mkLod(512,farJobBack,false,LODS.slice()));LODS[2].cell=4;

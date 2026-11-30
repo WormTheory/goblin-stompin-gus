@@ -233,6 +233,8 @@ function dumpGateAt(ix,iz){
   const A=dumpSite(Math.floor((ix-1)/4)*4,Math.floor(iz/4)*4);if(A&&A.side===1&&A.ax+4===ix&&A.az+A.i===iz)return true;
   const B=dumpSite(Math.floor(ix/4)*4,Math.floor((iz-1)/4)*4);return !!B&&B.side===3&&B.az+4===iz&&B.ax+B.i===ix;
 }
+// (what the heaps are made of: the far view colours them by it too, render/far-city.js)
+const DUMP_JUNK=[GRAVEL,GRAVEL,DIRT,PAINT_DARK,PAINT_DARK,CRATE,RUST,PAINT_GREEN,PLANKS,METAL,PAINT_WHITE,PAINT_BLUE];
 function dumpColumn(a,col,px,pz,rx,rz,lx,lz,x,z){
   const D=dumpAt(px,pz),SZ=4*CELL,U=x-D.ax*CELL,V=z-D.az*CELL,hs=(k,n)=>hash2(D.ax*(7+k)+n*3,D.az*(11+k)+n*5);
   col(G-1,DIRT);col(G,(U*3+V)%5===0?DIRT:GRAVEL);for(let y=G+1;y<G+18;y++)col(y,AIR);
@@ -250,8 +252,7 @@ function dumpColumn(a,col,px,pz,rx,rz,lx,lz,x,z){
   // (kept off the road and clear of the yard by the gate)
   {const off=Math.abs(w-(g+ROADW/2))-ROADW/2;if(d<26&&off<22)h=0;else if(d<96&&off<6)h=Math.min(h,off*0.8);else if(d<96)h=Math.min(h,Math.max(0,off*0.9));}
   h=Math.floor(h+hash2(x*5+1,z*7+3)*1.6);
-  const JUNK=[GRAVEL,GRAVEL,DIRT,PAINT_DARK,PAINT_DARK,CRATE,RUST,PAINT_GREEN,PLANKS,METAL,PAINT_WHITE,PAINT_BLUE];
-  for(let y=1;y<=h&&y<17;y++)col(G+y,JUNK[Math.floor(hash2(x*31+y*7,z*17+y*3)*JUNK.length)]);
+  for(let y=1;y<=h&&y<17;y++)col(G+y,DUMP_JUNK[Math.floor(hash2(x*31+y*7,z*17+y*3)*DUMP_JUNK.length)]);
   // bulldozers parked on the flat, by the road's far end
   for(const [ba,bb] of [[96,-2],[100,10],[84,-12],[88,14]]){const u=d-ba,v=w-(g+bb);if(u<0||u>2||v<-1||v>3||h>0)continue;
     if(v===-1){col(G+1,METAL);col(G+2,METAL);return;}   // the blade
